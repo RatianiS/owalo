@@ -14,9 +14,9 @@ const notoSansGeorgian = Noto_Sans_Georgian({
 });
 
 export const metadata: Metadata = {
-  title: "Owala Space — Owala FreeSip ბოთლების კატალოგი",
+  title: "Owala Space — Owala FreeSip და SmoothSip კატალოგი",
   description:
-    "Owala FreeSip თერმო ბოთლები 16oz, 24oz, 32oz და 40oz ზომებში — ათობით ფერი, ფასები ლარში.",
+    "Owala FreeSip ბოთლები ცივი სასმელებისთვის და SmoothSip ჭიქები ცხელი სასმელებისთვის — ათობით ფერი, ფასები ლარში.",
 };
 
 export const viewport: Viewport = {

@@ -7,7 +7,7 @@ export function SiteFooter() {
         <p className="flex items-center gap-2">
           <LogoMark className="size-5" />© {new Date().getFullYear()} Owala Space
         </p>
-        <p>ფასები მითითებულია ლარში. Owala და FreeSip მათი მფლობელების სავაჭრო ნიშნებია.</p>
+        <p>ფასები მითითებულია ლარში. Owala, FreeSip და SmoothSip მათი მფლობელების სავაჭრო ნიშნებია.</p>
       </div>
     </footer>
   );

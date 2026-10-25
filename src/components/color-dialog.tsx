@@ -52,12 +52,13 @@ export function ColorDialog({ ref, size, selectedAsin, onSelect }: ColorDialogPr
         </header>
 
         <div className="flex items-center gap-4 border-y border-ink/[0.06] px-5 py-3 sm:col-start-1 sm:row-span-3 sm:row-start-1 sm:flex-col sm:justify-center sm:gap-6 sm:border-y-0 sm:border-r sm:px-6">
-          <div className="relative h-32 w-16 shrink-0 sm:h-80 sm:w-full">
+          {/* Narrow bottles keep a fixed slot; wider cups and mugs may take up to 7rem. */}
+          <div className="flex h-32 max-w-28 min-w-16 shrink-0 justify-center sm:h-80 sm:w-full sm:max-w-none">
             <BottlePhoto
               id={shown.image}
               alt={`${size.model} ${size.oz}oz — ${shown.name}`}
               height={360}
-              className="absolute inset-0 m-auto h-full w-auto object-contain"
+              className="h-full w-auto max-w-full object-contain object-bottom"
             />
           </div>
           <div className="sm:text-center">

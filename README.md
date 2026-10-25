@@ -1,6 +1,6 @@
 # Owala Space
 
-Owala FreeSip ბოთლების კატალოგი — Next.js 15 + Tailwind CSS 4.
+Owala FreeSip (ცივი სასმელებისთვის) და SmoothSip (ცხელი სასმელებისთვის) კატალოგი — Next.js 15 + Tailwind CSS 4.
 
 ## გაშვება
 
@@ -17,7 +17,7 @@ npm run dev
 
 | ფაილი | რა არის შიგნით |
 | --- | --- |
-| `src/data/catalog.ts` | ზომები, ფერები, Amazon-ის ფოტოების ID-ები და Amazon-ის ფასები დოლარში |
+| `src/data/catalog.ts` | FreeSip-ისა და SmoothSip-ის ზომები, ფერები, Amazon-ის ფოტოების ID-ები და Amazon-ის ფასები დოლარში |
 | `src/lib/pricing.ts` | დოლარი → ლარი: $24 → 149 ₾, $29 → 185 ₾, $35 → 205 ₾, $40 → 249 ₾ |
 | `src/components/` | გვერდის ნაწილები: hero, კატალოგი, ზომის ბარათი, ფერის ასარჩევი ფანჯარა |
 

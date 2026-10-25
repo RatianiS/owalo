@@ -34,10 +34,10 @@ export function SizeCard({ size }: { size: SizeOption }) {
       className="flex scroll-mt-24 flex-col rounded-[1.75rem] bg-white p-2 shadow-sm ring-1 ring-ink/[0.06] transition-shadow duration-300 hover:shadow-[0_24px_48px_-24px_rgb(30_27_38/0.28)]"
     >
       <header className="flex items-center justify-between gap-3 px-3 pt-3">
-        <h3 className="flex items-baseline gap-2">
+        <h4 className="flex items-baseline gap-2">
           <span className="text-2xl font-semibold tracking-tight">{size.oz}oz</span>
           <span className="text-sm text-ink/50">{size.volume}</span>
-        </h3>
+        </h4>
         <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium", accent.pill)}>
           {size.variants.length} ფერი
         </span>
@@ -53,7 +53,7 @@ export function SizeCard({ size }: { size: SizeOption }) {
           id={shown.image}
           alt={`${size.model} ${size.oz}oz — ${shown.name}`}
           height={320}
-          className="absolute inset-x-0 top-4 mx-auto h-[calc(100%-3rem)] w-auto object-contain"
+          className="absolute inset-x-0 top-4 mx-auto h-[calc(100%-3rem)] w-auto max-w-full object-contain object-bottom"
         />
         <span
           aria-hidden

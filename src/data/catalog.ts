@@ -2,8 +2,8 @@ import type { Accent } from "@/lib/accents";
 import { toGel } from "@/lib/pricing";
 
 /**
- * Owala FreeSip colours as listed on Amazon (Owala store → FreeSip),
- * collected on 2026-10-24.
+ * Owala FreeSip and SmoothSip colours as listed on Amazon (Owala store →
+ * FreeSip / Smoothsip pages), collected on 2026-10-24 and 2026-10-25.
  *
  * Only colours sold at their regular price are listed. Colours that were
  * out of stock, or only offered by resellers at inflated prices ($44–80),
@@ -29,7 +29,7 @@ export type Variant = {
 export type PricedVariant = Variant & { gel: number };
 
 export type SizeOption = {
-  /** Also used as the card's anchor, e.g. "#24oz". */
+  /** Also used as the card's anchor, e.g. "#24oz" or "#smoothsip-20oz". */
   id: string;
   oz: number;
   volume: string;
@@ -51,7 +51,17 @@ function defineSize(size: SizeSource): SizeOption {
   };
 }
 
-export const sizes: SizeOption[] = [
+export type ProductLine = {
+  /** Section anchor, e.g. "#smoothsip". */
+  id: string;
+  name: string;
+  /** What the line is made for — shown as the section's badge. */
+  use: "cold" | "hot";
+  description: string;
+  sizes: SizeOption[];
+};
+
+export const freeSipSizes: SizeOption[] = [
   defineSize({
     id: "16oz",
     oz: 16,
@@ -178,6 +188,122 @@ export const sizes: SizeOption[] = [
       { asin: "B0B6DCN2CJ", name: "Very, Very Dark", image: "412RsFV6FvL", swatch: "11-loQ4jfZL", usd: 39.99 },
     ],
   }),
+];
+
+// "· Ceramic" marks the ceramic-lined SmoothSip Slider, sold as a separate product on Amazon.
+export const smoothSipSizes: SizeOption[] = [
+  defineSize({
+    id: "smoothsip-12oz",
+    oz: 12,
+    volume: "355 მლ",
+    model: "Owala SmoothSip Slider",
+    accent: "amber",
+    defaultAsin: "B0DF4881NS",
+    variants: [
+      { asin: "B0GWCRH598", name: "Black Cherry", image: "31d+V5IHnCL", swatch: "21zZtlVDqGL", usd: 24.99 },
+      { asin: "B0DF4LWR4Z", name: "Beachy Breeze", image: "51sjurNNClL", swatch: "01dRv9m7raL", usd: 24.99 },
+      { asin: "B0DF4881NS", name: "Cozy Cocoa", image: "31lU5gK7kCL", swatch: "01OkkC0JHcL", usd: 24.99 },
+      { asin: "B0DF4FQHYT", name: "Crochet Queen", image: "31+cYb2JpOL", swatch: "01cwfoffNfL", usd: 24.99 },
+      { asin: "B0FFTN3SQS", name: "Daybreak", image: "51YNKETFuDL", swatch: "01Y6NWCx3qL", usd: 24.99 },
+      { asin: "B0HB9SMTNN", name: "Desert Smoke", image: "41QEO1udbQL", swatch: "21wT7wPs-2L", usd: 24.99 },
+      { asin: "B0DF4LJGV5", name: "High Dive", image: "51XtmbJTlFL", swatch: "01qzzj1vIIL", usd: 24.99 },
+      { asin: "B0HBB1SM2G", name: "Joshua Tree", image: "41unhc3hlRL", swatch: "21ZCj4pDgOL", usd: 24.99 },
+      { asin: "B0GWSC21MR", name: "Out of the Blue", image: "41qme465QSL", swatch: "01NNeafNs2L", usd: 29.99 },
+      { asin: "B0GWS7HJP6", name: "Peachy Keen", image: "71uQJcXR0nL", swatch: "21nFI9-xCaL", usd: 24.99 },
+      { asin: "B0H9B92KXJ", name: "Plaid and Simple", image: "51TYPV+HoTL", swatch: "51VWeLdZqXL", usd: 29.99 },
+      { asin: "B0DF44GN8Y", name: "Pucker Up", image: "31TMiHAjqNL", swatch: "01lLsR5Zp-L", usd: 24.99 },
+      { asin: "B0GWS1T2W2", name: "Read My Lips", image: "41Qu4TKBN2L", swatch: "01E8XhhZQsL", usd: 24.99 },
+      { asin: "B0FFTQR1GK", name: "Strawberry Fields", image: "51yy9WS7ydL", swatch: "01xL562LAnL", usd: 24.99 },
+      { asin: "B0H9B6YKV7", name: "Toile Be Home", image: "51lAFQIgB4L", swatch: "51FtWp9oeeL", usd: 29.99 },
+      { asin: "B0DF472VMZ", name: "Vanilla Bean", image: "311JdFvhtVL", swatch: "115o-gRPOML", usd: 24.99 },
+      { asin: "B0GTN859RF", name: "Candy Coated · Ceramic", image: "51KOc3fqjRL", swatch: "01WmEfPL2pL", usd: 29.99 },
+      { asin: "B0GTN3T9ZC", name: "Very, Very Dark · Ceramic", image: "51rrXGXeccL", swatch: "11JHR7w3iQL", usd: 29.99 },
+    ],
+  }),
+  defineSize({
+    id: "smoothsip-20oz",
+    oz: 20,
+    volume: "591 მლ",
+    model: "Owala SmoothSip Slider",
+    accent: "orange",
+    defaultAsin: "B0GWSDXKXC",
+    variants: [
+      { asin: "B0DF49W8YS", name: "Beachy Breeze", image: "41cPhXXjIXL", swatch: "01dRv9m7raL", usd: 29.97 },
+      { asin: "B0GDM576DR", name: "Campfire Nights", image: "51zFuJxtTdL", swatch: "219jCYG3yqL", usd: 29.99 },
+      { asin: "B0DF495Y66", name: "Cozy Cocoa", image: "51BW1JKGyEL", swatch: "01OkkC0JHcL", usd: 29.98 },
+      { asin: "B0DF44VL96", name: "Crochet Queen", image: "41N187BgrpL", swatch: "01cwfoffNfL", usd: 29.98 },
+      { asin: "B0FFTQ4R4X", name: "Daybreak", image: "518vyZTSwgL", swatch: "01Y6NWCx3qL", usd: 29.99 },
+      { asin: "B0HBB7C72L", name: "Desert Smoke", image: "61Rma0cpmrL", swatch: "21wT7wPs-2L", usd: 29.99 },
+      { asin: "B0DF3M7V3T", name: "High Dive", image: "51lIWfW-cmL", swatch: "01qzzj1vIIL", usd: 29.98 },
+      { asin: "B0HB9ZRXC9", name: "Joshua Tree", image: "418F7HFD0YL", swatch: "21ZCj4pDgOL", usd: 29.99 },
+      { asin: "B0GWS9QB2X", name: "Out of the Blue", image: "413gSk7+LnL", swatch: "01NNeafNs2L", usd: 29.99 },
+      { asin: "B0GWSDXKXC", name: "Peachy Keen", image: "61+s7xEyK0L", swatch: "21nFI9-xCaL", usd: 29.99 },
+      { asin: "B0F7H86L3M", name: "Plum Perfect", image: "51To36WyemL", swatch: "21I2h7lt5YL", usd: 29.99 },
+      { asin: "B0DF4D97JB", name: "Pucker Up", image: "311njq5mJyL", swatch: "01lLsR5Zp-L", usd: 29.97 },
+      { asin: "B0GWSC56DR", name: "Read My Lips", image: "41-shfITTEL", swatch: "01E8XhhZQsL", usd: 29.99 },
+      { asin: "B0FFTRGR33", name: "Strawberry Fields", image: "51YMmz9gu1L", swatch: "01xL562LAnL", usd: 29.99 },
+      { asin: "B0GWS2QG4H", name: "Sugar High", image: "61TlyHqJR1L", swatch: "21Jsvrd6MPL", usd: 29.99 },
+      { asin: "B0DF49ML4P", name: "Vanilla Bean", image: "31hrFPtXRaL", swatch: "115o-gRPOML", usd: 29.98 },
+      { asin: "B0HD9G7GMQ", name: "Wild Whimsy", image: "711a025UH4L", swatch: "51ossZrLTPL", usd: 34.99 },
+      { asin: "B0GTN8NKN4", name: "Candy Coated · Ceramic", image: "517MfNqpRwL", swatch: "01WmEfPL2pL", usd: 34.99 },
+      { asin: "B0GTMYN73B", name: "Very, Very Dark · Ceramic", image: "61POUE6EiCL", swatch: "11JHR7w3iQL", usd: 34.99 },
+    ],
+  }),
+  defineSize({
+    id: "smoothsip-12oz-handle",
+    oz: 12,
+    volume: "355 მლ",
+    model: "Owala SmoothSip Slider სახელურით",
+    accent: "rose",
+    defaultAsin: "B0FK1CT3ZL",
+    variants: [
+      { asin: "B0FK1F1TF4", name: "Black Cherry", image: "41A-eFaapIL", swatch: "21zZtlVDqGL", usd: 27.99 },
+      { asin: "B0FK12QYJC", name: "Cozy Cocoa", image: "51XErYE4pOL", swatch: "01OkkC0JHcL", usd: 29.99 },
+      { asin: "B0FFV93BKF", name: "Daybreak", image: "51dgibt0BQL", swatch: "01Y6NWCx3qL", usd: 27.99 },
+      { asin: "B0HB9PQY8Y", name: "Desert Smoke", image: "41h88LG5WiL", swatch: "21wT7wPs-2L", usd: 27.99 },
+      { asin: "B0FK12X61S", name: "High Dive", image: "41KQyjTfsmL", swatch: "01qzzj1vIIL", usd: 29.99 },
+      { asin: "B0HB9W7HJQ", name: "Joshua Tree", image: "41RAwgZZ3vL", swatch: "21ZCj4pDgOL", usd: 27.99 },
+      { asin: "B0GWS4DNYZ", name: "Out of the Blue", image: "415OpTkca2L", swatch: "01NNeafNs2L", usd: 34.98 },
+      { asin: "B0FK1CT3ZL", name: "Pucker Up", image: "51onE7GpyJL", swatch: "01lLsR5Zp-L", usd: 27.99 },
+      { asin: "B0GWSC9JSB", name: "Read My Lips", image: "41UMBfRI1BL", swatch: "01E8XhhZQsL", usd: 27.99 },
+    ],
+  }),
+  defineSize({
+    id: "smoothsip-24oz-handle",
+    oz: 24,
+    volume: "710 მლ",
+    model: "Owala SmoothSip Slider სახელურით",
+    accent: "red",
+    defaultAsin: "B0FK11RD8S",
+    variants: [
+      { asin: "B0FK11RD8S", name: "Black Cherry", image: "41i+wDwFMEL", swatch: "21zZtlVDqGL", usd: 34.99 },
+      { asin: "B0FK1BKK8H", name: "Cozy Cocoa", image: "51Mah2xPo+L", swatch: "01OkkC0JHcL", usd: 34.99 },
+      { asin: "B0FFTPVT7D", name: "Daybreak", image: "51p-+sue+GL", swatch: "01Y6NWCx3qL", usd: 34.99 },
+      { asin: "B0FK1HLPP6", name: "High Dive", image: "51zGT2W8wPL", swatch: "01qzzj1vIIL", usd: 34.99 },
+      { asin: "B0HB9PLNTQ", name: "Joshua Tree", image: "41N+Bh9j35L", swatch: "21ZCj4pDgOL", usd: 34.99 },
+      { asin: "B0GWS54RCD", name: "Out of the Blue", image: "414vDKhLM0L", swatch: "01NNeafNs2L", usd: 34.99 },
+      { asin: "B0FK125XTM", name: "Pucker Up", image: "51UoDnErKKL", swatch: "01lLsR5Zp-L", usd: 34.99 },
+      { asin: "B0GWSD4RW9", name: "Read My Lips", image: "41fVZGRbGpL", swatch: "01E8XhhZQsL", usd: 34.99 },
+    ],
+  }),
+];
+
+export const productLines: ProductLine[] = [
+  {
+    id: "freesip",
+    name: "Owala FreeSip",
+    use: "cold",
+    description: "საწრუპიანი FreeSip თავსახური და ორმაგი იზოლაცია — სასმელი 24 საათამდე ცივი რჩება.",
+    sizes: freeSipSizes,
+  },
+  {
+    id: "smoothsip",
+    name: "Owala SmoothSip",
+    use: "hot",
+    description:
+      "გასაწევი SmoothSip Slider სახურავი არ ჟონავს და არ იღვრება, იზოლაცია კი ყავასა და ჩაის საათობით ცხლად ინახავს.",
+    sizes: smoothSipSizes,
+  },
 ];
 
 export function findVariant(size: SizeOption, asin: string): PricedVariant {

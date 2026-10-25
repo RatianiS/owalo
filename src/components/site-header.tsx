@@ -1,4 +1,4 @@
-import { sizes } from "@/data/catalog";
+import { freeSipSizes } from "@/data/catalog";
 import { LogoMark } from "./logo-mark";
 
 export function SiteHeader() {
@@ -13,7 +13,7 @@ export function SiteHeader() {
         </a>
 
         <nav aria-label="ნავიგაცია" className="flex items-center gap-1">
-          {sizes.map((size) => (
+          {freeSipSizes.map((size) => (
             <a
               key={size.id}
               href={`#${size.id}`}

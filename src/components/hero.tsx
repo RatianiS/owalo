@@ -1,5 +1,5 @@
 import { ArrowDown, CupSoda, Heart, Info, Lock, ShieldCheck, Snowflake } from "lucide-react";
-import { findVariant, sizes, startingPrice } from "@/data/catalog";
+import { findVariant, freeSipSizes, startingPrice } from "@/data/catalog";
 import { accents, cn } from "@/lib/accents";
 import { photoSrcSet, photoUrl } from "@/lib/images";
 import { formatGel } from "@/lib/pricing";
@@ -91,7 +91,7 @@ function SizeLineup({ className }: { className?: string }) {
         aria-label="ზომები და ფასები"
         className="grid grid-cols-4 items-end gap-2 rounded-[2rem] bg-white px-3 pt-8 pb-5 shadow-xl shadow-ink/5 ring-1 ring-ink/[0.06] sm:gap-4 sm:px-6 sm:pt-10"
       >
-        {sizes.map((size) => {
+        {freeSipSizes.map((size) => {
           const variant = findVariant(size, size.defaultAsin);
           const accent = accents[size.accent];
           return (
