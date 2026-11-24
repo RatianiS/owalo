@@ -114,7 +114,7 @@
         "en": "A FreeSip® with a carry handle that fits cup holders."
       },
       "description": {
-        "ka": "FreeSip® Sway-ს იგივე FreeSip® თავსახური აქვს — დალევ საწრუპით ან ფართო ღიობიდან —, ზემოდან კი ვედროს სახელურის მსგავსი სატარებელი სახელური, და ჭიქის სადგამში ეტევა. თავსახური ღილაკზე დაჭერით იხსნება და ცალკე საკეტით იკეტება. სამშრიანი იზოლაცია სასმელს 24 საათი ცივად ინახავს.",
+        "ka": "FreeSip® Sway-ს იგივე FreeSip® თავსახური აქვს: დალევ საწრუპით ან ფართო ღიობიდან. ზემოდან ვედროს სახელურის მსგავსი სატარებელი სახელური აქვს, თვითონ კი ჭიქის სადგამში ეტევა. თავსახური ღილაკზე დაჭერით იხსნება და ცალკე საკეტით იკეტება. სამშრიანი იზოლაცია სასმელს 24 საათი ცივად ინახავს.",
         "en": "The FreeSip® Sway has the same FreeSip® spout — sip through the straw or swig from the wide opening — with a bucket-style carry handle on top and a shape that fits cup holders. The lid opens at the push of a button and has a lock of its own. Triple-layer insulation keeps a drink cold for 24 hours."
       },
       "features": [
@@ -127,7 +127,7 @@
           "en": "Sturdy grab-and-go bucket handle"
         },
         {
-          "ka": "მოყვანილი ფორმის კორპუსი — ხელში მყარად და მოხერხებულად ჯდება",
+          "ka": "ხელზე მორგებული ფორმის კორპუსი — მყარად და მოხერხებულად იჭერ",
           "en": "Contoured body for a secure, comfortable grip"
         },
         {
@@ -259,7 +259,7 @@
         "en": "A tumbler with a side handle and the FreeSip® spout."
       },
       "description": {
-        "ka": "FreeSip® Tumbler დიდი თერმოჭიქაა გვერდითა სახელურით, რომელიც მანქანის ჭიქის სადგამში ეტევა. იგივე FreeSip® თავსახური აქვს — დალევ საწრუპით ან ფართო ღიობიდან. თავსახურს ორმაგი ხრახნი აქვს, ამიტომ მარჯვენა ხელითაც მოხერხებულად დალევ და მარცხენითაც. სამშრიანი იზოლაცია სასმელს 24 საათი ცივად ინახავს.",
+        "ka": "FreeSip® Tumbler დიდი თამბლერია გვერდითა სახელურით და მანქანის ჭიქის სადგამში ეტევა. იგივე FreeSip® თავსახური აქვს — დალევ საწრუპით ან ფართო ღიობიდან. თავსახურს ორმაგი ხრახნი აქვს, ამიტომ მარჯვენა ხელითაც მოხერხებულად დალევ და მარცხენითაც. სამშრიანი იზოლაცია სასმელს 24 საათი ცივად ინახავს.",
         "en": "The FreeSip® Tumbler is a large insulated tumbler with a side handle that still fits a car's cup holder. It has the same FreeSip® spout — sip through the straw or swig from the wide opening. The lid has a double thread, so it sits right for left- and right-handed drinking alike. Triple-layer insulation keeps a drink cold for 24 hours."
       },
       "features": [
@@ -400,7 +400,7 @@
           "en": "Drinking hot liquids carries a risk of injury: the straw draws a generous amount at once from the bottom of the bottle, where a hot liquid is usually hotter than at its surface. Never use it with liquid hot enough to scald."
         },
         {
-          "ka": "ცხელმა, გაზიანმა ან მალფუჭებადმა სითხემ შეიძლება ბოთლში წნევა გაზარდოს, და გახსნისას სითხე გამოჟონოს ან გამოასხას. ყოველთვის ფრთხილად გახსენი.",
+          "ka": "ცხელმა, გაზიანმა ან მალფუჭებადმა სითხემ შეიძლება ბოთლში წნევა გაზარდოს და გახსნისას გამოჟონოს ან ამოასხას. ყოველთვის ფრთხილად გახსენი.",
           "en": "Hot, carbonated or perishable liquids can build up pressure in the bottle and may leak or spray when it is opened. Always open it with caution."
         },
         {
@@ -425,7 +425,7 @@
             "en": "Will it fit my car's cup holder?"
           },
           "answer": {
-            "ka": "ჭიქის სადგამების უმეტესობაში ადვილად ეტევა, მაგრამ ყველა მანქანა სხვადასხვაა — დასარწმუნებლად შეადარე ბოთლის ზომებს.",
+            "ka": "ჭიქის სადგამების უმეტესობაში ადვილად ეტევა, მაგრამ ყველა მანქანა ერთნაირი არ არის — დასარწმუნებლად შეადარე ბოთლის ზომებს.",
             "en": "It fits most cup holders with ease, but every car is different — compare with the bottle's dimensions to be sure."
           }
         }
@@ -437,7 +437,7 @@
         "en": "A kids' cup with a removable straw — from age 3."
       },
       "description": {
-        "ka": "Kids' Tumbler საწრუპიანი ჭიქაა 3 წლიდან: ბავშვს ადვილად შეუძლია მისგან დალევა, ხოლო დაღვრისგან დაცულია. არის ორი ზომა — 12oz და 15oz — და ორი მასალა: იზოლაციიანი უჟანგავი ფოლადი ან BPA-ს გარეშე პლასტმასი. საწრუპი მოსახსნელია და მრავალჯერადი.",
+        "ka": "Kids' Tumbler საწრუპიანი ჭიქაა 3 წლიდან: ბავშვი მისგან ადვილად სვამს, სასმელი კი ძნელად იღვრება. არის ორი ზომა — 12oz და 15oz — და ორი მასალა: იზოლაციიანი უჟანგავი ფოლადი ან BPA-ს გარეშე პლასტმასი. საწრუპი მოსახსნელია და მრავალჯერადი.",
         "en": "The Kids' Tumbler is a straw cup for ages 3 and up: easy for a child to drink from and resistant to spills. It comes in two sizes — 12oz and 15oz — and two materials: insulated stainless steel or BPA-free plastic. The straw comes out and can be used again and again."
       },
       "features": [
@@ -446,7 +446,7 @@
           "en": "Easy to sip from"
         },
         {
-          "ka": "დაღვრისგან დაცული",
+          "ka": "ძნელად იღვრება",
           "en": "Spill-resistant"
         },
         {
@@ -596,7 +596,7 @@
             "en": "How does it differ from the regular SmoothSip® Slider?"
           },
           "answer": {
-            "ka": "ყველაფერი იგივეა — სამშრიანი იზოლაცია, გაჟონვისგან დაცული თავსახური და გასაწევი საკეტი —, ოღონდ ემატება ჩაშენებული ერგონომიული სახელური.",
+            "ka": "ყველაფერი იგივეა: სამშრიანი იზოლაცია, გაჟონვისგან დაცული თავსახური და გასაწევი საკეტი. ემატება მხოლოდ ჩაშენებული ერგონომიული სახელური.",
             "en": "Everything is the same — triple-layer insulation, the leak-proof lid and the slider — plus a built-in ergonomic handle."
           }
         },
@@ -694,7 +694,7 @@
             "en": "Is it really leak-proof?"
           },
           "answer": {
-            "ka": "დიახ — როცა გასაწევი საკეტი ბოლომდეა დაკეტილი, სასმელი ჭიქაში რჩება.",
+            "ka": "არ ჟონავს: როცა გასაწევი საკეტი ბოლომდეა დაკეტილი, სასმელი ჭიქაში რჩება.",
             "en": "Yes — once the slider is in its fully locked position, the drink stays in the mug."
           }
         },
@@ -797,7 +797,7 @@
         "en": "Holiday designs on the FreeSip®, the Sway and the SmoothSip® Slider."
       },
       "description": {
-        "ka": "Holiday Collection Owala-ს სადღესასწაულო კოლექციაა: ხუთი განსხვავებული დიზაინი — Golden Eclipse, Poinsettia, Wintergreen, Sew Merry და Snow Petal —, თითო თავისი სადღესასწაულო განწყობით. დიზაინები სამ მოდელზეა: 24oz FreeSip®, 30oz FreeSip® Sway და 20oz SmoothSip® Slider. აირჩიე სტილი, და ქვემოთ იმ მოდელის დეტალებს ნახავ.",
+        "ka": "Holiday Collection Owala-ს სადღესასწაულო კოლექციაა: ხუთი განსხვავებული დიზაინი, თითო თავისი სადღესასწაულო განწყობით: Golden Eclipse, Poinsettia, Wintergreen, Sew Merry და Snow Petal. დიზაინები სამ მოდელზეა: 24oz FreeSip®, 30oz FreeSip® Sway და 20oz SmoothSip® Slider. აირჩიე სტილი, და ქვემოთ იმ მოდელის დეტალებს ნახავ.",
         "en": "The Holiday Collection is Owala's festive range: five different designs — Golden Eclipse, Poinsettia, Wintergreen, Sew Merry and Snow Petal — each with a holiday mood of its own. They come on three models: the 24oz FreeSip®, the 30oz FreeSip® Sway and the 20oz SmoothSip® Slider. Pick a style, and the details of that model are shown below."
       },
       "features": []
@@ -819,7 +819,7 @@
         "en": "The colour of the season: spring."
       },
       "description": {
-        "ka": "Spring Revival Owala-ს „სეზონის ფერია“: ერთი ერთფეროვანი ტონი, შერჩეული გაზაფხულის ყვავილებიდან. ამ ფერში გამოვიდა ოთხი მოდელი: 24oz FreeSip®, FreeSip® Sway (30oz და 40oz), 40oz FreeSip® Tumbler და 40oz Tumbler.",
+        "ka": "Spring Revival Owala-ს „სეზონის ფერია“: ერთი ფერი, გაზაფხულის ყვავილებიდან შერჩეული. ამ ფერში გამოვიდა ოთხი მოდელი: 24oz FreeSip®, FreeSip® Sway (30oz და 40oz), 40oz FreeSip® Tumbler და 40oz Tumbler.",
         "en": "Spring Revival is one of Owala's \"colours of the season\": a single monochrome shade picked from spring's blooms. Four models came in it: the 24oz FreeSip®, the FreeSip® Sway (30oz and 40oz), the 40oz FreeSip® Tumbler and the 40oz Tumbler."
       },
       "features": []
@@ -841,7 +841,7 @@
         "en": "National-park designs on the 24oz FreeSip®."
       },
       "description": {
-        "ka": "Great American Road Trip ამერიკის ეროვნული პარკებით შთაგონებული კოლექციაა. ორი დიზაინია — Great Smoky Mountains და Grand Canyon —, ორივე 24oz FreeSip®-ზე: უჟანგავი ფოლადის თერმობოთლზე, რომელიც არ ჟონავს და საწრუპითაც დაილევა და ფართო ღიობიდანაც.",
+        "ka": "Great American Road Trip ამერიკის ეროვნული პარკებით შთაგონებული კოლექციაა. ორი დიზაინია: Great Smoky Mountains და Grand Canyon. ორივე 24oz FreeSip®-ზეა — უჟანგავი ფოლადის თერმობოთლზე, რომელიც არ ჟონავს და რომლიდანაც საწრუპითაც დალევ და ფართო ღიობიდანაც.",
         "en": "Great American Road Trip is a collection inspired by America's national parks. It has two designs — Great Smoky Mountains and Grand Canyon — both on the 24oz FreeSip®: an insulated stainless-steel bottle that does not leak and can be drunk from through the straw or from the wide opening."
       },
       "features": []
@@ -982,8 +982,8 @@
       ],
       "notes": [
         {
-          "ka": "ჩანთაში 40 ფუნტზე (40 lbs) მეტ ტვირთს ნუ ჩადებ; წონა რაც შეიძლება თანაბრად გაანაწილე.",
-          "en": "Do not put more than 40 lbs in the bag, and spread the weight as evenly as you can."
+          "ka": "ჩანთაში 40 ფუნტზე (დაახლოებით 18 კგ) მეტ ტვირთს ნუ ჩადებ; წონა რაც შეიძლება თანაბრად გაანაწილე.",
+          "en": "Do not put more than 40 lbs (about 18 kg) in the bag, and spread the weight as evenly as you can."
         },
         {
           "ka": "წინა მხარეს მიკერებული გრძელი ვერტიკალური თასმები მოსახსნელი არ არის.",
@@ -1115,8 +1115,8 @@
       ],
       "notes": [
         {
-          "ka": "ჩანთაში 40 ფუნტზე (40 lbs) მეტ ტვირთს ნუ ჩადებ; წონა რაც შეიძლება თანაბრად გაანაწილე.",
-          "en": "Do not put more than 40 lbs in the bag, and spread the weight as evenly as you can."
+          "ka": "ჩანთაში 40 ფუნტზე (დაახლოებით 18 კგ) მეტ ტვირთს ნუ ჩადებ; წონა რაც შეიძლება თანაბრად გაანაწილე.",
+          "en": "Do not put more than 40 lbs (about 18 kg) in the bag, and spread the weight as evenly as you can."
         },
         {
           "ka": "ეს ვერსია არ იკეცება და მისი სახელურები არ იხსნება. მოსახსნელი სახელურები მხოლოდ The Sun-Day Collapsible Tote-ს აქვს.",
@@ -1654,7 +1654,7 @@
       ],
       "notes": [
         {
-          "ka": "გარსი წყალგაუმტარია, ელვა-შესაკრავი კი — არა: ჩანთაში ფხვიერი ყინული არ ჩაყარო და წყალი არ ჩაასხა. მეტი სიცივისთვის ყინულის პაკეტები გამოიყენე.",
+          "ka": "გარსი წყალგაუმტარია, ელვა-შესაკრავი კი — არა: ჩანთაში ყინული პირდაპირ არ ჩაყარო და წყალი არ ჩაასხა. მეტი სიცივისთვის ყინულის პაკეტები გამოიყენე.",
           "en": "The shell is waterproof but the zip is not: do not put loose ice in the tote or fill it with water. For extra cold, use ice packs."
         }
       ]
@@ -1751,7 +1751,7 @@
       ],
       "notes": [
         {
-          "ka": "ელვა-შესაკრავი წყალგაუმტარი არ არის: ჩანთაში ფხვიერი ყინული არ ჩაყარო და წყალი ან სხვა სითხე არ ჩაასხა. მეტი სიცივისთვის ყინულის პაკეტები გამოიყენე.",
+          "ka": "ელვა-შესაკრავი წყალგაუმტარი არ არის: ჩანთაში ყინული პირდაპირ არ ჩაყარო და წყალი ან სხვა სითხე არ ჩაასხა. მეტი სიცივისთვის ყინულის პაკეტები გამოიყენე.",
           "en": "The zip is not waterproof: do not put loose ice in the tote or fill it with water or other liquids. For extra cold, use ice packs."
         }
       ],
@@ -1762,7 +1762,7 @@
             "en": "What is The Puffer good for?"
           },
           "answer": {
-            "ka": "ცივი პროდუქტისთვისაც და ჩვეულებრივისთვისაც: ბაზრიდან ნაყიდი პროდუქტის გასაგრილებლად, სტუმრად წასაღები საუზმეულისთვის ან მთელი დღის გასეირნებაზე წასაღები საჭმლისთვის. თუ ადგილი გენანება, ჰაერი გამოუშვი და დაკეცე.",
+            "ka": "ცივი პროდუქტისთვისაც და ჩვეულებრივისთვისაც: ბაზარში ნაყიდი პროდუქტის ცივად შესანახად, სტუმრად წასაღები საუზმეულისთვის ან მთელი დღის გასეირნებაზე წასაღები საჭმლისთვის. თუ ადგილს ზოგავ, ჰაერი გამოუშვი და დაკეცე.",
             "en": "For cold things and not-so-cold things alike: keeping market finds cool, taking appetisers to a dinner party or carrying snacks for a whole day out. If space matters, let the air out and fold it down."
           }
         }
@@ -2076,8 +2076,8 @@
         "en": "A light, quick-drying beach towel."
       },
       "description": {
-        "ka": "Owala-ს პლაჟის პირსახოცი მსუბუქია, სწრაფად შრება და ქვიშა ზედ არ ეკვრის. აქვს მარყუჟი სატარებლად და დასაკიდებლად. გამოდის ოთხი პრინტით.",
-        "en": "Owala's beach towel is light, dries quickly and does not hold on to sand. It has a loop for carrying and hanging, and comes in four prints."
+        "ka": "Owala-ს პლაჟის პირსახოცი მსუბუქია, სწრაფად შრება და ქვიშა ზედ არ ეკვრის. აქვს სატარებელი მარყუჟი. გამოდის ოთხი პრინტით.",
+        "en": "Owala's beach towel is light, dries quickly and does not hold on to sand. It has a carry loop and comes in four prints."
       },
       "features": [
         {
