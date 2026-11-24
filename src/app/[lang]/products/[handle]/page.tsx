@@ -79,8 +79,10 @@ function relatedModels(product: Product): ProductSummary[] {
  * what the shop says about that model — the page shows it under the collection.
  */
 function modelsOfStyles(product: Product, locale: Locale): Record<string, ModelDetails> {
-  const styles = new Set(product.variants.map((variant) => variant.options.Style).filter(Boolean));
   const models: Record<string, ModelDetails> = {};
+  // A spare lid's style names a model too — the one it fits. It is no bottle, and has no bottle's details.
+  if (product.kind !== "drinkware") return models;
+  const styles = new Set(product.variants.map((variant) => variant.options.Style).filter(Boolean));
   for (const style of styles) {
     const handle = modelOfStyle(style, standardModels);
     const model = handle && handle !== product.handle ? getProduct(handle) : undefined;

@@ -94,14 +94,18 @@ export const DRINKS = ["cold", "hotCold"] as const;
 export type Drinks = (typeof DRINKS)[number];
 
 /**
- * Owala's SmoothSip mugs take hot drinks as well as cold ones; everything with
- * a FreeSip lid or a straw is for cold drinks. A special edition can hold both
- * kinds — there the style of a variant says which it is. A bag or an accessory
- * is for neither: null.
+ * What takes hot drinks as well as cold ones, by Owala's own word: the SmoothSip
+ * mugs, the FreeSip Twist, and the straw tumbler that only special editions
+ * come in (their style "Tumbler" or "40oz Tumbler"). Everything else that holds
+ * a drink — the FreeSip bottles, the Sway, the FreeSip Tumbler, the kids'
+ * models — is for cold drinks. A special edition can hold both kinds: there the
+ * style of a variant says which it is. A bag or an accessory is for neither: null.
  */
 export function drinksOf(product: Pick<Product, "handle" | "kind">, options: Selection = {}): Drinks | null {
   if (product.kind !== "drinkware") return null;
-  return /smoothsip/i.test(`${product.handle} ${options.Style ?? ""}`) ? "hotCold" : "cold";
+  const style = (options.Style ?? "").trim();
+  const hot = /smoothsip|twist/i.test(`${product.handle} ${style}`) || /^(\d+oz\s+)?tumbler$/i.test(style);
+  return hot ? "hotCold" : "cold";
 }
 
 /**

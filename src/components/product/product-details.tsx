@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
 import { ArrowUpRight, Check, ChevronDown, FileText } from "lucide-react";
 import { format } from "@/i18n/config";
 import { cn } from "@/lib/cn";
@@ -112,12 +113,15 @@ function Facts({ headingId, heading, content, guide, link }: FactsProps) {
                     return (
                       <div key={dimension.label} className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2.5">
                         <dt className="min-w-24 font-bold">{dimension.label}</dt>
-                        <dd className="min-w-0 flex-1">
+                        <dd className="min-w-0 flex-[1_1_14rem]">
                           {sides.map(({ axis, inches }, index) => (
-                            <span key={axis} className="whitespace-nowrap">
+                            // A side stays in one piece; the line may break between two of them.
+                            <Fragment key={axis}>
                               {index > 0 && " · "}
-                              {labels[axis]} {number(inchesToCm(inches))} {units.cm}
-                            </span>
+                              <span className="whitespace-nowrap">
+                                {labels[axis]} {number(inchesToCm(inches))} {units.cm}
+                              </span>
+                            </Fragment>
                           ))}{" "}
                           {/* As Owala gives them. */}
                           <span className="text-sm whitespace-nowrap text-slate">
@@ -130,7 +134,7 @@ function Facts({ headingId, heading, content, guide, link }: FactsProps) {
                   {content.specs.map((row) => (
                     <div key={row.name} className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2.5">
                       <dt className="min-w-24 font-bold">{row.name}</dt>
-                      <dd className="min-w-0 flex-1">{row.value}</dd>
+                      <dd className="min-w-0 flex-[1_1_14rem]">{row.value}</dd>
                     </div>
                   ))}
                 </dl>
