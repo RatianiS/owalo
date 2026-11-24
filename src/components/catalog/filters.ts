@@ -139,8 +139,9 @@ export function applyFilters(
       (!inCategory || inCategory.has(item.handle)) &&
       (!filters.drinks || item.drinks === filters.drinks) &&
       (filters.models.length === 0 || filters.models.includes(item.handle)) &&
-      // A size is a volume here: the "24oz" of a spare straw is no bottle of 24 ounces.
-      (filters.sizes.length === 0 || (item.size !== null && item.oz !== null && filters.sizes.includes(item.size))) &&
+      // A size is a bottle's or a mug's volume here: the "24oz" of a spare straw is no bottle of 24 ounces.
+      (filters.sizes.length === 0 ||
+        (item.size !== null && item.kind === "drinkware" && filters.sizes.includes(item.size))) &&
       (!filters.patterns || !!item.pattern) &&
       (!filters.inStock || item.available) &&
       words.every((word) => text(item).includes(word)),
