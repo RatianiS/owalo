@@ -39,23 +39,37 @@ export type ProductOption = { name: string; values: string[] };
 /** A row that switches between sibling products, e.g. Style: Handle / No Handle. */
 export type LinkedRow = { label: string; products: { label: string; handle: string }[] };
 
+/**
+ * What a product is. Only drinkware holds a drink: it alone has a volume to give
+ * in millilitres and a "for cold drinks" or "for hot and cold drinks".
+ */
+export type ProductKind = "drinkware" | "bag" | "accessory";
+
 export type Product = {
   /** Owala's product handle, also our URL: /products/<handle>. */
   handle: string;
   title: string;
+  kind: ProductKind;
   /** The option rows above the colours, in Owala's order. */
   optionOrder: string[];
   options: ProductOption[];
   linked?: LinkedRow[];
+  /** Owala's usage or care guide for it, a PDF: a path below the image CDN folder. */
+  guide?: string;
   variants: Variant[];
 };
 
-/** A collection of Owala's Drinkware menu — "FreeSip® Family", "Tumblers"… A model can sit in several. */
+/**
+ * A collection of Owala's shop — "FreeSip® Family", "Tumblers", "Bags"… A model
+ * can sit in several.
+ */
 export type Category = {
   /** Owala's collection handle, also our URL: /collections/<handle>. */
   handle: string;
   /** Owala's English name; the Georgian one is in the messages. */
   title: string;
+  /** What its products are. */
+  kind: ProductKind;
   /** Handles of its models, in the menu's order. */
   products: string[];
 };
@@ -68,6 +82,9 @@ export const MATERIAL = "Material";
 export const ALL = "all";
 export const LAST_CHANCE = "last-chance";
 
+/** And one that is a list of models, but no category of its own: what sells best at Owala, across its categories. */
+export const BEST_SELLERS = "best-sellers";
+
 export function variantGel(variant: Variant): number {
   return toGel(variant.usd);
 }
@@ -79,18 +96,33 @@ export type Drinks = (typeof DRINKS)[number];
 /**
  * Owala's SmoothSip mugs take hot drinks as well as cold ones; everything with
  * a FreeSip lid or a straw is for cold drinks. A special edition can hold both
- * kinds — there the style of a variant says which it is.
+ * kinds — there the style of a variant says which it is. A bag or an accessory
+ * is for neither: null.
  */
-export function drinksOf(handle: string, options: Selection = {}): Drinks {
-  return /smoothsip/i.test(`${handle} ${options.Style ?? ""}`) ? "hotCold" : "cold";
+export function drinksOf(product: Pick<Product, "handle" | "kind">, options: Selection = {}): Drinks | null {
+  if (product.kind !== "drinkware") return null;
+  return /smoothsip/i.test(`${product.handle} ${options.Style ?? ""}`) ? "hotCold" : "cold";
+}
+
+/**
+ * Whether a product's "size" is what it holds — and so worth giving in
+ * millilitres as well. The size of a spare straw or of a bottle boot is not: it
+ * names the bottle the part is for. Owala's pet bowl is the one accessory that
+ * holds water.
+ */
+export function sizeIsVolume(product: Pick<Product, "handle" | "kind">): boolean {
+  return product.kind === "drinkware" || product.handle === "pet-bowl";
 }
 
 const matches = (variant: Variant, wanted: Selection) =>
   Object.entries(wanted).every(([name, value]) => variant.options[name] === value);
 
-/** Sizes smallest first; anything else stays in Owala's order. */
-function sortValues(option: ProductOption): string[] {
-  if (option.name !== SIZE) return option.values;
+/**
+ * The sizes of drinkware smallest first. Anything else stays in Owala's order —
+ * also the sizes of an accessory, which name the bottles it fits.
+ */
+function sortValues(option: ProductOption, kind: ProductKind): string[] {
+  if (option.name !== SIZE || kind !== "drinkware") return option.values;
   return [...option.values].sort((a, b) => (parseOz(a) ?? 0) - (parseOz(b) ?? 0));
 }
 
@@ -102,7 +134,20 @@ export function optionRows(product: Product): ProductOption[] {
   return product.optionOrder
     .map((name) => product.options.find((option) => option.name === name))
     .filter((option): option is ProductOption => !!option && (option.name === SIZE || option.values.length > 1))
-    .map((option) => ({ name: option.name, values: sortValues(option) }));
+    .map((option) => ({ name: option.name, values: sortValues(option, product.kind) }));
+}
+
+/** Without what nobody types: "FreeSip® Sway" → "freesip sway". */
+const plainName = (name: string) => name.toLowerCase().replace(/[®™]/g, "").replace(/\s+/g, " ").trim();
+
+/**
+ * The model a variant of a special edition is: a collection's style is named
+ * after it — "FreeSip® Sway", "SmoothSip® Slider". Undefined where a variant has
+ * no style, or a style that is no model of the catalogue's (Owala's "40oz Tumbler").
+ */
+export function modelOfStyle(style: string | undefined, models: Pick<Product, "handle" | "title">[]): string | undefined {
+  if (!style) return undefined;
+  return models.find((model) => plainName(model.title) === plainName(style))?.handle;
 }
 
 /**
@@ -192,34 +237,42 @@ export function collectionPath(handle: string): string {
 export type ProductSummary = {
   handle: string;
   title: string;
+  kind: ProductKind;
   /** Photo of the variant its page opens with. */
   image: string;
-  /** Its sizes as Owala writes them, smallest first. */
+  /** Its sizes as Owala writes them; those of drinkware smallest first. */
   sizes: string[];
+  /** Its sizes are what it holds: they are given in millilitres too. */
+  volumes: boolean;
   /** Lowest price among the variants in stock (among all, when none is). */
   fromGel: number;
   /** Every variant costs the same. */
   onePrice: boolean;
   /** How many colours it comes in. */
   colors: number;
-  /** What it is for — both kinds where a special edition has bottles and mugs. */
+  /** What it is for — both kinds where a special edition has bottles and mugs; none for a bag or an accessory. */
   drinks: Drinks[];
+  /** Nothing of it is in stock. */
+  soldOut: boolean;
 };
 
 export function summarize(product: Product): ProductSummary {
   const inStock = product.variants.filter((variant) => variant.available);
   const prices = (inStock.length ? inStock : product.variants).map(variantGel);
   const sizes = product.options.find((option) => option.name === SIZE);
-  const kinds = new Set(product.variants.map((variant) => drinksOf(product.handle, variant.options)));
+  const kinds = new Set(product.variants.map((variant) => drinksOf(product, variant.options)));
   return {
     drinks: DRINKS.filter((kind) => kinds.has(kind)),
     handle: product.handle,
     title: product.title,
+    kind: product.kind,
     image: initialVariant(product).image,
-    sizes: sizes ? sortValues(sizes) : [],
+    sizes: sizes ? sortValues(sizes, product.kind) : [],
+    volumes: sizeIsVolume(product),
     fromGel: Math.min(...prices),
     onePrice: new Set(product.variants.map(variantGel)).size === 1,
     colors: product.options.find((option) => option.name === COLOR)?.values.length ?? 0,
+    soldOut: inStock.length === 0,
   };
 }
 
@@ -227,17 +280,20 @@ export function summarize(product: Product): ProductSummary {
 export type ShopItem = {
   handle: string;
   title: string;
+  kind: ProductKind;
   sku: string;
   /** Every option of the variant, colour included — for the link to its page and for the cart. */
   options: Selection;
-  color: string;
+  /** Null for what comes in no colours: a pack of stickers. */
+  color: string | null;
   /** The size as Owala writes it ("24oz"), where the model has sizes. */
   size: string | null;
+  /** What it holds, in ounces; null where the "size" names the bottle a part is for (see `sizeIsVolume`). */
   oz: number | null;
   gel: number;
   available: boolean;
   image: string;
-  drinks: Drinks;
+  drinks: Drinks | null;
   hex?: string;
   pattern?: boolean;
   lastChance?: boolean;
@@ -251,15 +307,16 @@ export function shopItems(products: Product[]): ShopItem[] {
       return {
         handle: product.handle,
         title: product.title,
+        kind: product.kind,
         sku: variant.sku,
         options: variant.options,
-        color: variant.options[COLOR],
+        color: variant.options[COLOR] ?? null,
         size,
-        oz: size ? parseOz(size) : null,
+        oz: size && sizeIsVolume(product) ? parseOz(size) : null,
         gel: variantGel(variant),
         available: variant.available,
         image: variant.image,
-        drinks: drinksOf(product.handle, variant.options),
+        drinks: drinksOf(product, variant.options),
         hex: variant.hex,
         pattern: variant.pattern,
         lastChance: variant.lastChance,

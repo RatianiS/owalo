@@ -25,9 +25,6 @@ export type OrderLine = {
   image: string;
 };
 
-/** How telling the owner on Messenger ended: "skipped" when no push is set up, "failed" with the reason why. */
-export type MessengerOutcome = { status: "sent" } | { status: "skipped" } | { status: "failed"; reason: string };
-
 /**
  * An order as it lies in the `orders` collection. The visitor's IP address and browser are left out on purpose:
  * the shop needs neither to deliver a bottle.
@@ -47,14 +44,6 @@ export type StoredOrder = {
   totalGel: number;
   /** Pieces, all lines together. */
   totalItems: number;
-  notification: {
-    /** "pending" from the moment the order is stored until the owner has been told — or could not be. */
-    messenger: "pending" | MessengerOutcome["status"];
-    /** Why the message failed, e.g. "window_closed"; the reasons are listed in `lib/messenger.ts`. */
-    messengerReason?: string;
-    /** When the attempt ended. */
-    messengerAt?: Date;
-  };
 };
 
 /** A line of the cart once it has been found in the catalogue. */
@@ -142,26 +131,8 @@ export async function createOrder({ locale, customer, lines }: OrderDraft): Prom
     items,
     totalGel: items.reduce((sum, item) => sum + item.lineGel, 0),
     totalItems: items.reduce((sum, item) => sum + item.quantity, 0),
-    notification: { messenger: "pending" },
   };
   // The driver adds an `_id` to the object it is given, so it gets a copy; the order handed back stays as typed.
   await orders.insertOne({ ...order });
   return order;
-}
-
-/** Notes on a stored order how telling the owner went. */
-export async function recordNotification(number: string, outcome: MessengerOutcome): Promise<void> {
-  const db = await getDb();
-  await db.collection<StoredOrder>(ORDERS).updateOne(
-    { number },
-    {
-      $set: {
-        notification: {
-          messenger: outcome.status,
-          ...(outcome.status === "failed" && { messengerReason: outcome.reason }),
-          messengerAt: new Date(),
-        },
-      },
-    },
-  );
 }

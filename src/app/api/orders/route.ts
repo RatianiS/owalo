@@ -1,7 +1,5 @@
-import { after } from "next/server";
 import { findVariant } from "@/data/catalog";
 import { defaultLocale, isLocale } from "@/i18n/config";
-import { messengerLink, notifyOwner } from "@/lib/messenger";
 import { errorKind, isDatabaseDown } from "@/lib/mongodb";
 import {
   ORDER_FIELDS,
@@ -13,9 +11,11 @@ import {
   type OrderItemInput,
   type OrderResponse,
 } from "@/lib/order-types";
-import { createOrder, recordNotification, type OrderedVariant, type StoredOrder } from "@/lib/orders";
+import { createOrder, type OrderedVariant } from "@/lib/orders";
+import { ORDERS_OPEN } from "@/lib/shop";
 
-// POST /api/orders: takes the order that the cart's form sends, stores it and tells the shop's owner.
+// POST /api/orders: takes the order that the cart's form sends and stores it — while the shop takes orders on
+// the site at all (`ORDERS_OPEN`); while it does not, every order is turned away here as well.
 // Nothing in a request is trusted: any value may be missing or of the wrong type, and the prices are always
 // the catalogue's own.
 
@@ -144,18 +144,6 @@ function readItems(input: unknown): OrderItemInput[] {
   return [...lines.values()];
 }
 
-/**
- * Tells the owner on Messenger and notes on the order how that went. By now the order is stored, and it stays
- * so whatever happens here.
- */
-async function tellOwner(order: StoredOrder): Promise<void> {
-  try {
-    await recordNotification(order.number, await notifyOwner(order));
-  } catch (error) {
-    console.error(`[orders] ${order.number}: outcome of the Messenger push not recorded: ${errorKind(error)}`);
-  }
-}
-
 /** Checks an order, stores it and answers. Throws when the order could not be stored. */
 async function takeOrder(body: Record<string, unknown>): Promise<Response> {
   const { customer, fields } = readCustomer(body.customer);
@@ -176,21 +164,13 @@ async function takeOrder(body: Record<string, unknown>): Promise<Response> {
 
   const locale = typeof body.locale === "string" && isLocale(body.locale) ? body.locale : defaultLocale;
   const order = await createOrder({ locale, customer, lines });
-
-  // The owner is told once the visitor has the answer: Meta may take seconds over it, and an order should not.
-  try {
-    after(() => tellOwner(order));
-  } catch {
-    // This host can't run anything after an answer has gone out, so the answer waits — a few seconds at most.
-    await tellOwner(order);
-  }
-  return answer(
-    { ok: true, orderNumber: order.number, totalGel: order.totalGel, messengerUrl: messengerLink(order, locale) },
-    201,
-  );
+  return answer({ ok: true, orderNumber: order.number, totalGel: order.totalGel }, 201);
 }
 
 export async function POST(request: Request): Promise<Response> {
+  // The site shows no cart while the shop takes no orders; a request that comes all the same is not read.
+  if (!ORDERS_OPEN) return answer({ ok: false, error: "closed" }, 503);
+
   const body = await readJson(request);
   if (!isRecord(body)) return answer({ ok: false, error: "invalid" }, 400);
   // The honeypot: people never see this field of the form, so whoever filled it in is a bot. Nothing is stored.

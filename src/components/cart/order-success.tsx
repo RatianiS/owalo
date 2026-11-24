@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, MessageCircle } from "lucide-react";
+import { Check } from "lucide-react";
 import { useI18n } from "@/components/i18n-provider";
 import { format } from "@/i18n/config";
 import { cn } from "@/lib/cn";
 import { formatGel } from "@/lib/pricing";
-import { gutter, primaryButton, quietButton } from "./styles";
+import { gutter, primaryButton } from "./styles";
 import type { Confirmation } from "./use-checkout";
 
 type OrderSuccessProps = {
@@ -13,10 +13,10 @@ type OrderSuccessProps = {
   onDone: () => void;
 };
 
-/** The last view of the panel: the order as the shop confirmed it, and the way to send it on Messenger. */
+/** The last view of the panel: the order as the shop stored it. */
 export function OrderSuccess({ confirmation, onDone }: OrderSuccessProps) {
   const { messages } = useI18n();
-  const { orderNumber, totalGel, messengerUrl } = confirmation;
+  const { orderNumber, totalGel } = confirmation;
   const labels = messages.success;
   const [lead, tail] = format(labels.number, { number: orderNumber }).split(orderNumber);
 
@@ -46,37 +46,8 @@ export function OrderSuccess({ confirmation, onDone }: OrderSuccessProps) {
         <p className="mt-4 text-sm text-slate">{labels.text}</p>
       </div>
 
-      <footer
-        className={cn(
-          "border-t border-line pt-4",
-          gutter,
-          // A button of text alone brings its own air, so the panel adds less under it.
-          messengerUrl ? "pb-[max(0.5rem,env(safe-area-inset-bottom))]" : "pb-[max(1rem,env(safe-area-inset-bottom))]",
-        )}
-      >
-        {messengerUrl && (
-          <>
-            <a
-              id="order-messenger"
-              href={messengerUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-describedby="order-messenger-hint"
-              className={cn(primaryButton, "w-full")}
-            >
-              <MessageCircle aria-hidden className="size-5 shrink-0" />
-              {labels.messenger}
-            </a>
-            <p id="order-messenger-hint" className="mt-2 text-center text-sm text-slate">
-              {labels.messengerHint}
-            </p>
-          </>
-        )}
-        <button
-          type="button"
-          onClick={onDone}
-          className={cn(messengerUrl ? quietButton : primaryButton, "w-full", messengerUrl && "mt-1")}
-        >
+      <footer className={cn("border-t border-line pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]", gutter)}>
+        <button type="button" onClick={onDone} className={cn(primaryButton, "w-full")}>
           {labels.done}
         </button>
       </footer>

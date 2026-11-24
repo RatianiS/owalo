@@ -1,35 +1,54 @@
-// Mirrors the drinkware catalogue of Owala's US shop (owalalife.com) into
-// src/data/owala-catalog.json: the categories of its Drinkware menu, their
-// models, the options a visitor can pick there (size / material / style /
-// colour), photos, every colour's own tint and regular prices in USD.
+// Mirrors the catalogue of Owala's US shop (owalalife.com) into
+// src/data/owala-catalog.json: its categories — the collections of the Drinkware
+// menu, the special editions, the bags and the accessories —, their products,
+// the options a visitor can pick there (size / material / style / colour),
+// photos, every colour's own tint and regular prices in USD.
 //
 //   npm run sync:catalog
 //
 // Sources, all public and all used by Owala's own pages:
 // - the data every page shares (the "root" route): the header menu with its
-//   categories, and the tints the shop gives each colour;
+//   categories and best sellers, and the tints the shop gives each colour;
 // - the route data behind every product page (`/products/<handle>.data`) — the
 //   variants the US storefront shows, the layout of its option rows and the
 //   photo gallery of every colour;
-// - the Storefront API, only to list the products of the "Special Edition" collection.
-import { writeFileSync } from "node:fs";
+// - the Storefront API, to list the products of a collection the menu does not spell out.
+//
+// Beside the catalogue the script leaves, for every product, what Owala's page
+// says about it — description, features, dimensions, care, questions — in
+// .cache/owala/<handle>.json. That folder is not part of the site and not in
+// git: it is what the shop's own texts in src/data/product-content.json are
+// written from, in the shop's own words. The script ends with the products
+// that have no such text yet.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const ORIGIN = "https://owalalife.com";
 const STOREFRONT_API = `${ORIGIN}/api/unstable/graphql.json`;
 const ROOT_ROUTE = "root";
 const PRODUCT_ROUTE = "routes/($locale).products.$productHandle";
+const PAGE_ROUTE = "routes/($locale).pages.$handle";
 const IMAGE_BASE = "https://cdn.shopify.com/s/files/1/0439/2537/3087/";
 const OUTPUT = fileURLToPath(new URL("../src/data/owala-catalog.json", import.meta.url));
+const CONTENT = fileURLToPath(new URL("../src/data/product-content.json", import.meta.url));
+const SOURCE_DIR = fileURLToPath(new URL("../.cache/owala/", import.meta.url));
 
-/** The header menu whose collections become the catalogue's categories. */
+/** The header menu whose collections become the first categories. */
 const MENU = "drinkware";
 
-/** Collections of that menu that are not drinkware. */
-const SKIPPED_COLLECTIONS = new Set(["accessories"]);
+/** The menu's list of what sells best: it orders the home page's front row. */
+const BEST_SELLERS = "best-sellers";
 
-/** Every product of this collection that has a page and stock joins as a category of its own. */
-const SPECIAL_COLLECTION = "special-edition";
+/**
+ * The categories that follow the menu's own, in this order. Each is one of the
+ * shop's collections; `kind` says what its products are — and so what a page
+ * shows for them: only drinkware has a volume and a "cold or hot".
+ */
+const COLLECTIONS = [
+  { handle: "special-edition", kind: "drinkware" },
+  { handle: "bags", kind: "bag" },
+  { handle: "accessories", kind: "accessory" },
+];
 
 /** Copies of a product made for another market (Australia, UK, Canada, Europe). */
 const REGIONAL = /-(apac|uk|ca|emea|eu|au)$/;
@@ -130,17 +149,24 @@ async function fetchCollection(handle) {
   return { title: collection?.title ?? handle, handles: (collection?.products.nodes ?? []).map((node) => node.handle) };
 }
 
-/** The collections of the Drinkware menu, as the shop orders them: FreeSip® Family, Tumblers, Kids' Products. */
+const drinkwareMenu = (frame) =>
+  (frame.navigationDataWithCollections?.mainLinks ?? []).find((link) => link.drawerKey === MENU)?.subCategories ?? [];
+
+/** The collections of the Drinkware menu, as the shop orders them: FreeSip® Family, Tumblers, Kids' Products, Accessories. */
 function menuCategories(frame) {
-  const menu = (frame.navigationDataWithCollections?.mainLinks ?? []).find((link) => link.drawerKey === MENU);
-  return (menu?.subCategories ?? [])
+  return drinkwareMenu(frame)
     .flatMap((entry) => entry.collections ?? [])
-    .filter((collection) => !SKIPPED_COLLECTIONS.has(collection.handle))
     .map((collection) => ({
       handle: collection.handle,
       title: collection.name,
       products: (collection.products ?? []).map((product) => product.handle),
     }));
+}
+
+/** The products of the menu's "Best Sellers", best first. */
+function bestSellers(frame) {
+  const list = drinkwareMenu(frame).find((entry) => entry.collection?.handle === BEST_SELLERS);
+  return (list?.collection.products ?? []).map((product) => product.handle);
 }
 
 /** Every page-builder component with the given name, anywhere in the page. */
@@ -157,6 +183,64 @@ function findComponents(node, name, found = []) {
 
 /** A photo as a path below IMAGE_BASE — or null for one hosted elsewhere (most of those links are dead). */
 const imagePath = (url) => (typeof url === "string" && url.startsWith(IMAGE_BASE) ? url.slice(IMAGE_BASE.length) : null);
+
+const ENTITIES = {
+  amp: "&", nbsp: " ", quot: '"', apos: "'", lt: "<", gt: ">", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“",
+  ndash: "–", mdash: "—", reg: "®", trade: "™", deg: "°",
+};
+
+/** A piece of page HTML as plain text: one line per paragraph, a dash before every list item. */
+function plain(html) {
+  return String(html ?? "")
+    .replace(/<li[^>]*>/gi, "\n- ")
+    .replace(/<(br|\/p|\/div|\/h\d|\/li|\/ul|\/ol)[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&([a-z]+);/gi, (entity, name) => ENTITIES[name.toLowerCase()] ?? entity)
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter((line) => line && line !== "-")
+    .join("\n");
+}
+
+/** Keeps the first of the entries that read the same. */
+function unique(entries, key) {
+  const seen = new Set();
+  return entries.filter((entry) => {
+    const id = key(entry).toLowerCase();
+    if (!id || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
+/** Names that tell one of Owala's guides from another. */
+const GUIDE_WORDS = ["sway", "tumbler", "twist", "slider", "kids", "boot", "brush", "tote", "cloud", "puffer", "crossbody", "collapsible"];
+
+/**
+ * The page's usage or care guide, a PDF, as a path below IMAGE_BASE — where one of the guides it links is
+ * about this product. Pages are copied from one another and keep the guides of the page they came from, so a
+ * guide counts by its file name: every word of the product's handle it carries speaks for it, every other
+ * model's name against.
+ */
+function guideOf(blocks, handle) {
+  const links = findComponents(blocks, "DetailTabs")
+    .flatMap((options) => options.tabs ?? [])
+    .map((tab) => imagePath(String(tab.pdfLink ?? "").split("?")[0]))
+    .filter((path) => path?.toLowerCase().endsWith(".pdf"));
+  const words = handle.split("-").filter((word) => word.length > 2 && !["the", "with", "and", "replacement", "collection"].includes(word));
+  let best = null;
+  for (const path of new Set(links)) {
+    // "Non_collapsible" is the guide of the tote that does not fold.
+    const name = ` ${path.toLowerCase().replace(/non[^a-z0-9]*collapsible/g, "rigid").replace(/[^a-z0-9]+/g, " ")} `;
+    const matched = words.filter((word) => name.includes(word)).length;
+    const foreign = GUIDE_WORDS.filter((word) => !words.includes(word) && name.includes(word)).length;
+    const score = matched * 2 - foreign * 3;
+    if (matched > 0 && score > 0 && (!best || score > best.score)) best = { path, score };
+  }
+  return best?.path ?? null;
+}
 
 /** SKU → the extra photos Owala shows after the main one (lid, spout, lifestyle…). */
 function galleryBySku(blocks) {
@@ -265,7 +349,7 @@ function undoMarkdowns(product) {
   return corrected;
 }
 
-function toProduct(page, handles, tints) {
+function toProduct(page, handles, tints, kind) {
   const source = page.product;
   const blocks = page.page?.data?.blocks;
   const galleries = galleryBySku(blocks);
@@ -275,15 +359,70 @@ function toProduct(page, handles, tints) {
     handle: source.handle,
     // The collection pages are named a little differently than the product itself ("Holiday" → "Holiday Collection").
     title: header?.title?.trim() || source.title,
+    // What it is: "drinkware", "bag" or "accessory".
+    kind,
     optionOrder: optionOrder(blocks, source),
     options: source.options.map((option) => ({ name: option.name, values: option.optionValues.map((value) => value.name) })),
     variants: source.variants.nodes
-      .filter((node) => node.sku && imagePath(node.image?.url))
+      .filter((node) => node?.sku && imagePath(node.image?.url))
       .map((node) => toVariant(node, galleries, lastChance, tints)),
   };
   const linked = linkedRows(blocks, handles);
   if (linked.length) product.linked = linked;
+  const guide = guideOf(blocks, source.handle);
+  if (guide) product.guide = guide;
   return product;
+}
+
+/**
+ * What Owala's page says about a product, as plain text: what the shop's own
+ * description of it is written from. None of it goes into the catalogue.
+ */
+function sourceOf(page, product) {
+  const blocks = page.page?.data?.blocks;
+  // A page can hold several buy boxes — one per screen size or market —, and not each has the line under the title.
+  const header = findComponents(page.page, "ProductBuyBox")
+    .map((options) => options.header)
+    .find((candidate) => candidate?.tagline);
+  const tabs = findComponents(blocks, "DetailTabs")
+    .flatMap((options) => options.tabs ?? [])
+    .map((tab) => ({ title: [tab.title, tab.subtitle].filter(Boolean).join(" / "), text: plain(tab.content) }));
+  const details = findComponents(blocks, "ProductDetails")
+    .flatMap((options) => options.detailBlocks ?? [])
+    .map((block) => ({ title: String(block.heading ?? ""), text: plain(block.content) }));
+  const questions = findComponents(blocks, "FAQ")
+    .flatMap((options) => options.sections ?? [])
+    .flatMap((section) => section.questions ?? [])
+    .map((entry) => ({ question: plain(entry.question ?? entry.title), answer: plain(entry.answer ?? entry.content) }));
+  return {
+    handle: product.handle,
+    title: product.title,
+    kind: product.kind,
+    url: `${ORIGIN}/products/${product.handle}`,
+    tagline: header?.tagline ?? "",
+    description: plain(page.product.descriptionHtml ?? page.product.description),
+    sections: unique([...tabs, ...details].filter((entry) => entry.text), (entry) => entry.text),
+    questions: unique(questions.filter((entry) => entry.question && entry.answer), (entry) => entry.question),
+    // Headlines and captions of the page's picture rows: what Owala itself puts first about the product.
+    captions: unique(findComponents(blocks, "Text").map((options) => plain(options.text)), (text) => text).filter(
+      (text) => text !== product.title && !/^#owala$/i.test(text),
+    ),
+    options: product.options,
+    prices: [...new Set(product.variants.map((variant) => variant.usd))].sort((a, b) => a - b),
+    guide: product.guide ? `${IMAGE_BASE}${product.guide}` : null,
+  };
+}
+
+/** The questions of Owala's help page that are about the products themselves — not about orders, warranty or engraving. */
+async function helpQuestions() {
+  const route = await fetchRouteData("/pages/faq", PAGE_ROUTE);
+  const questions = findComponents(route?.page, "FAQ")
+    .flatMap((options) => options.sections ?? [])
+    .flatMap((section) => section.questions ?? [])
+    .map((entry) => ({ question: plain(entry.question ?? entry.title), answer: plain(entry.answer ?? entry.content) }))
+    .filter((entry) => entry.question && entry.answer);
+  const aside = /order|warranty|return|ship|payment|custom|corporate|bulk|units|color drop|delivered/i;
+  return unique(questions, (entry) => entry.question).filter((entry) => !aside.test(entry.question));
 }
 
 /** Compact, diff-friendly JSON: one variant per line. */
@@ -311,19 +450,29 @@ async function main() {
   if (!menu.length) throw new Error("The shop's Drinkware menu was not found — its page data may have changed; nothing was written.");
   const tints = frame.colors ?? {};
 
-  const special = await fetchCollection(SPECIAL_COLLECTION);
-  const inMenu = new Set(menu.flatMap((category) => category.products));
-  const categories = [
-    ...menu,
-    {
-      handle: SPECIAL_COLLECTION,
-      title: special.title,
-      products: special.handles.filter((handle) => !inMenu.has(handle) && !REGIONAL.test(handle)),
-    },
-  ];
+  // The menu's own collections of drinkware first; then the ones named above. A special edition that an
+  // earlier category already holds is left there; a collection the menu spells out keeps the menu's order.
+  const categories = menu
+    .filter((category) => !COLLECTIONS.some((extra) => extra.handle === category.handle))
+    .map((category) => ({ ...category, kind: "drinkware" }));
+  for (const extra of COLLECTIONS) {
+    const listed = menu.find((category) => category.handle === extra.handle);
+    const collection = listed ? { title: listed.title, handles: listed.products } : await fetchCollection(extra.handle);
+    const taken = new Set(categories.flatMap((category) => category.products));
+    categories.push({
+      handle: extra.handle,
+      title: collection.title,
+      kind: extra.kind,
+      products: collection.handles.filter((handle) => !REGIONAL.test(handle) && !(extra.kind === "drinkware" && taken.has(handle))),
+    });
+  }
+
+  // What a product is follows from the first category that lists it.
+  const kinds = new Map();
+  for (const category of categories) for (const handle of category.products) if (!kinds.has(handle)) kinds.set(handle, category.kind);
 
   const pages = [];
-  for (const handle of new Set(categories.flatMap((category) => category.products))) {
+  for (const handle of kinds.keys()) {
     const page = await fetchProductPage(handle);
     if (!page) {
       console.log(`- ${handle}: no product page, skipped`);
@@ -335,20 +484,22 @@ async function main() {
 
   const handles = new Set(pages.map((entry) => entry.handle));
   const products = [];
+  const sources = [];
   const corrections = [];
   for (const { page, handle } of pages) {
-    const product = toProduct(page, handles, tints);
-    const inStock = product.variants.filter((variant) => variant.available).length;
-    if (!inStock) {
-      console.log(`- ${handle}: sold out, skipped`);
+    const product = toProduct(page, handles, tints, kinds.get(handle));
+    if (!product.variants.length) {
+      console.log(`- ${handle}: nothing with a code and a photo, skipped`);
       continue;
     }
     corrections.push(...undoMarkdowns(product));
     products.push(product);
+    sources.push(sourceOf(page, product));
+    const inStock = product.variants.filter((variant) => variant.available).length;
     const galleries = product.variants.filter((variant) => variant.gallery).length;
     const tinted = product.variants.filter((variant) => variant.hex).length;
     console.log(
-      `+ ${handle}: ${product.variants.length} variants (${inStock} in stock, ${galleries} with a gallery, ${tinted} with a tint) · ${product.optionOrder.join(" / ") || "no option rows"}`,
+      `+ ${handle} [${product.kind}]: ${product.variants.length} variants (${inStock || "none"} in stock, ${galleries} with a gallery, ${tinted} with a tint) · ${product.optionOrder.join(" / ") || "no option rows"}${product.guide ? ` · guide ${product.guide.split("/").pop()}` : ""}`,
     );
   }
 
@@ -365,23 +516,40 @@ async function main() {
     .map((category) => ({ ...category, products: category.products.filter((handle) => kept.has(handle)) }))
     .filter((category) => category.products.length > 0);
 
-  if (products.length < inMenu.size) throw new Error("Fewer products than the menu lists — the shop's page data may have changed; nothing was written.");
+  const expected = new Set(menu.flatMap((category) => category.products));
+  if (products.length < expected.size) throw new Error("Fewer products than the menu lists — the shop's page data may have changed; nothing was written.");
 
   const catalog = {
     source: ORIGIN,
     syncedAt: new Date().toISOString().slice(0, 10),
     imageBase: IMAGE_BASE,
     categories: filled,
+    bestSellers: bestSellers(frame).filter((handle) => kept.has(handle)),
     products,
   };
   writeFileSync(OUTPUT, serialize(catalog));
 
+  // What the pages say, for whoever writes the shop's own texts — beside the site, not in it.
+  mkdirSync(SOURCE_DIR, { recursive: true });
+  for (const source of sources) writeFileSync(`${SOURCE_DIR}${source.handle}.json`, `${JSON.stringify(source, null, 2)}\n`);
+  const help = { url: `${ORIGIN}/pages/faq`, questions: await helpQuestions() };
+  writeFileSync(`${SOURCE_DIR}_help.json`, `${JSON.stringify(help, null, 2)}\n`);
+
   const variants = products.flatMap((product) => product.variants);
   const prices = [...new Set(variants.map((variant) => variant.usd))].sort((a, b) => a - b);
   console.log(`\n${products.length} products, ${variants.length} variants → ${OUTPUT}`);
-  for (const category of filled) console.log(`  ${category.title} [${category.handle}]: ${category.products.join(", ")}`);
+  for (const category of filled) console.log(`  ${category.title} [${category.handle}, ${category.kind}]: ${category.products.join(", ")}`);
+  console.log(`Best sellers: ${catalog.bestSellers.join(", ")}`);
   console.log(`Regular prices (USD): ${prices.join(", ")}`);
   if (corrections.length) console.log(`Markdowns priced back to regular:\n  ${corrections.join("\n  ")}`);
+
+  const written = existsSync(CONTENT) ? (JSON.parse(readFileSync(CONTENT, "utf8")).products ?? {}) : {};
+  const untold = products.filter((product) => !written[product.handle]).map((product) => product.handle);
+  console.log(
+    untold.length
+      ? `\nNo text of the shop's own yet (src/data/product-content.json) — to be written from .cache/owala/<handle>.json:\n  ${untold.join(", ")}`
+      : "\nEvery product has its text in src/data/product-content.json.",
+  );
 }
 
 await main();

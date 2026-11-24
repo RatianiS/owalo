@@ -9,12 +9,15 @@ import {
   colorChoices,
   optionRows,
   productPath,
+  sizeIsVolume,
   type Product,
   type Variant,
 } from "@/lib/catalog";
+import { ORDERS_OPEN } from "@/lib/shop";
 import { useI18n } from "../i18n-provider";
 import { ColorSwatch } from "./color-swatch";
 import { ChoiceLinks, ChoiceRadios, OptionRow } from "./option-row";
+import { ProductCode } from "./product-code";
 import { Purchase } from "./purchase";
 
 type BuyBoxProps = {
@@ -26,21 +29,27 @@ type BuyBoxProps = {
 
 /**
  * What a visitor picks on a product page — the same rows with the same choices
- * as on the product's page at owalalife.com — and the way into the cart.
+ * as on the product's page at owalalife.com — and what to do with the pick: the
+ * way into the cart, or, while the shop takes no orders on the site, its code.
  */
 export function BuyBox({ product, variant, onSelect }: BuyBoxProps) {
   const { locale, messages } = useI18n();
   const id = useId();
   const [patternsOnly, setPatternsOnly] = useState(false);
 
-  const colors = colorChoices(product, variant);
+  // What comes in no colours — a pack of stickers — has no row of them.
+  const colors = product.options.some((option) => option.name === COLOR) ? colorChoices(product, variant) : [];
   const patterns = colors.filter((color) => color.variant.pattern);
   // As at Owala, the filter is only offered where it narrows the colours down.
   const canFilter = patterns.length > 0 && patterns.length < colors.length;
   const colorId = `${id}-color`;
 
-  /** A value as a choice reads it: Owala's own word and, for a size, its millilitres underneath. */
-  const text = (value: string) => ({ label: optionValueLabel(value, messages), note: millilitres(value, messages) });
+  /** A value as a choice reads it: Owala's own word and, for a size that is a volume, its millilitres underneath. */
+  const volumes = sizeIsVolume(product);
+  const text = (value: string) => ({
+    label: optionValueLabel(value, messages),
+    note: volumes ? millilitres(value, messages) : null,
+  });
 
   return (
     <div>
@@ -76,6 +85,7 @@ export function BuyBox({ product, variant, onSelect }: BuyBoxProps) {
         );
       })}
 
+      {colors.length > 0 && (
       <div className="mt-6">
         <p className="mb-3">
           <span className="font-bold">
@@ -121,8 +131,9 @@ export function BuyBox({ product, variant, onSelect }: BuyBoxProps) {
           ))}
         </div>
       </div>
+      )}
 
-      <Purchase product={product} variant={variant} />
+      {ORDERS_OPEN ? <Purchase product={product} variant={variant} /> : <ProductCode variant={variant} />}
     </div>
   );
 }

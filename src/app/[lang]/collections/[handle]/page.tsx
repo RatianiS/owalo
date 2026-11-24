@@ -5,11 +5,11 @@ import { gridCategories, gridModels } from "@/components/catalog/grid-data";
 import { ModelTile } from "@/components/catalog/model-tile";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { container, quietButton } from "@/components/catalog/styles";
-import { allItems, categoryModels, collectionHandles, getCategory, lastChanceItems } from "@/data/catalog";
+import { allItems, bestSellers, categoryModels, collectionPages, getCategory, lastChanceItems } from "@/data/catalog";
 import { format, isLocale, localePath, locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { categoryName, modelCount } from "@/i18n/options";
-import { ALL, LAST_CHANCE, collectionPath } from "@/lib/catalog";
+import { ALL, BEST_SELLERS, LAST_CHANCE, collectionPath } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 
 type Props = { params: Promise<{ lang: string; handle: string }> };
@@ -18,7 +18,7 @@ type Props = { params: Promise<{ lang: string; handle: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return collectionHandles.map((handle) => ({ handle }));
+  return collectionPages.map((handle) => ({ handle }));
 }
 
 /** The title of every collection page: centred, as on Owala's. */
@@ -26,20 +26,20 @@ const title = "pt-8 pb-5 text-center text-[30px] leading-tight font-bold text-gr
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, handle } = await params;
-  if (!isLocale(lang) || !collectionHandles.includes(handle)) notFound();
+  if (!isLocale(lang) || !collectionPages.includes(handle)) notFound();
   const messages = getMessages(lang);
   const category = getCategory(handle);
   const name = categoryName(handle, messages, category?.title);
   const path = collectionPath(handle);
+  // A page of models says how many it has; a page of colours, what it lists.
+  const models = category ? category.products.length : handle === BEST_SELLERS ? bestSellers.length : null;
 
-  const description = category
-    ? format(messages.collection.metaDescription, {
-        category: name,
-        models: modelCount(category.products.length, messages),
-      })
-    : handle === LAST_CHANCE
-      ? messages.shop.lastChanceDescription
-      : messages.shop.metaDescription;
+  const description =
+    models !== null
+      ? format(messages.collection.metaDescription, { category: name, models: modelCount(models, messages) })
+      : handle === LAST_CHANCE
+        ? messages.shop.lastChanceDescription
+        : messages.shop.metaDescription;
 
   return {
     title: `${name} — Owala Space`,
@@ -54,25 +54,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollectionPage({ params }: Props) {
   const { lang, handle } = await params;
-  if (!isLocale(lang) || !collectionHandles.includes(handle)) notFound();
+  if (!isLocale(lang) || !collectionPages.includes(handle)) notFound();
   const messages = getMessages(lang);
   const category = getCategory(handle);
   const name = categoryName(handle, messages, category?.title);
 
-  // A category is a page of its models, as on Owala's.
-  if (category) {
+  // A category is a page of its models, as on Owala's — and so are the best sellers, which are models of
+  // several categories: from there, "every colour" is every colour of the shop.
+  const models = category ? categoryModels(category) : handle === BEST_SELLERS ? bestSellers : null;
+  if (models) {
+    const everyColour = localePath(lang, collectionPath(ALL));
     return (
       <div className={cn(container, "pb-16")}>
         <h1 className={title}>{name}</h1>
         <ul className="flex flex-wrap justify-center pt-5">
-          {categoryModels(category).map((model, index) => (
+          {models.map((model, index) => (
             <li key={model.handle} className="mb-[30px] w-full max-w-[380px] md:mx-[15px] md:max-w-[330px]">
               <ModelTile model={model} locale={lang} messages={messages} heading="h2" eager={index < 3} />
             </li>
           ))}
         </ul>
         <p className="mt-2 text-center">
-          <Link href={`${localePath(lang, collectionPath(ALL))}?category=${handle}`} className={quietButton}>
+          <Link href={category ? `${everyColour}?category=${handle}` : everyColour} className={quietButton}>
             {messages.collection.allColors}
           </Link>
         </p>

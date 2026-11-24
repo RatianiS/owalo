@@ -12,6 +12,7 @@ import { SiteHeader } from "@/components/site-header";
 import { isLocale, localePath, locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
+import { ORDERS_OPEN } from "@/lib/shop";
 import "../globals.css";
 
 const outfit = Outfit({
@@ -72,13 +73,19 @@ export default async function LocaleLayout({ children, params }: Props & { child
             >
               {messages.nav.skip}
             </a>
+            {/* While the shop takes no orders on the site, every page opens with how to order instead. */}
+            {!ORDERS_OPEN && (
+              <p className="bg-navy px-4 py-2 text-center text-[13px] leading-snug font-bold text-balance text-white sm:text-sm">
+                {messages.notice.byCode}
+              </p>
+            )}
             <SiteHeader locale={lang} />
             {/* The header stays at the top of the screen; a jump to the content has to stop below its 109px. */}
             <main id="main" className="flex-1 scroll-mt-[109px]">
               {children}
             </main>
             <SiteFooter locale={lang} />
-            <CartPanel />
+            {ORDERS_OPEN && <CartPanel />}
           </CartProvider>
         </I18nProvider>
       </body>

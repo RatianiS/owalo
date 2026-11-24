@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Coins, MessageCircle, Palette, Ruler, ShoppingBag, type LucideIcon } from "lucide-react";
+import { ArrowRight, Camera, Coins, Palette, Ruler, ShoppingBag, type LucideIcon } from "lucide-react";
 import { CardGrid } from "@/components/catalog/card-grid";
 import { gridModels } from "@/components/catalog/grid-data";
 import { HeroBanner, type HeroSlide } from "@/components/catalog/hero-banner";
@@ -10,10 +10,10 @@ import { DrinkBadges } from "@/components/drink-badge";
 import { allItems, allModels, getProduct, products } from "@/data/catalog";
 import { format, isLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
-import { tagline } from "@/i18n/options";
-import { ALL, COLOR, DRINKS, SIZE, collectionPath, productPath, type ProductSummary } from "@/lib/catalog";
+import { taglineOf } from "@/data/content";
+import { ALL, BEST_SELLERS, COLOR, DRINKS, SIZE, collectionPath, productPath, type ProductSummary } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
-import { messengerChat } from "@/lib/facebook-page";
+import { ORDERS_OPEN } from "@/lib/shop";
 
 // The home page follows owalalife.com's section by section: the banner, the
 // row of models under it, "shop by category", a second wide banner, a grid
@@ -22,7 +22,10 @@ import { messengerChat } from "@/lib/facebook-page";
 // photos — plus the one thing Owala's page does not say: cold or hot.
 
 /** The models under the banner — Owala's own front row, as far as the catalogue has them. */
-const FEATURED = ["freesip", "freesip-sway", "smoothsip-slider", "freesip-tumbler"];
+const FEATURED = ["freesip", "freesip-sway", "smoothsip-slider", "sun-day-tote"];
+
+/** The bags on the banner of their own, left to right. */
+const BAGS = ["sun-day-tote", "puffer", "all-day"];
 
 /** The models that stand on the banner's first slide, left to right. */
 const ON_THE_BANNER = ["kids-freesip", "freesip-sway", "freesip", "freesip-tumbler", "smoothsip-slider"];
@@ -44,8 +47,8 @@ const PREVIEW = 4;
 const DOORS = [
   { id: "hydration", models: ["freesip", "freesip-sway"], field: "bg-[linear-gradient(160deg,#d5e9f6_0%,#9ac4e4_100%)]" },
   { id: "coffee", models: ["smoothsip-slider", "smoothsip-slider-with-handle"], field: "bg-[linear-gradient(160deg,#f7dcc6_0%,#e9a577_100%)]" },
-  { id: "kids", models: ["kids-freesip", "kids-tumbler"], field: "bg-[linear-gradient(160deg,#fbe7ae_0%,#f4c14f_100%)]" },
-  { id: "special", models: ["holiday-collection", "finders-keepers"], field: "bg-[linear-gradient(160deg,#dccdec_0%,#a88dcf_100%)]" },
+  { id: "bags", models: ["sun-day-tote"], field: "bg-[linear-gradient(160deg,#fbe7ae_0%,#f4c14f_100%)]" },
+  { id: "accessories", models: ["bottle-boot", "2-in-1-bottle-brush"], field: "bg-[linear-gradient(160deg,#dccdec_0%,#a88dcf_100%)]" },
 ] as const;
 
 const models = (handles: readonly string[]) =>
@@ -83,8 +86,8 @@ const preview = products
   .flatMap((product) => allItems.find((item) => item.handle === product.handle && item.available) ?? [])
   .slice(0, PREVIEW);
 
-/** How many colours the catalogue has, a colour counted once however many sizes it comes in. */
-const colourTotal = new Set(allItems.map((item) => item.color)).size;
+/** How many colours the bottles and mugs come in, a colour counted once however many sizes and models have it. */
+const colourTotal = new Set(allItems.flatMap((item) => (item.kind === "drinkware" && item.color ? [item.color] : []))).size;
 
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -134,17 +137,18 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const doorLinks: Record<(typeof DOORS)[number]["id"], string> = {
     hydration: localePath(lang, collectionPath("freesip")),
     coffee: `${shopAll}?drinks=hot-cold`,
-    kids: localePath(lang, collectionPath("kids-products")),
-    special: localePath(lang, collectionPath("special-edition")),
+    bags: localePath(lang, collectionPath("bags")),
+    accessories: localePath(lang, collectionPath("accessories")),
   };
   const doors = DOORS.map((door) => ({ ...door, faces: models(door.models) })).filter((door) => door.faces.length > 0);
+  const bags = models(BAGS);
 
   const wall = rainbow(WALL.handle, WALL.size, WALL.count);
   const values: { icon: LucideIcon; text: string }[] = [
     { icon: Palette, text: format(home.values.colors, { count: colourTotal }) },
     { icon: Ruler, text: home.values.sizes },
     { icon: Coins, text: home.values.prices },
-    messengerChat() ? { icon: MessageCircle, text: home.values.messenger } : { icon: ShoppingBag, text: home.values.site },
+    ORDERS_OPEN ? { icon: ShoppingBag, text: home.values.site } : { icon: Camera, text: home.values.byCode },
   ];
 
   return (
@@ -169,12 +173,21 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                   className="w-[250px] max-w-full transition-transform duration-[250ms] group-hover:-translate-y-[7.5px]"
                 />
                 <h3 className="mt-1 text-lg font-bold md:text-[22px]">{model.title}</h3>
-                <p className="mt-1.5 text-sm text-balance">{tagline(model.handle, messages)}</p>
-                <DrinkBadges kinds={model.drinks} messages={messages} short className="mt-3" />
+                <p className="mt-1.5 text-sm text-balance">{taglineOf(model.handle, lang)}</p>
+                {model.drinks.length > 0 && <DrinkBadges kinds={model.drinks} messages={messages} short className="mt-3" />}
               </Link>
             </li>
           ))}
         </ul>
+        <p className="mt-8 text-center">
+          <Link
+            href={localePath(lang, collectionPath(BEST_SELLERS))}
+            className={cn("inline-flex items-center gap-2 rounded-sm text-lg hover:underline", focusRing)}
+          >
+            {home.bestSellers}
+            <ArrowRight aria-hidden className="size-5" />
+          </Link>
+        </p>
       </section>
 
       <section aria-labelledby="categories-title" className={cn(homeContainer, "pt-16 md:pt-[88px]")}>
@@ -236,6 +249,39 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 className="mx-[calc(var(--s)*-0.352)] size-[var(--s)] max-w-none shrink-0 drop-shadow-[0_14px_14px_rgba(0,0,0,0.3)]"
               />
             ))}
+          </div>
+        </section>
+      )}
+
+      {bags.length > 0 && (
+        // Where Owala's page turns to its bags: a banner of their own, on a field of sand.
+        <section aria-labelledby="bags-title" className={cn(homeContainer, "pt-16 md:pt-[88px]")}>
+          <div className="flex flex-col items-center gap-8 rounded-md bg-[linear-gradient(160deg,#f8ead9_0%,#efcfa9_100%)] px-6 py-10 md:flex-row md:gap-10 md:px-12 md:py-12">
+            <div className="text-center md:w-[38%] md:text-left">
+              <h2 id="bags-title" className="text-[30px] leading-[1.05] font-black text-balance md:text-[42px]">
+                {home.bagsTitle}
+              </h2>
+              <Link href={doorLinks.bags} className={cn(navyButton, "mt-6")}>
+                {home.bagsCta}
+              </Link>
+            </div>
+            <ul className="grid w-full flex-1 grid-cols-3 gap-2 md:gap-4">
+              {bags.map((bag) => (
+                <li key={bag.handle}>
+                  <Link
+                    href={localePath(lang, productPath(bag.handle))}
+                    className={cn("group flex flex-col items-center rounded-md text-center", focusRing)}
+                  >
+                    <Photo
+                      path={bag.image}
+                      size={260}
+                      className="w-full max-w-[260px] drop-shadow-[0_12px_12px_rgba(0,0,0,0.16)] transition-transform duration-300 group-hover:-translate-y-1.5"
+                    />
+                    <span className="mt-2 text-sm font-bold text-balance md:text-base">{bag.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}

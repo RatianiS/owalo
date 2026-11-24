@@ -8,28 +8,14 @@ import { ORDER_LIMITS } from "@/lib/order-types";
 import { formatGel } from "@/lib/pricing";
 import { useCart } from "../cart/cart-provider";
 import { useI18n } from "../i18n-provider";
+import { BottomBar } from "./bottom-bar";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
-// One button, two places: below `lg` it lives in a bar fixed to the bottom of the screen, as on Owala's
-// phone page, and from `lg` up it stands in the column under the price.
-const bar = cn(
-  "fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur",
-  "md:px-8 lg:static lg:z-auto lg:mt-4 lg:border-t-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none",
-);
-
 /**
- * While the bar covers the bottom of the screen, the end of the page — the footer, which is the layout's and
- * not this page's to pad — and whatever gets the keyboard focus have to stay clear of it. So the page ends
- * one bar later (the bar's hairline, 12px, the button's 50px and the padding under it), and scrolling to an
- * element stops short of the bar. "not all and (min-width: 64rem)" is everything below `lg`.
+ * The end of the buy box while the shop takes orders on the site: the price, how many pieces, and the button
+ * that puts them in the cart. While it takes none, `ProductCode` stands here instead.
  */
-const BAR_CLEARANCE = `@media not all and (min-width: 64rem) {
-  html { scroll-padding-bottom: 6rem; }
-  body { padding-bottom: calc(63px + max(0.75rem, env(safe-area-inset-bottom))); }
-}`;
-
-/** The end of the buy box: the price, how many pieces, and the button that puts them in the cart. */
 export function Purchase({ product, variant }: { product: Product; variant: Variant }) {
   const { messages } = useI18n();
   const cart = useCart();
@@ -54,7 +40,7 @@ export function Purchase({ product, variant }: { product: Product; variant: Vari
         </div>
       </div>
 
-      <div className={bar}>
+      <BottomBar>
         <button
           type="button"
           disabled={!variant.available}
@@ -86,8 +72,7 @@ export function Purchase({ product, variant }: { product: Product; variant: Vari
         >
           {variant.available ? messages.product.addToCart : messages.stock.soldOut}
         </button>
-      </div>
-      <style>{BAR_CLEARANCE}</style>
+      </BottomBar>
 
       <div aria-live="polite">
         {!variant.available && <p className="mt-3 text-sm text-slate">{messages.product.soldOutNote}</p>}

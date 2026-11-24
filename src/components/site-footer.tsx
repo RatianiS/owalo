@@ -1,12 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { allModels, collectionHandles, getCategory } from "@/data/catalog";
+import { allModels, collectionPages, getCategory } from "@/data/catalog";
 import { localePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { categoryName } from "@/i18n/options";
 import { collectionPath, productPath } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
-import { messengerChat } from "@/lib/facebook-page";
 import { focusRing } from "./header/styles";
 import { Wordmark } from "./header/wordmark";
 import { LanguageSwitch } from "./language-switch";
@@ -20,21 +19,19 @@ const columnLink = cn(
 );
 
 /**
- * The footer of owalalife.com with the shop's own contents: columns of links — the collections, the models,
- * the way to write to the shop —, the shop's name over the small print, and the band with the languages.
+ * The footer of owalalife.com with the shop's own contents: columns of links — the collections, the
+ * models and the questions page —, the shop's name over the small print, and the band with the languages.
  */
 export function SiteFooter({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
   const { footer } = messages;
-  // The shop's Facebook Page; without one there is nobody to message.
-  const chat = messengerChat();
 
   return (
     <footer>
       <div className="mx-auto mt-[60px] w-[calc(100%-40px)] max-w-[1180px]">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
           <Column title={footer.categories}>
-            {collectionHandles.map((handle) => (
+            {collectionPages.map((handle) => (
               <li key={handle}>
                 <Link href={localePath(locale, collectionPath(handle))} className={columnLink}>
                   {categoryName(handle, messages, getCategory(handle)?.title)}
@@ -42,30 +39,37 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               </li>
             ))}
           </Column>
+          {/* Every product page there is, on every page of the site — so none is fetched ahead. What holds a drink
+              fills one column, the bags and accessories another: together they would run twice as long as the rest. */}
           <Column title={footer.models}>
-            {allModels.map((model) => (
-              <li key={model.handle}>
-                {/* Not fetched ahead: every product page there is, on every page of the site. */}
-                <Link href={localePath(locale, productPath(model.handle))} prefetch={false} className={columnLink}>
-                  {model.title}
-                </Link>
-              </li>
-            ))}
+            {allModels
+              .filter((model) => model.kind === "drinkware")
+              .map((model) => (
+                <li key={model.handle}>
+                  <Link href={localePath(locale, productPath(model.handle))} prefetch={false} className={columnLink}>
+                    {model.title}
+                  </Link>
+                </li>
+              ))}
           </Column>
-          {chat && (
-            <Column title={footer.contact}>
-              <li>
-                <a
-                  href={chat}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={columnLink}
-                >
-                  {footer.messenger}
-                </a>
-              </li>
-            </Column>
-          )}
+          <Column title={footer.extras}>
+            {allModels
+              .filter((model) => model.kind !== "drinkware")
+              .map((model) => (
+                <li key={model.handle}>
+                  <Link href={localePath(locale, productPath(model.handle))} prefetch={false} className={columnLink}>
+                    {model.title}
+                  </Link>
+                </li>
+              ))}
+          </Column>
+          <Column title={footer.help}>
+            <li>
+              <Link href={localePath(locale, "/faq")} className={columnLink}>
+                {messages.help.title}
+              </Link>
+            </li>
+          </Column>
         </div>
 
         <div className="mt-[35px] mb-6 flex flex-col items-center gap-4 md:mb-2.5 md:flex-row md:gap-8">

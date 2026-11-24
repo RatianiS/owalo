@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# What Owala's pages say about its products: the source the shop's own texts are written from (npm run sync:catalog).
+.cache/

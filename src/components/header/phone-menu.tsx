@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowRight, ChevronDown, Hourglass, LayoutGrid, Menu, X, type LucideIcon } from "lucide-react";
+import { ArrowRight, ChevronDown, Hourglass, LayoutGrid, Menu, Star, X, type LucideIcon } from "lucide-react";
 import { useI18n } from "@/components/i18n-provider";
 import { LanguageSwitch } from "@/components/language-switch";
 import { format, localePath } from "@/i18n/config";
@@ -24,6 +24,8 @@ const tile = "grid size-11 shrink-0 place-items-center overflow-hidden rounded-m
 type PhoneMenuProps = {
   /** The categories of Owala's menu; each row unfolds to its models. */
   categories: MenuCategory[];
+  /** What sells best: models of several categories. */
+  bestSellers: MenuLink;
   /** The two collections that are lists of colours rather than of models. */
   lastChance: MenuLink;
   all: MenuLink;
@@ -33,7 +35,7 @@ type PhoneMenuProps = {
  * The menu below `lg`, as on Owala's phone header: a button with three lines that opens the whole catalogue
  * as a full-screen dialog — search, a row per category that unfolds to its models, and the language switch.
  */
-export function PhoneMenu({ categories, lastChance, all }: PhoneMenuProps) {
+export function PhoneMenu({ categories, bestSellers, lastChance, all }: PhoneMenuProps) {
   const { locale, messages } = useI18n();
   const { nav } = messages;
   const [open, setOpen] = useOpenOnPage();
@@ -148,6 +150,7 @@ export function PhoneMenu({ categories, lastChance, all }: PhoneMenuProps) {
                     </details>
                   </li>
                 ))}
+                <CollectionRow link={bestSellers} icon={Star} />
                 <CollectionRow link={lastChance} icon={Hourglass} />
                 <CollectionRow link={all} icon={LayoutGrid} />
               </ul>

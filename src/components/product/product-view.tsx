@@ -3,7 +3,6 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { DrinkBadge } from "@/components/drink-badge";
-import { tagline } from "@/i18n/options";
 import {
   COLOR,
   SIZE,
@@ -15,38 +14,54 @@ import {
   type Variant,
 } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
+import type { LocalContent } from "@/lib/content";
+import { IMAGE_BASE } from "@/lib/images";
 import { useI18n } from "../i18n-provider";
 import { BuyBox } from "./buy-box";
 import { Gallery } from "./gallery";
+import { ProductDetails, type ModelDetails } from "./product-details";
 
 /** How long a selection has to rest before the address follows it, in ms — see `View`. */
 const ADDRESS_DELAY = 300;
 
+type ProductViewProps = {
+  product: Product;
+  /** What the shop says about the product, in the page's language; null where nothing has been written. */
+  content: LocalContent | null;
+  /**
+   * For a special edition: the models its styles are, by style — "FreeSip® Sway" →
+   * that bottle's own texts. Empty for everything else.
+   */
+  models: Record<string, ModelDetails>;
+};
+
 /**
- * A product's title, photos and buy box. The variant to open with is named in
- * the address (?Color=…&Size=…), which only the browser knows: the page itself is
- * built ahead of time, and until the browser takes over it shows the default variant.
+ * A product's title, photos, buy box and details. The variant to open with is
+ * named in the address (?Color=…&Size=…), which only the browser knows: the page
+ * itself is built ahead of time, and until the browser takes over it shows the
+ * default variant.
  */
-export function ProductView({ product }: { product: Product }) {
+export function ProductView(props: ProductViewProps) {
+  const { product } = props;
   return (
-    <Suspense fallback={<View key={product.handle} product={product} asked={initialVariant(product)} />}>
-      <ViewFromAddress product={product} />
+    <Suspense fallback={<View key={product.handle} {...props} asked={initialVariant(product)} />}>
+      <ViewFromAddress {...props} />
     </Suspense>
   );
 }
 
-function ViewFromAddress({ product }: { product: Product }) {
+function ViewFromAddress(props: ProductViewProps) {
+  const { product } = props;
   const asked = initialVariant(product, selectionFromQuery(product, useSearchParams()));
-  return <View key={product.handle} product={product} asked={asked} />;
+  return <View key={product.handle} {...props} asked={asked} />;
 }
 
-type ViewProps = {
-  product: Product;
+type ViewProps = ProductViewProps & {
   /** The variant the address asks for. */
   asked: Variant;
 };
 
-function View({ product, asked }: ViewProps) {
+function View({ product, content, models, asked }: ViewProps) {
   const { messages } = useI18n();
   const [variant, setVariant] = useState(asked);
   // What the address asked for when the view last looked, and what the view itself last wrote there.
@@ -73,11 +88,14 @@ function View({ product, asked }: ViewProps) {
   }, [variant, asked.id]);
 
   const name = [product.title, variant.options[SIZE]].filter(Boolean).join(" ");
-  const line = tagline(product.handle, messages);
+  const line = content?.tagline;
+  // Cold drinks only, or hot ones as well — a special edition can be either, by the style chosen; a bag is neither.
+  const drinks = drinksOf(product, variant.options);
 
   return (
-    // Owala's product page: one band across the screen, grey all over from `lg` up. Below that only the title
-    // and the photos stand on grey, and the choices go on on white.
+    <>
+    {/* Owala's product page: one band across the screen, grey all over from `lg` up. Below that only the title
+        and the photos stand on grey, and the choices go on on white. */}
     <div className="lg:bg-fog">
       <div
         className={cn(
@@ -90,9 +108,8 @@ function View({ product, asked }: ViewProps) {
       >
         <div className="bg-fog px-4 pt-6 text-center [grid-area:title] md:px-8 lg:p-0 lg:text-left">
           <h1 className="text-[32px] leading-10 font-bold text-balance text-ink lg:text-4xl">{product.title}</h1>
-          {line && <p className="mt-3">{line}</p>}
-          {/* Cold drinks only, or hot ones as well — a special edition can be either, by the style chosen. */}
-          <DrinkBadge kind={drinksOf(product.handle, variant.options)} messages={messages} className="mt-3" />
+          {line && <p className="mt-3 text-balance">{line}</p>}
+          {drinks && <DrinkBadge kind={drinks} messages={messages} className="mt-3" />}
         </div>
 
         {/* A long list of colours scrolls past the photos, which stay where the visitor can see them change. */}
@@ -101,7 +118,7 @@ function View({ product, asked }: ViewProps) {
             variantId={variant.id}
             // The same photo can be listed twice; it is shown once.
             photos={[...new Set([variant.image, ...(variant.gallery ?? [])])]}
-            alt={`${name} — ${variant.options[COLOR]}`}
+            alt={[name, variant.options[COLOR]].filter(Boolean).join(" — ")}
           />
         </div>
 
@@ -113,5 +130,11 @@ function View({ product, asked }: ViewProps) {
         </div>
       </div>
     </div>
+    <ProductDetails
+      content={content}
+      guide={product.guide ? `${IMAGE_BASE}${product.guide}` : null}
+      model={models[variant.options.Style ?? ""] ?? null}
+    />
+    </>
   );
 }

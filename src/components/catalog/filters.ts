@@ -33,7 +33,7 @@ export type Filters = {
   drinks: Drinks | null;
   /** Product handles; none for every model. */
   models: string[];
-  /** Sizes as Owala writes them ("24oz"); none for every size. */
+  /** Volumes as Owala writes them ("24oz"); none for every size. */
   sizes: string[];
   sort: Sort | null;
   /** Printed designs only. */
@@ -114,7 +114,8 @@ function plain(text: string): string {
 export function searchText(item: ShopItem, messages: Messages): string {
   const values = Object.values(item.options);
   const shown = values.map((value) => optionValueLabel(value, messages));
-  return plain([item.title, item.sku, ...values, ...shown, item.size && millilitres(item.size, messages)].join(" "));
+  const ml = item.size && item.oz !== null ? millilitres(item.size, messages) : null;
+  return plain([item.title, item.sku, ...values, ...shown, ml].join(" "));
 }
 
 /**
@@ -138,7 +139,8 @@ export function applyFilters(
       (!inCategory || inCategory.has(item.handle)) &&
       (!filters.drinks || item.drinks === filters.drinks) &&
       (filters.models.length === 0 || filters.models.includes(item.handle)) &&
-      (filters.sizes.length === 0 || (item.size !== null && filters.sizes.includes(item.size))) &&
+      // A size is a volume here: the "24oz" of a spare straw is no bottle of 24 ounces.
+      (filters.sizes.length === 0 || (item.size !== null && item.oz !== null && filters.sizes.includes(item.size))) &&
       (!filters.patterns || !!item.pattern) &&
       (!filters.inStock || item.available) &&
       words.every((word) => text(item).includes(word)),

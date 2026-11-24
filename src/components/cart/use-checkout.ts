@@ -15,7 +15,7 @@ import { useCart } from "./cart-provider";
 import { placeOrder, trimCustomer } from "./place-order";
 
 /** What the shop answered to an accepted order. */
-export type Confirmation = { orderNumber: string; totalGel: number; messengerUrl: string | null };
+export type Confirmation = { orderNumber: string; totalGel: number };
 
 /** Where the visitor is in the panel. */
 export type Stage = { view: "cart" } | { view: "checkout" } | { view: "success"; confirmation: Confirmation };
@@ -85,8 +85,8 @@ export function useCheckout() {
       return;
     }
     if (reply.ok) {
-      const { orderNumber, totalGel, messengerUrl } = reply;
-      setStage({ view: "success", confirmation: { orderNumber, totalGel, messengerUrl } });
+      const { orderNumber, totalGel } = reply;
+      setStage({ view: "success", confirmation: { orderNumber, totalGel } });
       setCustomer(NO_CUSTOMER);
       setFieldErrors({});
       cart.clear();

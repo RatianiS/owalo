@@ -22,9 +22,13 @@ export function optionValueLabel(value: string, messages: Messages): string {
   return (messages.optionValues as Record<string, string>)[value.toLowerCase()] ?? value;
 }
 
-/** A value with its millilitres where it has ounces: "24oz · 710 მლ". */
-export function optionValueText(value: string, messages: Messages): string {
-  const ml = millilitres(value, messages);
+/**
+ * A value with its millilitres where it has ounces: "24oz · 710 მლ". Not for a
+ * value whose ounces are not a volume of the product's own (`volume: false`) —
+ * the "24oz" of a spare straw says which bottle it is for.
+ */
+export function optionValueText(value: string, messages: Messages, volume = true): string {
+  const ml = volume ? millilitres(value, messages) : null;
   const label = optionValueLabel(value, messages);
   return ml ? `${label} · ${ml}` : label;
 }
@@ -56,9 +60,4 @@ export function selectionText(selection: Record<string, string>, messages: Messa
  */
 export function categoryName(handle: string, messages: Messages, owalaTitle = handle): string {
   return (messages.categories as Record<string, string>)[handle] ?? owalaTitle;
-}
-
-/** The one line that describes a model, where one has been written. */
-export function tagline(handle: string, messages: Messages): string | null {
-  return (messages.taglines as Record<string, string>)[handle] ?? null;
 }

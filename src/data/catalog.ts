@@ -1,5 +1,6 @@
 import {
   ALL,
+  BEST_SELLERS,
   LAST_CHANCE,
   shopItems,
   summarize,
@@ -12,9 +13,10 @@ import {
 import data from "./owala-catalog.json";
 
 /**
- * The catalogue: Owala's drinkware as sold at owalalife.com (US), mirrored by
- * `npm run sync:catalog` into `owala-catalog.json` — the categories of Owala's
- * menu, their models, option rows, colours, photos and regular prices in USD.
+ * The catalogue: what owalalife.com (US) sells — drinkware, bags and
+ * accessories —, mirrored by `npm run sync:catalog` into `owala-catalog.json`:
+ * the categories, their models, option rows, colours, photos and regular prices
+ * in USD.
  *
  * Import this from server code only (pages, route handlers). Client components
  * get the one product or the cards they need as props; the helpers they share
@@ -26,6 +28,8 @@ type CatalogFile = {
   syncedAt: string;
   imageBase: string;
   categories: Category[];
+  /** Handles of what sells best at Owala, best first. */
+  bestSellers: string[];
   products: Product[];
 };
 
@@ -34,11 +38,17 @@ const file = data as unknown as CatalogFile;
 export const products: Product[] = file.products;
 export const syncedAt = file.syncedAt;
 
-/** Owala's menu categories — FreeSip® Family, Tumblers, Kids' Products, Special Edition — in menu order. */
+/**
+ * Owala's categories in the order of its menu: FreeSip® Family, Tumblers, Kids'
+ * Products, Special Edition, Bags, Accessories.
+ */
 export const categories: Category[] = file.categories;
 
-/** Every collection the site has a page for: the categories, then the two lists of colours. */
+/** The collections of the main navigation: the categories, then the two lists of colours. */
 export const collectionHandles: string[] = [...categories.map((category) => category.handle), LAST_CHANCE, ALL];
+
+/** Every collection the site has a page for: those, and the best sellers, which the menus name on the side. */
+export const collectionPages: string[] = [...categories.map((category) => category.handle), BEST_SELLERS, LAST_CHANCE, ALL];
 
 const summaries = new Map(products.map((product) => [product.handle, summarize(product)]));
 
@@ -63,6 +73,17 @@ export function categoryModels(category: Category): ProductSummary[] {
 
 /** Every model once, in the order the menu first names it. */
 export const allModels: ProductSummary[] = [...summaries.values()];
+
+/** What sells best at Owala, best first — as far as the catalogue has it. */
+export const bestSellers: ProductSummary[] = file.bestSellers.flatMap((handle) => summaries.get(handle) ?? []);
+
+/**
+ * The models a special edition can be made of: every piece of drinkware that
+ * is not itself a collection of other models' colours.
+ */
+export const standardModels: Product[] = products.filter(
+  (product) => product.kind === "drinkware" && !getCategory("special-edition")?.products.includes(product.handle),
+);
 
 /** The categories a model sits in — FreeSip® Tumbler is both a FreeSip and a tumbler. */
 export function categoriesOf(handle: string): Category[] {

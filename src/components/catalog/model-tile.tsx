@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { DrinkBadges } from "@/components/drink-badge";
+import { taglineOf } from "@/data/content";
 import { format, localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages";
-import { colorCount, optionValueText, tagline } from "@/i18n/options";
+import { colorCount, optionValueText } from "@/i18n/options";
 import { productPath, type ProductSummary } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { formatGel } from "@/lib/pricing";
@@ -21,11 +22,14 @@ type ModelTileProps = {
 
 /**
  * A model on a category page, as on Owala's: its photo on a grey field and its
- * name — and, what Owala leaves to the product page, its sizes in millilitres
- * and what it costs.
+ * name — and, what Owala leaves to the product page, what it comes in and what
+ * it costs: the sizes of drinkware in millilitres too, the sizes of a spare part
+ * as the bottles it fits.
+ *
+ * For server pages only: the line under the name is read from the shop's texts.
  */
 export function ModelTile({ model, locale, messages, heading: Heading, eager = false }: ModelTileProps) {
-  const line = tagline(model.handle, messages);
+  const line = taglineOf(model.handle, locale);
   const price = formatGel(model.fromGel);
 
   return (
@@ -37,25 +41,35 @@ export function ModelTile({ model, locale, messages, heading: Heading, eager = f
         path={model.image}
         size={270}
         eager={eager}
-        className="w-[270px] max-w-full transition-transform duration-[250ms] group-hover:-translate-y-[7.5px]"
+        className={cn(
+          "w-[270px] max-w-full transition-transform duration-[250ms] group-hover:-translate-y-[7.5px]",
+          model.soldOut && "opacity-60",
+        )}
       />
       <Heading className="mt-4 text-2xl leading-[1.2] font-bold text-graphite">{model.title}</Heading>
-      {line && <p className="mt-1.5 text-sm text-slate">{line}</p>}
-      <DrinkBadges kinds={model.drinks} messages={messages} className="mt-3" />
+      {line && <p className="mt-1.5 text-sm text-balance text-slate">{line}</p>}
+      {model.drinks.length > 0 && <DrinkBadges kinds={model.drinks} messages={messages} className="mt-3" />}
       {model.sizes.length > 0 && (
         <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
           {model.sizes.map((size) => (
             <li key={size} className="rounded-full bg-white px-2.5 py-1 text-xs whitespace-nowrap">
-              {optionValueText(size, messages)}
+              {optionValueText(size, messages, model.volumes)}
             </li>
           ))}
         </ul>
       )}
       <p className="mt-3 text-graphite">
         <span className="font-bold tabular-nums">{model.onePrice ? price : format(messages.price.from, { price })}</span>
-        {" · "}
-        {colorCount(model.colors, messages)}
+        {model.colors > 0 && (
+          <>
+            {" · "}
+            {colorCount(model.colors, messages)}
+          </>
+        )}
       </p>
+      {model.soldOut && (
+        <p className="mt-3 rounded-full bg-haze px-3 py-1 text-xs font-bold text-slate">{messages.stock.soldOut}</p>
+      )}
     </Link>
   );
 }

@@ -4,6 +4,8 @@
  * The price depends on the dollar price alone, never on the model: whatever
  * costs $34.99 at owalalife.com costs 215 ₾ here. Sale prices are ignored — the
  * catalogue keeps every colour's regular price (see `scripts/sync-owala.mjs`).
+ *
+ * The table is the shop's own: nine prices it set by hand. They stand as written.
  */
 export const PRICE_TABLE = [
   { usd: 12.99, gel: 89 },
@@ -17,6 +19,16 @@ export const PRICE_TABLE = [
   { usd: 54.99, gel: 329 },
 ] as const;
 
+/**
+ * The principle behind the table, for every price it does not reach: twice the
+ * dollar price plus $7 for bringing the piece over, turned into lari.
+ *
+ * The rate is what the table's own nine prices come to under that principle
+ * (least squares; it meets them within a few lari each) — not the bank's rate.
+ */
+const CARRIAGE_USD = 7;
+const GEL_PER_USD = 2.79;
+
 /** Nearest whole price ending in 5 or 9 — the way every price in the table ends. */
 function roundToShelfPrice(gel: number): number {
   const decade = Math.floor(gel / 10) * 10;
@@ -25,19 +37,20 @@ function roundToShelfPrice(gel: number): number {
 }
 
 /**
- * A dollar price from the table gets its lari price as written. A price the
- * table doesn't list ($27.99, $32.99, $49.99…) is placed on the straight line
- * between its two neighbours and rounded to a price ending in 5 or 9.
+ * A dollar price from the table gets its lari price as written. One between two
+ * rows of the table ($27.99, $32.99, $49.99…) is placed on the straight line
+ * between them. One below or above the table — a spare straw, a tote — is priced
+ * by the principle. Either way the result is rounded to a price ending in 5 or 9.
  */
 export function toGel(usd: number): number {
   const exact = PRICE_TABLE.find((row) => Math.abs(row.usd - usd) < 0.011);
   if (exact) return exact.gel;
 
-  // The two rows around the price; beyond either end of the table, its outermost two.
   const above = PRICE_TABLE.findIndex((row) => row.usd > usd);
-  const upper = above === -1 ? PRICE_TABLE.length - 1 : Math.max(above, 1);
-  const from = PRICE_TABLE[upper - 1];
-  const to = PRICE_TABLE[upper];
+  if (above <= 0) return roundToShelfPrice((2 * usd + CARRIAGE_USD) * GEL_PER_USD);
+
+  const from = PRICE_TABLE[above - 1];
+  const to = PRICE_TABLE[above];
   const gel = from.gel + ((usd - from.usd) / (to.usd - from.usd)) * (to.gel - from.gel);
   return roundToShelfPrice(gel);
 }

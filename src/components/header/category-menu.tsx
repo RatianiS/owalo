@@ -41,7 +41,7 @@ export function CategoryMenu({ categories, all, asides }: CategoryMenuProps) {
         onClick={menu.toggle}
         className={cn(
           // A small pill to the eye; the ::after makes it as tall as the row for a fingertip.
-          "relative h-8 cursor-pointer rounded-xl px-4 text-base whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:-inset-y-2",
+          "relative h-8 cursor-pointer rounded-xl px-2.5 text-sm whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:-inset-y-2 xl:px-3 xl:text-base 2xl:px-4",
           focusRing,
           menu.open ? "bg-ink text-white" : "text-ink hover:text-[#606060]",
         )}

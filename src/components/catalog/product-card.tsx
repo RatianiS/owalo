@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useCart } from "@/components/cart/cart-provider";
 import { useI18n } from "@/components/i18n-provider";
+import { CodeButton } from "@/components/product/code-button";
 import { format, localePath } from "@/i18n/config";
 import { millilitres, optionValueLabel, optionValueText } from "@/i18n/options";
 import { productPath, type ShopItem } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { formatGel } from "@/lib/pricing";
+import { ORDERS_OPEN } from "@/lib/shop";
 import { Photo } from "./photo";
 import { focusRing } from "./styles";
 
@@ -21,6 +23,13 @@ const card = "rounded-2xl border border-gray-100 bg-white p-4 shadow-xs transiti
 const button =
   "mt-4 inline-flex min-h-[50px] w-full items-center justify-center rounded-full px-3 py-1 text-center text-sm leading-[18px] font-bold";
 
+/**
+ * The same pill for a product's code. It has less air at its sides and smaller letters below `sm`, so that
+ * the code and the icon share one line on a phone's card; a long code breaks after its label, beside the icon.
+ */
+const codeButton =
+  "mt-4 inline-flex min-h-[50px] w-full items-center justify-center gap-1.5 rounded-full px-2.5 py-1 text-center text-[13px] leading-[18px] font-bold sm:gap-2 sm:px-3 sm:text-sm";
+
 type ProductCardProps = {
   item: ShopItem;
   /** The options — beyond colour and size — the item's model offers a choice of. The card says which it has. */
@@ -31,7 +40,10 @@ type ProductCardProps = {
   eager: boolean;
 };
 
-/** One colour of one model in one size, as in Owala's "Shop All" — with the short way into the cart. */
+/**
+ * One colour of one model in one size, as in Owala's "Shop All" — with the short way into the cart or, while
+ * the shop takes no orders on the site, with its code to copy.
+ */
 export function ProductCard({ item, choices, heading: Heading, eager }: ProductCardProps) {
   const { locale, messages } = useI18n();
   const cart = useCart();
@@ -39,10 +51,12 @@ export function ProductCard({ item, choices, heading: Heading, eager }: ProductC
   // The page of the model, opened with exactly this variant.
   const href = localePath(locale, productPath(item.handle, item.options));
   const extras = choices.flatMap((name) => (item.options[name] ? optionValueLabel(item.options[name], messages) : []));
-  const details = [item.size && millilitres(item.size, messages), ...extras].filter(Boolean).join(" · ");
+  // A size is given in millilitres where it is what the thing holds; a spare part's names the bottle it fits.
+  const volume = item.oz !== null;
+  const details = [item.size && volume && millilitres(item.size, messages), ...extras].filter(Boolean).join(" · ");
   // "FreeSip® 24oz · 710 მლ, Denim": all that tells this card from its neighbours, for those who cannot see it.
-  const model = [item.title, item.size && optionValueText(item.size, messages)].filter(Boolean).join(" ");
-  const name = [model, ...extras, item.color].join(", ");
+  const model = [item.title, item.size && optionValueText(item.size, messages, volume)].filter(Boolean).join(" ");
+  const name = [model, ...extras, item.color].filter(Boolean).join(", ");
 
   return (
     <article className={cn(card, "group relative flex h-full flex-col justify-between")}>
@@ -80,17 +94,32 @@ export function ProductCard({ item, choices, heading: Heading, eager }: ProductC
         </Heading>
         {details && <p className="text-sm text-slate">{details}</p>}
         <p className="mt-1 text-graphite tabular-nums">{formatGel(item.gel)}</p>
-        <p className="mt-2 flex items-center gap-2 text-sm text-slate">
-          <span
-            aria-hidden
-            className="size-6 shrink-0 rounded-full border-2 border-ink"
-            style={{ backgroundColor: item.hex }}
-          />
-          {item.color}
-        </p>
+        {item.color && (
+          <p className="mt-2 flex items-center gap-2 text-sm text-slate">
+            {/* A colour Owala gives no tint for goes without the dot. */}
+            {item.hex && (
+              <span
+                aria-hidden
+                className="size-6 shrink-0 rounded-full border-2 border-ink"
+                style={{ backgroundColor: item.hex }}
+              />
+            )}
+            {item.color}
+          </p>
+        )}
       </div>
 
-      {item.available ? (
+      {!item.available ? (
+        <button type="button" disabled className={cn(button, "bg-haze text-slate")}>
+          {messages.stock.soldOut}
+        </button>
+      ) : !ORDERS_OPEN ? (
+        // No cart for now: the card offers the code a visitor sends the shop instead.
+        <CodeButton
+          sku={item.sku}
+          className={cn(codeButton, "bg-graphite text-white transition-opacity hover:opacity-90", focusRing)}
+        />
+      ) : (
         <button
           type="button"
           aria-haspopup="dialog"
@@ -111,10 +140,6 @@ export function ProductCard({ item, choices, heading: Heading, eager }: ProductC
           className={cn(button, "cursor-pointer bg-graphite text-white transition-opacity hover:opacity-90", focusRing)}
         >
           {messages.shop.addToCart}
-        </button>
-      ) : (
-        <button type="button" disabled className={cn(button, "bg-haze text-slate")}>
-          {messages.stock.soldOut}
         </button>
       )}
     </article>

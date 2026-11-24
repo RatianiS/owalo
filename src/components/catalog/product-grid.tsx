@@ -67,7 +67,8 @@ function Grid({ items, categories, models, query }: ProductGridProps & { query: 
   const offer = useMemo<Offer>(() => {
     const handles = new Set(items.map((item) => item.handle));
     const sizes = new Map<string, number>();
-    for (const item of items) if (item.size) sizes.set(item.size, item.oz ?? 0);
+    // Only what holds a drink has a size to filter by; the sizes of spare parts name the bottles they fit.
+    for (const item of items) if (item.size && item.oz !== null) sizes.set(item.size, item.oz);
     return {
       categories: categories.filter((category) => category.products.some((handle) => handles.has(handle))),
       models: models.filter((model) => handles.has(model.handle)),

@@ -42,7 +42,9 @@ export type OrderError =
   /** Too many orders from this visitor in a short time. */
   | "rateLimited"
   /** The order could not be stored. */
-  | "server";
+  | "server"
+  /** The shop takes no orders on the site for now — see `ORDERS_OPEN`. */
+  | "closed";
 
 export type OrderResponse =
   | {
@@ -50,8 +52,6 @@ export type OrderResponse =
       /** Human-friendly order number, e.g. "OS-1042". */
       orderNumber: string;
       totalGel: number;
-      /** Link that opens the shop's Messenger chat with the order text filled in; null when no page is configured. */
-      messengerUrl: string | null;
     }
   | {
       ok: false;

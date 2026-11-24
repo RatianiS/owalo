@@ -20,22 +20,28 @@ export const catalogKa = {
       coffeeText: "SmoothSip® თერმოჭიქები ცხელი და ცივი სასმელებისთვის.",
     },
     featured: "პოპულარული მოდელები",
+    // The link under that row, to everything that sells best.
+    bestSellers: "ნახე ბესტსელერები",
     // The four doors under "shop by category": what one needs a bottle for.
     doors: {
       hydration: { name: "ჰიდრატაცია", text: "ბოთლები და თამბლერები წყლისთვის" },
       coffee: { name: "ყავა და ჩაი", text: "თერმოჭიქები ცხელი და ცივი სასმელისთვის" },
-      kids: { name: "საბავშვო", text: "პატარა ბოთლები და ჭიქები" },
-      special: { name: "Special Edition", text: "შეზღუდული კოლექციები" },
+      bags: { name: "ჩანთები", text: "თერმოჩანთები და მხარზე გადასაკიდი ჩანთები" },
+      accessories: { name: "აქსესუარები", text: "თავსახურები, საწრუპები და მოვლის საშუალებები" },
     },
+    // The banner of the bags, between the categories and the grid.
+    bagsTitle: "ჩანთები იმავე ფერებში, რაც ბოთლები.",
+    bagsCta: "ნახე ჩანთები",
     // The second wide banner: every colour of the catalogue.
     wideTitle: "{count} ფერი. იპოვე შენი.",
     wideCta: "ნახე ყველა ფერი",
-    // The blue band above the footer: what the site offers, in four short lines.
+    // The blue band above the footer: what the site offers, in four short lines. The last one says how to
+    // order: on the site, or — while the shop takes no orders there — by a product's photo or code.
     values: {
       colors: "{count} ფერი",
       sizes: "ზომები მილილიტრებში",
       prices: "ფასები ლარში",
-      messenger: "შეკვეთა Messenger-ით",
+      byCode: "შეკვეთა ფოტოთი ან კოდით",
       site: "შეკვეთა პირდაპირ საიტიდან",
     },
     byCategory: "აირჩიე კატეგორიით",
@@ -106,19 +112,22 @@ export const catalogEn: CatalogMessages = {
       coffeeText: "SmoothSip® mugs for hot and cold drinks.",
     },
     featured: "Popular models",
+    bestSellers: "See the best sellers",
     doors: {
       hydration: { name: "Hydration", text: "Bottles and tumblers for water" },
       coffee: { name: "Coffee & Tea", text: "Mugs for hot and cold drinks" },
-      kids: { name: "Kids", text: "Smaller bottles and cups" },
-      special: { name: "Special Edition", text: "Limited collections" },
+      bags: { name: "Bags", text: "Insulated totes and crossbody bags" },
+      accessories: { name: "Accessories", text: "Lids, straws and what keeps a bottle clean" },
     },
+    bagsTitle: "Bags in the colours of the bottles.",
+    bagsCta: "See the bags",
     wideTitle: "{count} colours. Find yours.",
     wideCta: "See every colour",
     values: {
       colors: "{count} colours",
       sizes: "Sizes in millilitres",
       prices: "Prices in lari",
-      messenger: "Order through Messenger",
+      byCode: "Order by photo or code",
       site: "Order right on the site",
     },
     byCategory: "Shop by category",

@@ -50,8 +50,6 @@ export const cartKa = {
     title: "შეკვეთა მიღებულია!",
     number: "შეკვეთის ნომერი: {number}",
     text: "მალე დაგიკავშირდებით დეტალების დასაზუსტებლად.",
-    messenger: "გაგზავნე Messenger-ში",
-    messengerHint: "ბოლო ნაბიჯი: დააჭირე ღილაკს — შეკვეთის ტექსტი უკვე ჩაწერილია, დაგრჩება მხოლოდ გაგზავნა.",
     done: "მზადაა",
   },
 };
@@ -107,8 +105,6 @@ export const cartEn: CartMessages = {
     title: "Order received!",
     number: "Order number: {number}",
     text: "We'll contact you shortly to confirm the details.",
-    messenger: "Send the order on Messenger",
-    messengerHint: "One last step: tap the button — the order text is already filled in, you only need to press send.",
     done: "Done",
   },
 };
