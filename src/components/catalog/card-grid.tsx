@@ -1,6 +1,5 @@
 import type { Ref } from "react";
-import type { ShopItem } from "@/lib/catalog";
-import { lineKey } from "@/lib/order-types";
+import { productPath, type ShopItem } from "@/lib/catalog";
 import type { GridModel } from "./filters";
 import { ProductCard } from "./product-card";
 
@@ -23,7 +22,9 @@ export function CardGrid({ items, models, heading, ref }: CardGridProps) {
   return (
     <ul ref={ref} className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
       {items.map((item, index) => (
-        <li key={lineKey(item.handle, item.sku)}>
+        // A card is one variant, and its address is what names it. Its code would not do: Owala gives several
+        // of its spare straws one code — the same straw, listed once for each bottle it fits.
+        <li key={productPath(item.handle, item.options)}>
           <ProductCard
             item={item}
             choices={choices.get(item.handle) ?? []}
