@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { DrinkBadges } from "@/components/drink-badge";
-import { taglineOf } from "@/data/content";
 import { localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages";
 import { colorCount, optionValueText } from "@/i18n/options";
@@ -12,6 +11,8 @@ import { focusRing } from "./styles";
 
 type ModelTileProps = {
   model: ProductSummary;
+  /** The one line under its name, from the shop's texts (`getCatalog().taglineOf`); none where none is written. */
+  line: string | null;
   locale: Locale;
   messages: Messages;
   /** The tile's place in the outline of its page. */
@@ -25,12 +26,8 @@ type ModelTileProps = {
  * name — and, what Owala leaves to the product page, what it comes in and what
  * it costs: the sizes of drinkware in millilitres too, the sizes of a spare part
  * as the bottles it fits.
- *
- * For server pages only: the line under the name is read from the shop's texts.
  */
-export function ModelTile({ model, locale, messages, heading: Heading, eager = false }: ModelTileProps) {
-  const line = taglineOf(model.handle, locale);
-
+export function ModelTile({ model, line, locale, messages, heading: Heading, eager = false }: ModelTileProps) {
   return (
     <Link
       href={localePath(locale, productPath(model.handle))}

@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import type { Document, UpdateFilter } from "mongodb";
+import { fileContent } from "@/data/content";
 import { getMessages } from "@/i18n/messages";
 import { COLOR, MATERIAL, SIZE, type Category, type Selection } from "@/lib/catalog";
 import { META_ID, metaOf, productsOf } from "@/lib/catalog-db";
@@ -12,14 +13,19 @@ import {
   priceOf,
   regularGel,
   type ProductDoc,
+  type SoldOutRule,
   type VariantDoc,
 } from "@/lib/catalog-docs";
+import { contentOf, toContent } from "@/lib/content-db";
 import { getDb } from "@/lib/mongodb";
 import { toGel } from "@/lib/pricing";
+import { readSettings } from "@/lib/settings";
+import { availabilityOf, readStock, type Availability } from "@/lib/stock-db";
 import { optionsLabel } from "./format";
 import { isDuplicateKey } from "./input";
 import type {
   AdminCategory,
+  AdminContent,
   AdminProduct,
   AdminProductSummary,
   AdminVariant,
@@ -40,17 +46,38 @@ import type {
 export const OPTION_NAMES = [SIZE, MATERIAL, "Style", COLOR] as const;
 
 /** The photos beyond the first are the bulk of a product's document, and no list of the panel shows them. */
-const WITHOUT_GALLERIES = { _id: 0, "variants.gallery": 0 } as const;
+export const WITHOUT_GALLERIES = { _id: 0, "variants.gallery": 0 } as const;
 
 // ── reading ──────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Owala's categories under their Georgian names, for the forms that ask which a product belongs to. */
-function categoryList(categories: Category[] | undefined): AdminCategory[] {
+export function categoryList(categories: Category[] | undefined): AdminCategory[] {
   const names = getMessages("ka").categories as Record<string, string>;
   return (categories ?? []).map((category) => ({ handle: category.handle, title: names[category.handle] ?? category.title }));
 }
 
-function toAdminVariant(variant: VariantDoc, product: ProductDoc): AdminVariant {
+/** Where Owala's menu lists a product: the handles of its categories. */
+export function owalaPlacement(handle: string, categories: Category[] | undefined): string[] {
+  return (categories ?? []).filter((category) => category.products.includes(handle)).map((category) => category.handle);
+}
+
+/** The categories a product is listed in: where the shop has placed it, else where Owala's menu has it (`siteCatalog`). */
+export function placementOf(doc: Pick<ProductDoc, "handle" | "categories">, categories: Category[] | undefined): string[] {
+  return doc.categories ?? owalaPlacement(doc.handle, categories);
+}
+
+/**
+ * The shop's text about a product and where it lies: the database's, else the file's — the order the site
+ * reads them in (`src/data/catalog.ts`).
+ */
+export async function readText(handle: string): Promise<AdminContent> {
+  const stored = await contentOf(await getDb()).findOne({ _id: handle });
+  if (stored) return { content: toContent(stored), source: "database" };
+  const written = fileContent(handle);
+  return written ? { content: written, source: "file" } : { content: null, source: null };
+}
+
+function toAdminVariant(variant: VariantDoc, product: ProductDoc, shelf = 0): AdminVariant {
   return {
     id: variant.id,
     sku: variant.sku,
@@ -71,11 +98,15 @@ function toAdminVariant(variant: VariantDoc, product: ProductDoc): AdminVariant 
     deleted: Boolean(variant.deleted),
     gone: Boolean(variant.gone),
     manual: Boolean(variant.manual) || product.source === "manual",
+    pending: variant.review === "pending",
+    shelf,
   };
 }
 
 function summarize(doc: ProductDoc): AdminProductSummary {
-  const kept = doc.variants.filter((variant) => !variant.deleted);
+  // What waits for the shop's word, or was turned down, is no variant of the shop's yet (`src/lib/admin/news.ts`).
+  const kept = doc.variants.filter((variant) => !variant.deleted && !variant.review);
+  const pending = doc.variants.filter((variant) => variant.review === "pending" && !variant.deleted && !variant.gone).length;
   const shown = isShown(doc) ? kept.filter((variant) => isShown(variant) && regularGel(variant) !== null) : [];
   // Prices are told of what is on sale; of a model that is not, of everything it has.
   const prices = (shown.length ? shown : kept).flatMap((variant) => priceOf(variant, doc)?.gel ?? []);
@@ -94,6 +125,7 @@ function summarize(doc: ProductDoc): AdminProductSummary {
     discounted: kept.filter((variant) => priceOf(variant, doc)?.discount).length,
     handPriced: kept.filter((variant) => variant.priceGel !== undefined && variant.usd !== undefined).length,
     hiddenVariants: kept.filter((variant) => variant.hidden).length,
+    pending,
     hidden: Boolean(doc.hidden),
     deleted: Boolean(doc.deleted),
     gone: Boolean(doc.gone),
@@ -101,11 +133,14 @@ function summarize(doc: ProductDoc): AdminProductSummary {
   };
 }
 
-/** Every model of the database as a row of the products list, in the catalogue's order. */
+/**
+ * Every model of the shop as a row of the products list, in the catalogue's order. A new model of Owala's
+ * that the shop has not taken in — or has turned down — is no row here: it has its own screen.
+ */
 export async function listProducts(): Promise<{ products: AdminProductSummary[]; syncedAt: string | null }> {
   const db = await getDb();
   const [docs, meta] = await Promise.all([
-    productsOf(db).find({}, { projection: WITHOUT_GALLERIES }).sort({ position: 1, createdAt: 1 }).toArray(),
+    productsOf(db).find({ review: { $exists: false } }, { projection: WITHOUT_GALLERIES }).sort({ position: 1, createdAt: 1 }).toArray(),
     metaOf(db).findOne({ _id: META_ID }, { projection: { syncedAt: 1 } }),
   ]);
   return { products: docs.map(summarize), syncedAt: meta?.syncedAt ?? null };
@@ -114,18 +149,23 @@ export async function listProducts(): Promise<{ products: AdminProductSummary[];
 /** One model with all its variants, and the categories there are to put it in. Null where the handle names none. */
 export async function getProduct(handle: string): Promise<{ product: AdminProduct; categories: AdminCategory[] } | null> {
   const db = await getDb();
-  const [doc, meta] = await Promise.all([
+  const [doc, meta, settings, stock, text] = await Promise.all([
     productsOf(db).findOne({ handle }, { projection: WITHOUT_GALLERIES }),
     metaOf(db).findOne({ _id: META_ID }, { projection: { categories: 1 } }),
+    readSettings(db),
+    readStock(db),
+    readText(handle),
   ]);
   if (!doc) return null;
 
-  const listedIn = (meta?.categories ?? []).filter((category) => category.products.includes(handle)).map((category) => category.handle);
-  const optionNames = [...new Set([...doc.optionOrder, ...doc.options.map((option) => option.name), ...doc.variants.flatMap((variant) => Object.keys(variant.options))])];
+  const shelf = availabilityOf(stock.lots.values(), stock.uses);
+  // What the shop turned down is not its variant; what still waits is listed, marked as waiting.
+  const variants = doc.variants.filter((variant) => variant.review !== "rejected");
+  const optionNames = [...new Set([...doc.optionOrder, ...doc.options.map((option) => option.name), ...variants.flatMap((variant) => Object.keys(variant.options))])];
   const optionValues = Object.fromEntries(
     optionNames.map((name) => [
       name,
-      [...new Set([...(doc.options.find((option) => option.name === name)?.values ?? []), ...doc.variants.flatMap((variant) => variant.options[name] ?? [])])],
+      [...new Set([...(doc.options.find((option) => option.name === name)?.values ?? []), ...variants.flatMap((variant) => variant.options[name] ?? [])])],
     ]),
   );
   return {
@@ -135,15 +175,18 @@ export async function getProduct(handle: string): Promise<{ product: AdminProduc
       kind: doc.kind,
       drinks: doc.drinks ?? null,
       source: doc.source,
-      categories: [...new Set([...listedIn, ...(doc.categories ?? [])])],
+      categories: placementOf(doc, meta?.categories),
       discountPercent: isDiscount(doc.discountPercent) ? doc.discountPercent : null,
       hidden: Boolean(doc.hidden),
       deleted: Boolean(doc.deleted),
       gone: Boolean(doc.gone),
+      soldOut: doc.soldOut ?? null,
+      showSoldOut: settings.showSoldOut,
       // The colour is asked for last, as the shop's pages show it last.
       optionNames: [...optionNames.filter((name) => name !== COLOR), ...optionNames.filter((name) => name === COLOR)],
       optionValues,
-      variants: doc.variants.map((variant) => toAdminVariant(variant, doc)),
+      variants: variants.map((variant) => toAdminVariant(variant, doc, shelf.get(variant.id)?.free ?? 0)),
+      text,
     },
     categories: categoryList(meta?.categories),
   };
@@ -156,17 +199,24 @@ export async function listCategories(): Promise<AdminCategory[]> {
 }
 
 /**
- * Everything a sale can be made of: every variant that is neither deleted nor gone from Owala — hidden ones
- * included, which the shop can still sell by hand —, with the catalogue's price of today.
+ * Everything a sale or a purchase can be made of: every variant of the shop's that is neither deleted nor
+ * gone from Owala — hidden ones included, which the shop can still sell by hand —, with the catalogue's
+ * price of today and how many pieces of it the shop has free: on its shelf, and on their way.
  */
 export async function listPickerItems(): Promise<PickerItem[]> {
-  const docs = await productsOf(await getDb())
-    .find({ deleted: { $ne: true }, gone: { $ne: true } }, { projection: WITHOUT_GALLERIES })
-    .sort({ position: 1, createdAt: 1 })
-    .toArray();
+  const db = await getDb();
+  const [docs, stock] = await Promise.all([
+    productsOf(db)
+      .find({ deleted: { $ne: true }, gone: { $ne: true }, review: { $exists: false } }, { projection: WITHOUT_GALLERIES })
+      .sort({ position: 1, createdAt: 1 })
+      .toArray(),
+    readStock(db),
+  ]);
+  const have = availabilityOf(stock.lots.values(), stock.uses);
+  const none: Availability = { free: 0, coming: 0 };
   return docs.flatMap((doc) =>
     doc.variants
-      .filter((variant) => !variant.deleted && !variant.gone)
+      .filter((variant) => !variant.deleted && !variant.gone && !variant.review)
       .map((variant) => ({
         handle: doc.handle,
         variantId: variant.id,
@@ -175,8 +225,10 @@ export async function listPickerItems(): Promise<PickerItem[]> {
         label: optionsLabel(variant.options),
         image: variant.image,
         gel: priceOf(variant, doc)?.gel ?? null,
+        usd: variant.usd ?? null,
         hidden: Boolean(doc.hidden || variant.hidden),
         available: variant.available,
+        ...(have.get(variant.id) ?? none),
       })),
   );
 }
@@ -204,6 +256,14 @@ export function setProductHidden(handle: string, hidden: boolean): Promise<boole
 /** A discount on every variant of the model that has none of its own; null takes it away. */
 export function setProductDiscount(handle: string, percent: number | null): Promise<boolean> {
   return change(handle, percent === null ? { $unset: { discountPercent: "" } } : { $set: { discountPercent: percent } });
+}
+
+/**
+ * The model's own rule for its variants that are out of stock — shown as sold out, or not shown at all;
+ * null leaves it to the shop's setting again.
+ */
+export function setSoldOutRule(handle: string, rule: SoldOutRule | null): Promise<boolean> {
+  return change(handle, rule === null ? { $unset: { soldOut: "" } } : { $set: { soldOut: rule } });
 }
 
 /**

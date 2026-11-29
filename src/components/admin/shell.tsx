@@ -1,11 +1,29 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { ExternalLink, KeyRound } from "lucide-react";
 import { Wordmark } from "@/components/header/wordmark";
 import type { Session } from "@/lib/admin/auth";
+import { newsCount } from "@/lib/admin/news";
 import { cn } from "@/lib/cn";
+import { errorKind } from "@/lib/mongodb";
 import { AdminNav, LogoutButton } from "./nav";
 import { container, focusRing, textLink } from "./styles";
+import { CountMark } from "./tabs";
+
+/**
+ * How many models have something new of Owala's waiting, as a mark beside the products' name in the header.
+ * It asks the database, so it comes in after the header is drawn rather than holding it up; without the
+ * database there is simply no mark.
+ */
+async function NewsMark() {
+  let count = 0;
+  try {
+    count = await newsCount();
+  } catch (error) {
+    console.error(`[admin] news not counted: ${errorKind(error)}`);
+  }
+  return count > 0 ? <CountMark>{count}</CountMark> : null;
+}
 
 /**
  * What stands around every page of the admin panel: the shop's name, the panel's sections, the way to the
@@ -13,6 +31,12 @@ import { container, focusRing, textLink } from "./styles";
  * `xl` a second row of chips.
  */
 export function AdminShell({ session, children }: { session: Session; children: ReactNode }) {
+  const news = (
+    <Suspense fallback={null}>
+      <NewsMark />
+    </Suspense>
+  );
+
   return (
     <div data-admin-shell className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b border-line bg-white">
@@ -21,7 +45,7 @@ export function AdminShell({ session, children }: { session: Session; children: 
             <Wordmark className="text-2xl" />
             <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] leading-4 font-bold text-white">ადმინი</span>
           </Link>
-          <AdminNav look="bar" />
+          <AdminNav look="bar" news={news} />
           <div className="ml-auto flex items-center gap-1">
             <span className="mr-2 hidden text-sm text-slate md:inline">{session.username}</span>
             {/* The shop is another shell of the site: it opens in a tab of its own, beside the panel. */}
@@ -37,7 +61,7 @@ export function AdminShell({ session, children }: { session: Session; children: 
             <LogoutButton />
           </div>
         </div>
-        <AdminNav look="chips" />
+        <AdminNav look="chips" news={news} />
       </header>
 
       {session.temporary && (

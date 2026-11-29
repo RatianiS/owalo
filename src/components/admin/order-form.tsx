@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ArrowLeft, Minus, Plus, Search, Trash2, X } from "lucide-react";
+import { ArrowLeft, Boxes, Minus, Plus, Search, Trash2, X } from "lucide-react";
 import { deleteOrder, saveOrder } from "@/app/admin/orders/actions";
 import { MANUAL_STATUSES, STATUS_LABELS, addDays, daysBetween, formatDay, formatMoney, isDay } from "@/lib/admin/format";
 import type { AdminOrder, OrderInput, PickerItem } from "@/lib/admin/types";
@@ -29,7 +29,8 @@ type Line = {
   key?: string;
   /** For a line added now: the variant to copy from the catalogue. */
   handle?: string;
-  variantId?: string;
+  /** The variant it sells — what the shop's stock is counted by. Null for a line stored before lines kept it. */
+  variantId: string | null;
   title: string;
   label: string;
   sku: string;
@@ -37,6 +38,10 @@ type Line = {
   /** The price of one piece, as typed. */
   gel: string;
   quantity: number;
+  /** Take its pieces from the shop's stock, as far as there are any. */
+  stock: boolean;
+  /** Pieces it holds of the stock as the order is stored: to this line they are free. */
+  held: number;
 };
 
 /** A number as typed: null for an empty field, NaN for what is no number. */
@@ -53,7 +58,7 @@ const round = (value: number) => Math.round(value * 100) / 100;
 type OrderFormProps = {
   /** The order to change; null for a new sale. */
   order: AdminOrder | null;
-  /** Everything a sale can be made of. */
+  /** Everything a sale can be made of, each with how many pieces the shop has free. */
   items: PickerItem[];
   /** Today in Georgia, "YYYY-MM-DD". */
   today: string;
@@ -61,8 +66,11 @@ type OrderFormProps = {
 
 /**
  * The page a sale is written down on: what was sold — one product or several, each with its price —, to
- * whom, how much of it is paid, when the goods are due, a note and the status. What is still owed is
- * worked out as the fields change.
+ * whom, what the delivery costs the buyer, how much is paid, when the goods are due, a note and the status.
+ * What is still owed is worked out as the fields change.
+ *
+ * A line can take its pieces from the shop's own stock: its mark says how many the shop has and how many of
+ * them the line takes. What it takes is no longer free for another order; a cancelled order gives it back.
  */
 export function OrderForm({ order, items, today }: OrderFormProps) {
   const router = useRouter();
@@ -71,20 +79,25 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
     (order?.items ?? []).map((item) => ({
       id: item.key,
       key: item.key,
+      variantId: item.variantId,
       title: item.title,
       label: item.label,
       sku: item.sku,
       image: item.image,
       gel: String(item.gel),
       quantity: item.quantity,
+      stock: item.fromStock > 0,
+      held: item.fromStock,
     })),
   );
   const [customerName, setCustomerName] = useState(order?.customerName ?? "");
   const [customerPhone, setCustomerPhone] = useState(order?.customerPhone ?? "");
+  const [delivery, setDelivery] = useState(order && order.deliveryGel > 0 ? String(order.deliveryGel) : "");
   const [paid, setPaid] = useState(order ? String(order.paidGel) : "");
   const [status, setStatus] = useState<OrderStatus>(order?.status ?? "in_progress");
   const [orderedAt, setOrderedAt] = useState(order?.orderedAt ?? today);
   const [expectedAt, setExpectedAt] = useState(order?.expectedAt ?? "");
+  const [completedAt, setCompletedAt] = useState(order?.completedAt ?? today);
   const [note, setNote] = useState(order?.note ?? "");
   const [query, setQuery] = useState("");
   const [removing, setRemoving] = useState(false);
@@ -98,6 +111,14 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
   );
   const words = query.toLowerCase().replace(/[®™'’]/g, "").split(/\s+/).filter(Boolean);
   const matches = words.length > 0 ? searchable.filter(({ text }) => words.every((word) => text.includes(word))) : [];
+
+  // ── the shop's stock: what is free of each variant, and what the line itself holds on top ──
+  const shelf = useMemo(() => new Map(items.map((item) => [item.variantId, item])), [items]);
+  const reach = (line: Line) => {
+    const have = line.variantId ? shelf.get(line.variantId) : undefined;
+    return { onShelf: have?.free ?? 0, coming: have?.coming ?? 0, all: (have?.free ?? 0) + (have?.coming ?? 0) + line.held };
+  };
+  const cancelled = status === "cancelled";
 
   const add = (item: PickerItem) => {
     setLines((before) => {
@@ -116,6 +137,9 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
           image: item.image,
           gel: item.gel === null ? "" : String(item.gel),
           quantity: 1,
+          // What the shop has to hand is what it sells first.
+          stock: item.free + item.coming > 0,
+          held: 0,
         },
       ];
     });
@@ -123,7 +147,9 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
   const change = (id: string, patch: Partial<Line>) => setLines((before) => before.map((line) => (line.id === id ? { ...line, ...patch } : line)));
 
   // ── the sums ──
-  const total = round(lines.reduce((sum, line) => sum + amountOf(line.gel) * line.quantity, 0));
+  const itemsTotal = round(lines.reduce((sum, line) => sum + amountOf(line.gel) * line.quantity, 0));
+  const deliveryGel = round(amountOf(delivery));
+  const total = round(itemsTotal + deliveryGel);
   const paidGel = round(amountOf(paid));
   const remaining = Math.max(0, round(total - paidGel));
   const overpaid = Math.max(0, round(paidGel - total));
@@ -139,14 +165,17 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
       customerName,
       customerPhone,
       items: lines.map((line) => ({
-        ...(line.key ? { key: line.key } : { handle: line.handle, variantId: line.variantId }),
+        ...(line.key ? { key: line.key } : { handle: line.handle, variantId: line.variantId ?? undefined }),
         quantity: line.quantity,
         gel: typedNumber(line.gel),
+        stock: line.stock,
       })),
+      deliveryGel: typedNumber(delivery),
       paidGel: typedNumber(paid),
       status,
       orderedAt,
       expectedAt: expectedAt || null,
+      completedAt: status === "sold" ? completedAt || null : null,
       note,
     };
     if (!(await run(() => saveOrder(input)))) return;
@@ -180,61 +209,79 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
           <Empty>ჯერ არაფერია არჩეული. მოძებნე პროდუქტი ქვემოთ და დააჭირე დასამატებლად.</Empty>
         ) : (
           <ul className="divide-y divide-line">
-            {lines.map((line) => (
-              <li key={line.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0">
-                <Thumb path={line.image} size={48} />
-                <p className="min-w-40 flex-1 text-sm">
-                  <span className="font-bold">{line.title}</span>
-                  {line.label && <span className="text-slate"> · {line.label}</span>}
-                  <span className="block text-xs text-slate">{line.sku}</span>
-                </p>
-                <div className="flex items-center gap-2">
-                  <div role="group" aria-label={`${line.title}: რაოდენობა`} className="inline-flex h-10 items-center rounded-full border border-line bg-white">
+            {lines.map((line) => {
+              const { onShelf, coming, all } = reach(line);
+              const taking = line.stock && !cancelled ? Math.min(line.quantity, all) : 0;
+              return (
+                <li key={line.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0">
+                  <Thumb path={line.image} size={48} />
+                  <div className="min-w-40 flex-1 text-sm">
+                    <p>
+                      <span className="font-bold">{line.title}</span>
+                      {line.label && <span className="text-slate"> · {line.label}</span>}
+                      <span className="block text-xs text-slate">{line.sku}</span>
+                    </p>
+                    {line.variantId !== null && !cancelled && (
+                      <StockMark
+                        title={line.title}
+                        taking={taking}
+                        quantity={line.quantity}
+                        reach={all}
+                        // Said only where none of it stands on the shelf: all that is free is still on its way.
+                        onItsWay={all > 0 && onShelf + line.held === 0 && coming > 0}
+                        on={line.stock}
+                        onToggle={() => change(line.id, { stock: !line.stock })}
+                      />
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div role="group" aria-label={`${line.title}: რაოდენობა`} className="inline-flex h-10 items-center rounded-full border border-line bg-white">
+                      <button
+                        type="button"
+                        aria-label="ნაკლები"
+                        disabled={line.quantity <= 1}
+                        onClick={() => change(line.id, { quantity: line.quantity - 1 })}
+                        className={cn("grid size-10 cursor-pointer place-items-center rounded-full hover:bg-haze disabled:pointer-events-none disabled:opacity-30", focusRing)}
+                      >
+                        <Minus aria-hidden className="size-4" />
+                      </button>
+                      <output className="min-w-6 text-center text-sm font-bold tabular-nums">{line.quantity}</output>
+                      <button
+                        type="button"
+                        aria-label="მეტი"
+                        disabled={line.quantity >= 999}
+                        onClick={() => change(line.id, { quantity: line.quantity + 1 })}
+                        className={cn("grid size-10 cursor-pointer place-items-center rounded-full hover:bg-haze disabled:pointer-events-none disabled:opacity-30", focusRing)}
+                      >
+                        <Plus aria-hidden className="size-4" />
+                      </button>
+                    </div>
+                    <label className="relative block w-28">
+                      <span className="sr-only">{line.title}: ერთი ცალის ფასი ლარში</span>
+                      <input
+                        value={line.gel}
+                        onChange={(event) => change(line.id, { gel: event.target.value })}
+                        inputMode="decimal"
+                        maxLength={9}
+                        className={cn(inputSmallClass, "pr-8 text-right tabular-nums")}
+                      />
+                      <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-slate">
+                        ₾
+                      </span>
+                    </label>
                     <button
                       type="button"
-                      aria-label="ნაკლები"
-                      disabled={line.quantity <= 1}
-                      onClick={() => change(line.id, { quantity: line.quantity - 1 })}
-                      className={cn("grid size-10 cursor-pointer place-items-center rounded-full hover:bg-haze disabled:pointer-events-none disabled:opacity-30", focusRing)}
+                      aria-label={`${line.title}: ამოღება`}
+                      title="ამოღება"
+                      onClick={() => setLines((before) => before.filter((other) => other.id !== line.id))}
+                      className={iconButton}
                     >
-                      <Minus aria-hidden className="size-4" />
-                    </button>
-                    <output className="min-w-6 text-center text-sm font-bold tabular-nums">{line.quantity}</output>
-                    <button
-                      type="button"
-                      aria-label="მეტი"
-                      disabled={line.quantity >= 999}
-                      onClick={() => change(line.id, { quantity: line.quantity + 1 })}
-                      className={cn("grid size-10 cursor-pointer place-items-center rounded-full hover:bg-haze disabled:pointer-events-none disabled:opacity-30", focusRing)}
-                    >
-                      <Plus aria-hidden className="size-4" />
+                      <X aria-hidden className="size-5" />
                     </button>
                   </div>
-                  <label className="relative block w-28">
-                    <span className="sr-only">{line.title}: ერთი ცალის ფასი ლარში</span>
-                    <input
-                      value={line.gel}
-                      onChange={(event) => change(line.id, { gel: event.target.value })}
-                      inputMode="decimal"
-                      maxLength={9}
-                      className={cn(inputSmallClass, "pr-8 text-right tabular-nums")}
-                    />
-                    <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-slate">
-                      ₾
-                    </span>
-                  </label>
-                  <button
-                    type="button"
-                    aria-label={`${line.title}: ამოღება`}
-                    title="ამოღება"
-                    onClick={() => setLines((before) => before.filter((other) => other.id !== line.id))}
-                    className={iconButton}
-                  >
-                    <X aria-hidden className="size-5" />
-                  </button>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
 
@@ -272,8 +319,10 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
                         <span className="min-w-0 flex-1">
                           <span className="font-bold">{item.title}</span>
                           {item.label && <span className="text-slate"> · {item.label}</span>}
-                          <span className="flex flex-wrap items-center gap-x-2 text-xs text-slate">
+                          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate">
                             {item.sku}
+                            {item.free > 0 && <Badge tone="bg-emerald-100 text-emerald-900">მარაგშია {item.free}</Badge>}
+                            {item.coming > 0 && <Badge tone="bg-sky-100 text-sky-900">გზაშია {item.coming}</Badge>}
                             {item.hidden && <Badge tone="bg-haze text-slate">დამალული</Badge>}
                             {!item.available && <Badge tone="bg-haze text-slate">ამოწურულია</Badge>}
                           </span>
@@ -330,7 +379,23 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
       </Panel>
 
       <Panel title="თანხა">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <p className="mb-1.5 text-sm font-bold">პროდუქტები</p>
+            <p className="flex h-12 items-center rounded-xl bg-fog px-4 text-lg font-bold tabular-nums">{formatMoney(itemsTotal)}</p>
+          </div>
+          <Field label="მიტანის საფასური, ₾" aside="არასავალდებულო" hint="რასაც მყიდველი მიტანაში იხდის. შემოსავლებში ცალკე ჩანს.">
+            <input
+              value={delivery}
+              onChange={(event) => setDelivery(event.target.value)}
+              inputMode="decimal"
+              placeholder="0"
+              maxLength={9}
+              className={cn(inputClass, "tabular-nums")}
+            />
+          </Field>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
             <p className="mb-1.5 text-sm font-bold">ჯამი</p>
             <p className="flex h-12 items-center rounded-xl bg-fog px-4 text-lg font-bold tabular-nums">{formatMoney(total)}</p>
@@ -367,11 +432,24 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
           </Button>
           {overpaid > 0 && <p className="text-sm text-amber-800">გადახდილი ჯამზე {formatMoney(overpaid)}-ით მეტია.</p>}
         </div>
+        {/* What the order cost the shop, as it was when the page was opened: it follows the stock the lines hold. */}
+        {order && order.fromStock > 0 && (
+          <p className="mt-4 rounded-xl bg-fog px-4 py-3 text-sm text-slate">
+            მარაგიდან {order.fromStock} / {order.totalItems} ცალი · თვითღირებულება{" "}
+            <span className="font-bold text-ink tabular-nums">{formatMoney(order.costGel)}</span>
+            {order.profitGel !== null && (
+              <>
+                {" "}
+                · მოგება <span className={cn("font-bold tabular-nums", order.profitGel < 0 ? "text-crimson" : "text-ink")}>{formatMoney(order.profitGel)}</span>
+              </>
+            )}
+          </p>
+        )}
       </Panel>
 
       <Panel title="ვადა და სტატუსი">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="გაყიდვის თარიღი">
+          <Field label="შეკვეთის თარიღი">
             <input type="date" value={orderedAt} onChange={(event) => setOrderedAt(event.target.value)} required className={inputClass} />
           </Field>
           <div>
@@ -430,6 +508,18 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
             ))}
           </div>
         </fieldset>
+
+        {status === "sold" && (
+          <Field label="ჩაბარების თარიღი" hint="ამ დღით ჩაითვლება გაყიდვა შემოსავალსა და მოგებაში." className="mt-4 sm:max-w-xs">
+            <input type="date" value={completedAt} onChange={(event) => setCompletedAt(event.target.value)} required className={inputClass} />
+          </Field>
+        )}
+        {cancelled && lines.some((line) => line.held > 0) && (
+          <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            გაუქმებისას მარაგიდან აღებული ცალები მარაგში ბრუნდება. თუ ბოთლი რეალურად არ დაბრუნებულა ან დაზიანდა, ჩაწერე ის ზარალად
+            („ფინანსები“ → „ხარჯები“).
+          </p>
+        )}
       </Panel>
 
       <Panel title="შენიშვნა">
@@ -498,8 +588,57 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
           }}
         >
           <p>შეკვეთა სამუდამოდ წაიშლება და ანალიტიკაში აღარ ჩაითვლება. თუ გაყიდვა ჩაიშალა, ჯობს სტატუსი „გაუქმდა“ დააყენო.</p>
+          {order.fromStock > 0 && <p>მარაგიდან აღებული {order.fromStock} ცალი მარაგში დაბრუნდება.</p>}
         </ConfirmDialog>
       )}
     </>
+  );
+}
+
+type StockMarkProps = {
+  title: string;
+  /** How many pieces the line takes from the stock as things stand, of how many it sells. */
+  taking: number;
+  quantity: number;
+  /** How many pieces the line could take: what is free, and what it holds already. */
+  reach: number;
+  onItsWay: boolean;
+  on: boolean;
+  onToggle: () => void;
+};
+
+/**
+ * A line's tie to the shop's stock, as one mark under its name: pressed, the line takes its pieces from the
+ * stock, as far as there are any — and says how many that is; not pressed, it says what the shop has. Where
+ * the shop has none of the variant, the mark only says that the pieces are still to be bought.
+ */
+function StockMark({ title, taking, quantity, reach, onItsWay, on, onToggle }: StockMarkProps) {
+  if (reach === 0) return <p className="mt-1.5 text-xs text-slate">მარაგში არ არის — შესაძენია</p>;
+  const short = quantity - taking;
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={`${title}: მარაგიდან აღება`}
+      onClick={onToggle}
+      className={cn(
+        "mt-1.5 inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors",
+        on ? "bg-emerald-100 text-emerald-900 hover:bg-emerald-200" : "bg-haze text-ink hover:bg-line",
+        focusRing,
+      )}
+    >
+      <Boxes aria-hidden className="size-3.5" />
+      {on ? (
+        <>
+          მარაგიდან {taking} / {quantity}
+          {short > 0 && <span className="font-normal">· {short} შესაძენია</span>}
+        </>
+      ) : (
+        <>
+          {onItsWay ? "გზაშია" : "მარაგშია"} {reach} — აღება
+        </>
+      )}
+      {on && onItsWay && <span className="font-normal">· გზაშია</span>}
+    </button>
   );
 }

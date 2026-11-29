@@ -1,8 +1,10 @@
+import { randomBytes } from "node:crypto";
 import type { Collection, Db } from "mongodb";
 import type { Locale } from "@/i18n/config";
 import { variantGel, type Product, type Selection, type Variant } from "./catalog";
 import { errorKind, getDb } from "./mongodb";
 import type { CustomerInput, OrderSource, OrderStatus } from "./order-types";
+import type { StockTake } from "./stock-db";
 
 // Orders as the shop keeps them in MongoDB: priced from the catalogue, numbered and stored. The `orders`
 // collection holds both kinds — what visitors send from the site and what the shop writes down by hand in
@@ -14,11 +16,14 @@ import type { CustomerInput, OrderSource, OrderStatus } from "./order-types";
  * order goes on saying what was sold and for how much.
  */
 export type OrderLine = {
-  /** Names the line within its order. Lines the site's form stored before the admin panel existed have none. */
+  /**
+   * Names the line within its order (`newLineId`): what a purchase binds its pieces to. Lines the site's form
+   * stored before the shop kept stock have none; the admin panel gives them one when the order is next saved.
+   */
   lineId?: string;
   handle: string;
   sku: string;
-  /** The variant's id in the catalogue, where the line was picked in the admin panel. */
+  /** The variant's id in the catalogue: what the line's pieces are looked for in the stock by. The oldest lines have none. */
   variantId?: string;
   /** Model name as Owala writes it, e.g. "FreeSip® Sway". */
   title: string;
@@ -35,6 +40,13 @@ export type OrderLine = {
   lineGel: number;
   /** Main photo: a path for `imageUrl()`. */
   image: string;
+  /**
+   * The pieces of this line that come out of the shop's own stock, and the lots they are taken from
+   * (`src/lib/stock-db.ts`). While the order is open they are spoken for; once it is sold they are sold; a
+   * cancelled order lets go of them. The cost of the line is read from those lots. A line without the field —
+   * every line stored before the shop kept stock — has taken nothing.
+   */
+  stock?: StockTake[];
 };
 
 /**
@@ -56,9 +68,15 @@ export type StoredOrder = {
   /** For a sale written down by hand only the name and the phone are asked; the rest is empty. */
   customer: CustomerInput;
   items: OrderLine[];
+  /** Everything the buyer pays: the lines and, where there is one, the delivery fee. */
   totalGel: number;
   /** Pieces, all lines together. */
   totalItems: number;
+  /**
+   * What the buyer pays for having the order brought over — part of `totalGel`. The shop counts it as income
+   * of its own kind, apart from the sales. An order without the field was charged nothing for delivery.
+   */
+  deliveryGel?: number;
 
   // — the shop's own bookkeeping, kept in the admin panel —
   /** What the buyer has paid so far, in lari. */
@@ -73,7 +91,10 @@ export type StoredOrder = {
   note?: string;
   /** Every status the order has had, oldest first. */
   statusHistory?: { status: OrderStatus; at: Date }[];
-  /** When it last became "sold". */
+  /**
+   * When it became "sold": the moment its status was changed, or the day the admin panel was told — at
+   * midnight UTC. The shop counts the income and the profit of a sale on this day.
+   */
   completedAt?: Date | null;
   updatedAt?: Date;
 };
@@ -92,6 +113,11 @@ export const ORDERS = "orders";
 const COUNTERS = "counters";
 
 type Counter = { _id: string; seq: number };
+
+/** An id for a new line of an order: short, and unique within the order for all that matters. */
+export function newLineId(): string {
+  return randomBytes(5).toString("hex");
+}
 
 /** What the running count `seq` reads as on an order: 42 → "OS-1042". */
 export function orderNumber(seq: number): string {
@@ -122,15 +148,16 @@ export function ensureIndexes(orders: Collection<StoredOrder>): Promise<void> {
 }
 
 /**
- * The next order's running count, from the counter that bears the collection's name. One atomic step in the
- * database, so that two orders never share a number — on whichever server instances they arrive.
+ * The next order's running count, from the counter that bears the collection's name — or, given another
+ * name, the next count of that run (the purchases have one of their own). One atomic step in the database,
+ * so that two orders never share a number — on whichever server instances they arrive.
  */
-export async function nextSeq(db: Db): Promise<number> {
-  const counter = await db
+export async function nextSeq(db: Db, counter: string = ORDERS): Promise<number> {
+  const next = await db
     .collection<Counter>(COUNTERS)
-    .findOneAndUpdate({ _id: ORDERS }, { $inc: { seq: 1 } }, { upsert: true, returnDocument: "after" });
-  if (!counter) throw new Error("The order counter returned nothing");
-  return counter.seq;
+    .findOneAndUpdate({ _id: counter }, { $inc: { seq: 1 } }, { upsert: true, returnDocument: "after" });
+  if (!next) throw new Error(`The counter "${counter}" returned nothing`);
+  return next.seq;
 }
 
 /**
@@ -141,6 +168,8 @@ export async function createOrder({ locale, customer, lines }: OrderDraft): Prom
   const items = lines.map(({ product, variant, quantity }): OrderLine => {
     const gel = variantGel(variant);
     return {
+      // With an id and its variant the line can be given pieces of the shop's stock like any the panel wrote.
+      lineId: newLineId(),
       handle: product.handle,
       sku: variant.sku,
       variantId: variant.id,

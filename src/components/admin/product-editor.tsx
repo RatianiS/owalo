@@ -16,6 +16,7 @@ import {
   restoreProduct,
   restoreVariants,
   saveVariant,
+  soldOutRule,
 } from "@/app/admin/products/actions";
 import { Discount } from "@/components/price";
 import { KIND_LABELS, formatMoney } from "@/lib/admin/format";
@@ -23,6 +24,7 @@ import type { ActionResult, AdminCategory, AdminProduct, AdminVariant } from "@/
 import { COLOR, SIZE } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { MAX_DISCOUNT_PERCENT } from "@/lib/pricing";
+import { ProductText } from "./content-editor";
 import { ConfirmDialog, Modal } from "./modal";
 import { ProductFields, productDraftOf, toProductInput } from "./product-fields";
 import { alertBox, buttonClass, card, checkbox, container, focusRing, iconButton, inputClass } from "./styles";
@@ -75,7 +77,9 @@ export function ProductEditor({ product, categories }: { product: AdminProduct; 
     return [...byGroup];
   }, [live]);
 
-  const onSite = !product.hidden && !product.deleted && !product.gone && live.some((variant) => !variant.hidden && !variant.gone && variant.gel !== null);
+  const onSite =
+    !product.hidden && !product.deleted && !product.gone && live.some((variant) => !variant.hidden && !variant.gone && !variant.pending && variant.gel !== null);
+  const waiting = live.filter((variant) => variant.pending).length;
   const ownProduct = product.source === "manual";
   // What a new variant is asked: the model's own options — and, for a product of the shop's, at least a size and a colour.
   const optionNames = ownProduct
@@ -157,6 +161,17 @@ export function ProductEditor({ product, categories }: { product: AdminProduct; 
         </div>
       )}
 
+      {waiting > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+          <p className="max-w-prose">
+            Owala-ზე ამ მოდელს {waiting} ახალი ვარიანტი გამოუჩნდა. საიტზე არ ჩანს, სანამ არ დაადასტურებ.
+          </p>
+          <Link href="/admin/news" prefetch={false} className={buttonClass("outline", "sm")}>
+            Owala-ს სიახლეები
+          </Link>
+        </div>
+      )}
+
       <Panel title="მოდელი">
         <div className="divide-y divide-line">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
@@ -170,6 +185,31 @@ export function ProductEditor({ product, categories }: { product: AdminProduct; 
               {product.hidden ? <Eye aria-hidden className="size-4" /> : <EyeOff aria-hidden className="size-4" />}
               {product.hidden ? "საიტზე გამოჩენა" : "დამალვა"}
             </Button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+            <div className="min-w-0">
+              <p className="font-bold">როცა მარაგში არ არის</p>
+              <p className="max-w-prose text-sm text-slate">
+                ფერი, რომელიც არც Owala-ს აქვს და არც შენს მარაგშია: ჩანდეს წარწერით „ამოწურულია“, თუ საიტიდან დაიმალოს.
+              </p>
+            </div>
+            <label className="block w-full sm:w-72">
+              <span className="sr-only">როცა მარაგში არ არის</span>
+              <select
+                value={product.soldOut ?? ""}
+                disabled={pending}
+                onChange={(event) => {
+                  const rule = event.target.value;
+                  void run(() => soldOutRule(handle, rule === "show" || rule === "hide" ? rule : null));
+                }}
+                className={inputClass}
+              >
+                <option value="">საერთო წესით — ახლა {product.showSoldOut ? "ჩანს" : "იმალება"}</option>
+                <option value="show">ყოველთვის ჩანდეს</option>
+                <option value="hide">ამოწურული დაიმალოს</option>
+              </select>
+            </label>
           </div>
 
           <ModelDiscount key={product.discountPercent} product={product} pending={pending} run={run} />
@@ -198,6 +238,10 @@ export function ProductEditor({ product, categories }: { product: AdminProduct; 
             </Button>
           </div>
         </div>
+      </Panel>
+
+      <Panel title="ტექსტი" note="რაც საიტზე პროდუქტის გვერდზე წერია">
+        <ProductText handle={handle} title={product.title} text={product.text} />
       </Panel>
 
       <section className={cn(card, "overflow-hidden")}>
@@ -431,7 +475,7 @@ type RowProps = {
 
 /** One variant: the whole row is its tick box's label, so a tap anywhere on it ticks it. */
 function VariantRow({ variant, ticked, onTick, onEdit }: RowProps) {
-  const offSite = variant.hidden || variant.gone || variant.gel === null;
+  const offSite = variant.hidden || variant.gone || variant.pending || variant.gel === null;
   const handPriced = variant.priceGel !== null && variant.formulaGel !== null;
 
   return (
@@ -442,10 +486,13 @@ function VariantRow({ variant, ticked, onTick, onEdit }: RowProps) {
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className={cn("font-bold", offSite && "text-slate")}>{variant.color || variant.group || variant.sku}</span>
+            {variant.pending && <Badge tone="bg-sky-100 text-sky-900">ელოდება დადასტურებას</Badge>}
             {variant.hidden && <Badge tone="bg-haze text-slate">დამალული</Badge>}
             {variant.gone && <Badge tone="bg-amber-100 text-amber-900">Owala-ზე აღარ არის</Badge>}
             {variant.manual && <Badge tone="bg-sky-100 text-sky-900">ხელით</Badge>}
-            {!variant.available && <Badge tone="bg-haze text-slate">ამოწურულია</Badge>}
+            {variant.shelf > 0 && <Badge tone="bg-emerald-100 text-emerald-900">მარაგშია {variant.shelf}</Badge>}
+            {/* Out of stock for the site only where the shop has none either (`inStock` in catalog-docs). */}
+            {!variant.available && <Badge tone="bg-haze text-slate">{variant.shelf > 0 ? "Owala-ზე ამოწურულია" : "ამოწურულია"}</Badge>}
           </span>
           <span className="block text-xs text-slate">
             {variant.sku}

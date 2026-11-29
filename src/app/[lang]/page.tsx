@@ -10,7 +10,6 @@ import { DrinkBadges } from "@/components/drink-badge";
 import { getCatalog } from "@/data/catalog";
 import { format, isLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
-import { taglineOf } from "@/data/content";
 import {
   ALL,
   BEST_SELLERS,
@@ -94,7 +93,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const messages = getMessages(lang);
   const { home, nav } = messages;
   const { hero } = home;
-  const { allItems, allModels, getProduct, products } = await getCatalog();
+  const { allItems, allModels, getProduct, products, taglineOf } = await getCatalog();
 
   const models = (handles: readonly string[]) =>
     handles.flatMap((handle) => allModels.find((model) => model.handle === handle) ?? []);

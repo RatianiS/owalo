@@ -33,10 +33,13 @@ export const PRICE_TABLE = [
 const CARRIAGE_USD = 7;
 const GEL_PER_USD = 2.79;
 
-/** Nearest whole price ending in 5 or 9 — the way every price in the table ends. */
-function roundToShelfPrice(gel: number): number {
+/**
+ * Nearest whole price ending in 5 or 9 — the way every price in the table ends. Also what the admin panel
+ * rounds to when prices are raised or lowered by a per cent (`src/lib/admin/price-math.ts`). Never below 5.
+ */
+export function roundToShelfPrice(gel: number): number {
   const decade = Math.floor(gel / 10) * 10;
-  const candidates = [decade - 1, decade + 5, decade + 9, decade + 15];
+  const candidates = [decade - 1, decade + 5, decade + 9, decade + 15].filter((candidate) => candidate > 0);
   return candidates.reduce((best, candidate) => (Math.abs(candidate - gel) < Math.abs(best - gel) ? candidate : best));
 }
 

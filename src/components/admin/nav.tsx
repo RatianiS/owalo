@@ -2,21 +2,32 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ChartNoAxesColumn, ClipboardList, LogOut, Package, Settings, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Boxes, ChartNoAxesColumn, ClipboardList, LogOut, Package, Settings, Wallet, type LucideIcon } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/cn";
 import { focusRing } from "./styles";
 
-const sections: { href: string; label: string; icon: LucideIcon }[] = [
+/**
+ * The panel's sections. Three of them are more than one screen — the products with their prices and what
+ * is new at Owala, the stock with its purchases, the money with its expenses — and show their screens as
+ * tabs of their own (`tabs.tsx`); `under` names the addresses that belong to a section beside its own.
+ */
+const sections: { href: string; label: string; icon: LucideIcon; under?: string[] }[] = [
   { href: "/admin", label: "მიმოხილვა", icon: ChartNoAxesColumn },
   { href: "/admin/orders", label: "შეკვეთები", icon: ClipboardList },
-  { href: "/admin/products", label: "პროდუქტები", icon: Package },
+  { href: "/admin/products", label: "პროდუქტები", icon: Package, under: ["/admin/prices", "/admin/news"] },
+  { href: "/admin/stock", label: "მარაგი", icon: Boxes },
+  { href: "/admin/finance", label: "ფინანსები", icon: Wallet },
   { href: "/admin/settings", label: "პარამეტრები", icon: Settings },
 ];
 
+/** Whether an address is the given one or lies under it. */
+const within = (href: string, pathname: string) => pathname === href || pathname.startsWith(`${href}/`);
+
 /** Whether a section is the one on show: the overview only at its own address, the others at everything under theirs. */
-const isCurrent = (href: string, pathname: string) => (href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+const isCurrent = (section: (typeof sections)[number], pathname: string) =>
+  section.href === "/admin" ? pathname === section.href : [section.href, ...(section.under ?? [])].some((href) => within(href, pathname));
 
 type AdminNavProps = {
   /**
@@ -24,10 +35,12 @@ type AdminNavProps = {
    * row of its own that scrolls sideways, as the shop's phone header has.
    */
   look: "bar" | "chips";
+  /** What stands beside the products' name: how many models have something new waiting. Drawn by the server. */
+  news?: ReactNode;
 };
 
 /** The panel's sections. */
-export function AdminNav({ look }: AdminNavProps) {
+export function AdminNav({ look, news }: AdminNavProps) {
   const pathname = usePathname();
   const row = useRef<HTMLUListElement>(null);
   const chips = look === "chips";
@@ -49,8 +62,9 @@ export function AdminNav({ look }: AdminNavProps) {
             : "flex items-center gap-1"
         }
       >
-        {sections.map(({ href, label, icon: Icon }) => {
-          const current = isCurrent(href, pathname);
+        {sections.map((section) => {
+          const { href, label, icon: Icon } = section;
+          const current = isCurrent(section, pathname);
           return (
             <li key={href} className="shrink-0">
               <Link
@@ -68,6 +82,7 @@ export function AdminNav({ look }: AdminNavProps) {
               >
                 <Icon aria-hidden className="size-4" />
                 {label}
+                {href === "/admin/products" && news}
               </Link>
             </li>
           );

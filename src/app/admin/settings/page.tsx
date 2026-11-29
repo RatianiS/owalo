@@ -2,14 +2,18 @@ import type { Metadata } from "next";
 import { SessionExpired } from "@/components/admin/nav";
 import { PasswordForm } from "@/components/admin/password-form";
 import { RefreshSiteButton } from "@/components/admin/refresh-site-button";
+import { SoldOutSwitch } from "@/components/admin/sold-out-switch";
 import { PageHeader, Panel } from "@/components/admin/ui";
 import { getSession } from "@/lib/admin/auth";
+import { getDb } from "@/lib/mongodb";
+import { readSettings } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "პარამეტრები" };
 
 export default async function SettingsPage() {
   const session = await getSession();
   if (!session) return <SessionExpired />;
+  const settings = await readSettings(await getDb());
 
   return (
     <div className="space-y-6">
@@ -21,6 +25,15 @@ export default async function SettingsPage() {
           </>
         }
       />
+
+      <Panel title="რაც მარაგში არ არის">
+        <p className="mb-4 max-w-prose text-sm text-slate">
+          „მარაგში არ არის“ ნიშნავს: არც Owala-ს აქვს და არც შენს მარაგშია თავისუფალი ცალი. Owala-ზე გაყიდული ფერი, რომელიც შენ გაქვს,
+          საიტზე ჩვეულებრივად ჩანს. რამდენი ცალი გაქვს, საიტზე არსად წერია. ცალკეულ მოდელს საკუთარი წესი მისი გვერდიდან დაუყენე
+          („პროდუქტები“ → მოდელი).
+        </p>
+        <SoldOutSwitch show={settings.showSoldOut} />
+      </Panel>
 
       <Panel title="პაროლის შეცვლა">
         <p className="mb-4 max-w-prose text-sm text-slate">

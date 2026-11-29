@@ -13,13 +13,19 @@ import {
   type ShopItem,
   type Variant,
 } from "@/lib/catalog";
+import type { Locale } from "@/i18n/config";
 import { readSiteCatalog } from "@/lib/catalog-db";
 import type { SiteCatalog } from "@/lib/catalog-docs";
+import { localize, type LocalContent, type ProductContent } from "@/lib/content";
+import { fileContent } from "./content";
 
 /**
  * The catalogue: what the shop sells — drinkware, bags and accessories. It lives in MongoDB: what
  * owalalife.com (US) sells, mirrored there by `npm run sync:catalog`, with the shop's own prices,
  * discounts and products, set in the admin panel, on top (see `src/lib/catalog-docs.ts`).
+ *
+ * With it come the shop's texts about its products: the ones the database has, and behind them the ones of
+ * the file the site is built with (`src/data/product-content.json`).
  *
  * For server code only (pages, route handlers). Client components get the one product or the cards they
  * need as props; the helpers they share live in `@/lib/catalog`.
@@ -52,10 +58,19 @@ export type Catalog = {
   categoriesOf(handle: string): Category[];
   /** Looks a variant up by product handle and SKU — how carts and orders refer to it. */
   findVariant(handle: string, sku: string): { product: Product; variant: Variant } | undefined;
+  /**
+   * What the shop says about a product, in the page's language: the text the database has for it, else the
+   * file's; null where neither has one — the product is then shown without its texts.
+   */
+  getContent(handle: string, locale: Locale): LocalContent | null;
+  /** The one line that describes a product, where one has been written. */
+  taglineOf(handle: string, locale: Locale): string | null;
 };
 
 /** What the pages make of the catalogue's data: the lists and look-ups they share. */
-function build({ products, categories, bestSellers, syncedAt }: SiteCatalog): Catalog {
+function build({ products, categories, bestSellers, syncedAt, content }: SiteCatalog): Catalog {
+  // The database first, the file behind it. `Object.hasOwn`: a handle that is "constructor" names no text.
+  const textOf = (handle: string): ProductContent | null => (Object.hasOwn(content, handle) ? content[handle] : fileContent(handle));
   const byHandle = new Map(products.map((product) => [product.handle, product]));
   const summaries = new Map(products.map((product) => [product.handle, summarize(product)]));
   const allItems = shopItems(products);
@@ -82,6 +97,11 @@ function build({ products, categories, bestSellers, syncedAt }: SiteCatalog): Ca
       const variant = product?.variants.find((candidate) => candidate.sku === sku);
       return product && variant ? { product, variant } : undefined;
     },
+    getContent: (handle, locale) => {
+      const text = textOf(handle);
+      return text ? localize(text, locale) : null;
+    },
+    taglineOf: (handle, locale) => textOf(handle)?.tagline[locale] ?? null,
   };
 }
 

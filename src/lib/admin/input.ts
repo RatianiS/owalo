@@ -1,8 +1,11 @@
 import "server-only";
 import { MongoServerError, ObjectId } from "mongodb";
 import { errorKind, isDatabaseDown } from "../mongodb";
+import { roundMoney } from "../stock";
 import { getSession } from "./auth";
 import type { ActionResult } from "./types";
+
+export { roundMoney };
 
 // For the admin panel's server actions. Whatever a browser sends is untrusted — a server action is an
 // address anybody can post to — so every value is read through these before it gets near the database.
@@ -46,14 +49,17 @@ function numberOf(value: unknown): number {
   return typeof value === "string" && value.trim() ? Number(value.trim().replace(",", ".")) : NaN;
 }
 
-export function roundMoney(value: number): number {
-  return Math.round(value * 100) / 100;
-}
-
 /** An amount of money: finite, not negative, at most `max`, rounded to tetri. Null for anything else. */
 export function money(value: unknown, max = 1_000_000): number | null {
   const amount = numberOf(value);
   return Number.isFinite(amount) && amount >= 0 && amount <= max ? roundMoney(amount) : null;
+}
+
+/** A positive number of at most `max`, kept to `decimals` places — an exchange rate, a price in dollars. Null for anything else. */
+export function positive(value: unknown, max: number, decimals = 4): number | null {
+  const number = numberOf(value);
+  const scale = 10 ** decimals;
+  return Number.isFinite(number) && number > 0 && number <= max ? Math.round(number * scale) / scale : null;
 }
 
 /** A whole number between `min` and `max`. Null for anything else — a fraction is not rounded into one. */

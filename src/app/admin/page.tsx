@@ -1,27 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banknote, CircleCheck, HandCoins, Plus, ShoppingBag, type LucideIcon } from "lucide-react";
+import { Banknote, Boxes, CircleCheck, HandCoins, PiggyBank, Plus, Receipt, ShoppingBag, TrendingUp, TriangleAlert } from "lucide-react";
 import { SessionExpired } from "@/components/admin/nav";
 import { Arrival, StatusBadge } from "@/components/admin/order-parts";
-import { buttonClass, card, focusRing, textLink } from "@/components/admin/styles";
-import { Empty, PageHeader, Panel, Thumb } from "@/components/admin/ui";
+import { PeriodNav } from "@/components/admin/period-nav";
+import { ProfitMonths } from "@/components/admin/profit-months";
+import { Stat } from "@/components/admin/stat";
+import { buttonClass, focusRing, textLink } from "@/components/admin/styles";
+import { Badge, Empty, PageHeader, Panel, Thumb } from "@/components/admin/ui";
 import { getSession } from "@/lib/admin/auth";
-import { dayInGeorgia, formatDay, formatMoney, formatMonth } from "@/lib/admin/format";
-import { PERIODS, orderStats, type OrderStats, type Period } from "@/lib/admin/orders";
+import { financeStats } from "@/lib/admin/finance";
+import { EXPENSE_LABELS, EXPENSE_STYLES, dayInGeorgia, formatDay, formatMoney, formatMonth, formatPercent } from "@/lib/admin/format";
+import { PERIODS, orderStats, type OrderStats } from "@/lib/admin/orders";
 import { cn } from "@/lib/cn";
 
 // The layout's title template is for the pages under it; the page that shares its address spells the title out.
 export const metadata: Metadata = { title: { absolute: "მიმოხილვა — ადმინ პანელი · Owala Space" } };
 
-/** The stretches of time the figures can be asked about, widest first. */
-const PERIOD_LABELS: Record<Period, string> = { all: "სულ", year: "წელს", quarter: "ბოლო 3 თვე", month: "ამ თვეში" };
-const PERIOD_ORDER: Period[] = ["all", "year", "quarter", "month"];
-
 /**
- * The shop's sales at a glance. The figures are all of one slice of time, chosen in the row above them:
- * what was sold, how much of it is paid and how much is owed — in sum, month by month, and by product.
- * Under them, whatever the slice: what is on its way, and what came in last.
+ * The shop at a glance. The figures are all of one slice of time, chosen in the row above them, and of two
+ * kinds that are kept apart:
  *
+ * - the orders, by the day they were written down: what was sold, how much of it is paid and how much is
+ *   owed — in sum, month by month, and by product;
+ * - the money, by the day a sale was closed: what it brought, what its pieces had cost, what was spent
+ *   beside, and what is left — in sum and month by month (`src/lib/admin/finance.ts`).
+ *
+ * Under them, whatever the slice: what the stock is worth, what is on its way, and what came in last.
  * Cancelled orders count for nothing here but their own number.
  */
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
@@ -29,15 +34,17 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const asked = (await searchParams).period;
   const period = PERIODS.find((known) => known === asked) ?? "all";
   const today = dayInGeorgia();
-  const { summary, months, products, arrivals, recent } = await orderStats(period, today);
+  // The orders and the money are two questions asked side by side: one wait, not two.
+  const [{ summary, months, products, arrivals, recent }, money] = await Promise.all([orderStats(period, today), financeStats(period, today)]);
 
   const paidShare = summary.totalGel > 0 ? Math.round((summary.paidGel / summary.totalGel) * 100) : null;
   const busiestMonth = Math.max(...months.map((month) => month.totalGel), 0);
   const bestSeller = Math.max(...products.map((product) => product.quantity), 0);
+  const { summary: sums, stock } = money;
 
   return (
     <div className="space-y-6">
-      <PageHeader title="მიმოხილვა" text={`გაყიდვები ერთი შეხედვით · დღეს ${formatDay(today)}`}>
+      <PageHeader title="მიმოხილვა" text={`გაყიდვები და მოგება ერთი შეხედვით · დღეს ${formatDay(today)}`}>
         <Link href="/admin/orders/new" prefetch={false} className={buttonClass("primary")}>
           <Plus aria-hidden className="size-4" />
           შეკვეთის ჩაწერა
@@ -45,23 +52,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       </PageHeader>
 
       {/* One row for the one choice everything down to the product list follows. */}
-      <nav aria-label="პერიოდი" className="flex flex-wrap gap-2">
-        {PERIOD_ORDER.map((entry) => (
-          <Link
-            key={entry}
-            href={entry === "all" ? "/admin" : `/admin?period=${entry}`}
-            prefetch={false}
-            aria-current={entry === period ? "true" : undefined}
-            className={cn(
-              "inline-flex h-9 items-center rounded-full px-4 text-sm whitespace-nowrap transition-colors",
-              entry === period ? "bg-ink font-bold text-white" : "bg-white text-ink hover:bg-haze",
-              focusRing,
-            )}
-          >
-            {PERIOD_LABELS[entry]}
-          </Link>
-        ))}
-      </nav>
+      <PeriodNav href="/admin" period={period} />
 
       <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat
@@ -101,30 +92,65 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         />
       </dl>
 
+      <section aria-labelledby="profit-title" className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="profit-title" className="text-lg font-bold">
+            მოგება
+          </h2>
+          <p className="text-sm text-slate">ითვლება დასრულებული გაყიდვებიდან — იმ დღით, როცა შეკვეთა გახდა „გაიყიდა“</p>
+        </div>
+        <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <Stat
+            icon={TrendingUp}
+            tone="bg-sky-100 text-sky-900"
+            label="შემოსავალი"
+            value={formatMoney(sums.incomeGel)}
+            detail={`გაყიდვები ${formatMoney(sums.salesGel)} + მიტანა ${formatMoney(sums.deliveryGel)}`}
+          />
+          <Stat
+            icon={Receipt}
+            tone="bg-amber-100 text-amber-900"
+            label="თვითღირებულება და ხარჯები"
+            value={formatMoney(sums.cogsGel + sums.expensesGel)}
+            detail={`გაყიდულის თვითღირებულება ${formatMoney(sums.cogsGel)} · ხარჯები ${formatMoney(sums.expensesGel)}`}
+          />
+          <Stat
+            icon={PiggyBank}
+            tone="bg-emerald-100 text-emerald-900"
+            label="წმინდა მოგება"
+            value={formatMoney(sums.profitGel)}
+            valueTone={sums.profitGel < 0 ? "text-crimson" : undefined}
+            detail={sums.incomeGel > 0 ? `შემოსავლის ${formatPercent((sums.profitGel / sums.incomeGel) * 100)}` : "ჯერ დასრულებული გაყიდვა არ არის"}
+          />
+          <Stat
+            icon={Boxes}
+            tone="bg-violet-100 text-violet-900"
+            label="მარაგის ღირებულება"
+            value={formatMoney(stock.valueGel)}
+            detail={`დღეს · ${stock.pieces} ცალი თვითღირებულებით${stock.comingGel > 0 ? ` · აქედან გზაშია ${formatMoney(stock.comingGel)}` : ""}`}
+          />
+        </dl>
+        {sums.uncovered > 0 && (
+          <p className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>
+              {sums.uncovered} გაყიდულ ცალს ({sums.uncoveredOrders} შეკვეთაში) შესყიდვა არ აქვს მიბმული: მათი თვითღირებულება უცნობია და მოგებას
+              არ აკლდება, ამიტომ მოგება რეალურზე მეტი ჩანს. გახსენი ეს შეკვეთები{" "}
+              <Link href={period === "all" ? "/admin/finance" : `/admin/finance?period=${period}`} prefetch={false} className={textLink}>
+                შემოსავლებიდან
+              </Link>{" "}
+              და სტრიქონზე დააჭირე „მარაგიდან“.
+            </span>
+          </p>
+        )}
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="თვეების მიხედვით" note={months.length > 0 ? <Legend /> : undefined}>
-          {months.length === 0 ? (
-            <Empty>ამ პერიოდში გაყიდვა არ არის ჩაწერილი.</Empty>
+        <Panel title="მოგება თვეების მიხედვით">
+          {money.months.length === 0 ? (
+            <Empty>ამ პერიოდში არც დასრულებული გაყიდვაა და არც ხარჯი.</Empty>
           ) : (
-            <ul className="space-y-4">
-              {months.map((month) => (
-                <li key={month.month}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-bold">{formatMonth(month.month)}</span>
-                    <span className="font-bold tabular-nums">{formatMoney(month.totalGel)}</span>
-                  </div>
-                  <SplitBar paid={month.paidGel} owed={month.remainingGel} total={month.totalGel} longest={busiestMonth} label={formatMonth(month.month)} />
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate tabular-nums">
-                    <span>
-                      {month.orders} შეკვეთა · {month.items} ცალი
-                    </span>
-                    <span>
-                      მიღებული {formatMoney(month.paidGel)} · დარჩენილი {formatMoney(month.remainingGel)}
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <ProfitMonths months={money.months} />
           )}
         </Panel>
 
@@ -171,6 +197,64 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="შეკვეთები თვეების მიხედვით" note={months.length > 0 ? <Legend /> : undefined}>
+          {months.length === 0 ? (
+            <Empty>ამ პერიოდში გაყიდვა არ არის ჩაწერილი.</Empty>
+          ) : (
+            <ul className="space-y-4">
+              {months.map((month) => (
+                <li key={month.month}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-bold">{formatMonth(month.month)}</span>
+                    <span className="font-bold tabular-nums">{formatMoney(month.totalGel)}</span>
+                  </div>
+                  <SplitBar paid={month.paidGel} owed={month.remainingGel} total={month.totalGel} longest={busiestMonth} label={formatMonth(month.month)} />
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-slate tabular-nums">
+                    <span>
+                      {month.orders} შეკვეთა · {month.items} ცალი
+                    </span>
+                    <span>
+                      მიღებული {formatMoney(month.paidGel)} · დარჩენილი {formatMoney(month.remainingGel)}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {months.length > 0 && <p className="mt-4 text-xs text-slate">შეკვეთის ჩაწერის თარიღით; გაუქმებულის გარეშე.</p>}
+        </Panel>
+
+        <Panel
+          title="ხარჯები"
+          note={
+            <Link href="/admin/finance/expenses" prefetch={false} className={textLink}>
+              ყველა ხარჯი
+            </Link>
+          }
+        >
+          {money.expenses.length === 0 ? (
+            <Empty>ამ პერიოდში ხარჯი არ არის ჩაწერილი.</Empty>
+          ) : (
+            <ul className="divide-y divide-line">
+              {money.expenses.map((entry) => (
+                <li key={entry.category} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <span className="flex items-center gap-2">
+                    <Badge tone={EXPENSE_STYLES[entry.category]}>{EXPENSE_LABELS[entry.category]}</Badge>
+                    <span className="text-xs text-slate tabular-nums">{entry.count} ჩანაწერი</span>
+                  </span>
+                  <span className="font-bold tabular-nums">{formatMoney(entry.amountGel)}</span>
+                </li>
+              ))}
+              <li className="flex items-center justify-between gap-3 pt-2.5 font-bold">
+                <span>სულ</span>
+                <span className="tabular-nums">{formatMoney(sums.expensesGel)}</span>
+              </li>
+            </ul>
+          )}
+        </Panel>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="მოსალოდნელი ჩამოსვლები" note="ღია შეკვეთები, უახლოესი ვადით">
           {arrivals.length === 0 ? (
             <Empty>ღია შეკვეთა ჩამოსვლის ვადით არ არის.</Empty>
@@ -209,30 +293,6 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           )}
         </Panel>
       </div>
-    </div>
-  );
-}
-
-type StatProps = {
-  icon: LucideIcon;
-  /** The two colours of the icon's disc. They are decoration: the label says what the number is. */
-  tone: string;
-  label: string;
-  value: string;
-  detail: string;
-};
-
-/** One headline number: what it is, the number, and a line that puts it in proportion. */
-function Stat({ icon: Icon, tone, label, value, detail }: StatProps) {
-  return (
-    <div className={cn(card, "p-4 sm:p-5")}>
-      <span className={cn("grid size-9 place-items-center rounded-full", tone)}>
-        <Icon aria-hidden className="size-[18px]" />
-      </span>
-      <dt className="mt-3 text-sm text-slate">{label}</dt>
-      {/* The digits keep their own widths: a number this large looks loose in columns' figures. */}
-      <dd className="mt-0.5 text-2xl leading-tight font-bold sm:text-[28px]">{value}</dd>
-      <dd className="mt-1 text-xs text-slate">{detail}</dd>
     </div>
   );
 }

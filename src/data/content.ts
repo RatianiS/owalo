@@ -1,14 +1,17 @@
 import type { Locale } from "@/i18n/config";
-import { localize, type LocalContent, type ProductContent, type Question } from "@/lib/content";
+import type { ProductContent, Question } from "@/lib/content";
 import data from "./product-content.json";
 
 /**
- * What the shop says about its products, in its own words: `product-content.json`,
- * written from what Owala's pages say (see `scripts/sync-owala.mjs`) and kept by
- * hand. A product the file does not know yet simply has no texts.
+ * What the shop says about its products, in its own words, as far as it is written into the file the site
+ * is built with: `product-content.json`, written from what Owala's pages say (see `scripts/sync-owala.mjs`).
  *
- * Import this from server code only; a client component gets the texts of its
- * one product, in the page's language, as props.
+ * The file stands behind the database. A text the database has for a product — the text of every product
+ * that came after the file, and of any the admin panel has corrected — is the one the site shows; the file
+ * answers for the rest, as it did before texts were kept in the database at all. Pages do not read the file
+ * themselves: they ask the catalogue (`getCatalog().getContent` in `src/data/catalog.ts`), which knows both.
+ *
+ * Import this from server code only.
  */
 type ContentFile = {
   /** By product handle. */
@@ -19,15 +22,10 @@ type ContentFile = {
 
 const file = data as unknown as ContentFile;
 
-/** A product's texts in the page's language, or null where none have been written. */
-export function getContent(handle: string, locale: Locale): LocalContent | null {
-  const content = file.products[handle];
-  return content ? localize(content, locale) : null;
-}
-
-/** The one line that describes a product, where one has been written. */
-export function taglineOf(handle: string, locale: Locale): string | null {
-  return file.products[handle]?.tagline[locale] ?? null;
+/** What the file says about a product, in both languages — or null where it says nothing. */
+export function fileContent(handle: string): ProductContent | null {
+  // `Object.hasOwn`: a handle that happens to be "constructor" names no text.
+  return Object.hasOwn(file.products, handle) ? file.products[handle] : null;
 }
 
 /** The questions of the "frequently asked" page with their answers, in the page's language. */

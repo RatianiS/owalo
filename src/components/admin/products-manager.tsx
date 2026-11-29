@@ -153,9 +153,10 @@ export function ProductsManager({ products, syncedAt }: ProductsManagerProps) {
                       {KIND_LABELS[product.kind]} · {product.variants} ვარიანტი
                       {prices && <> · {prices}</>}
                     </span>
-                    {(product.hiddenVariants > 0 || product.handPriced > 0 || (product.discounted > 0 && product.discountPercent === null)) && (
+                    {(product.pending > 0 || product.hiddenVariants > 0 || product.handPriced > 0 || (product.discounted > 0 && product.discountPercent === null)) && (
                       <span className="block text-xs text-slate">
                         {[
+                          product.pending > 0 && `${product.pending} ახალი ვარიანტი ელოდება დადასტურებას`,
                           product.hiddenVariants > 0 && `${product.hiddenVariants} დამალული ვარიანტი`,
                           product.handPriced > 0 && `${product.handPriced} ხელით ფასით`,
                           product.discounted > 0 && product.discountPercent === null && `${product.discounted} ფასდაკლებით`,

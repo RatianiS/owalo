@@ -16,6 +16,12 @@
 // hidden, deleted, a product of its own — exactly as it is; what Owala no longer
 // sells is marked as gone, never deleted (scripts/lib/catalog-merge.mjs).
 //
+// What Owala has and the shop did not have before — a new model, a new colour or
+// size — goes into the database with its photos and its dollar price and is NOT
+// shown on the site: it waits for the shop's yes in the admin panel, under
+// „Owala-ს სიახლეები“. So the script can run by itself, on a timer: nothing new
+// reaches the site unseen.
+//
 // Sources, all public and all used by Owala's own pages:
 // - the data every page shares (the "root" route): the header menu with its
 //   categories and best sellers, and the tints the shop gives each colour;
@@ -27,12 +33,14 @@
 // Beside the catalogue the script leaves, for every product, what Owala's page
 // says about it — description, features, dimensions, care, questions — in
 // .cache/owala/<handle>.json. That folder is not part of the site and not in
-// git: it is what the shop's own texts in src/data/product-content.json are
-// written from, in the shop's own words. The script ends with the products
-// that have no such text yet.
+// git: it is what the shop's own texts are written from, in the shop's own
+// words — the texts in src/data/product-content.json, and the ones stored in
+// the database with `npm run content:set`. The script ends with the products
+// that have no text yet, in neither place.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describeMerge, mergeCatalog } from "./lib/catalog-merge.mjs";
+import { databaseLine } from "./lib/databases.mjs";
 import { connect, hasDatabase, loadEnv } from "./lib/env.mjs";
 
 const ORIGIN = "https://owalalife.com";
@@ -439,20 +447,22 @@ async function helpQuestions() {
 
 /**
  * Merges the mirror into the database .env.local names — unless told not to, or there is none to merge into.
- * Returns what to say about it.
+ * Returns what to say about it, and the handles of the products the database has a text for.
  */
 async function intoDatabase(catalog) {
-  if (process.argv.includes("--no-db")) return ["The database was left alone (--no-db). To merge the snapshot into it: npm run catalog:import"];
+  const texts = new Set();
+  if (process.argv.includes("--no-db")) return { lines: ["The database was left alone (--no-db). To merge the snapshot into it: npm run catalog:import"], texts };
   loadEnv();
   if (!hasDatabase()) {
-    return ["MONGODB_URI is not set, so only the snapshot was written. Once .env.local has it: npm run catalog:import"];
+    return { lines: ["MONGODB_URI is not set, so only the snapshot was written. Once .env.local has it: npm run catalog:import"], texts };
   }
   const dryRun = process.argv.includes("--dry-run");
   const { client, db, name } = await connect();
   try {
-    const lines = describeMerge(await mergeCatalog(db, catalog, { dryRun }), name);
-    if (!dryRun) lines.push("The site shows the change within ten minutes — at once after “საიტის განახლება” in the admin panel.");
-    return lines;
+    const lines = [databaseLine(name), ...describeMerge(await mergeCatalog(db, catalog, { dryRun }), name)];
+    if (!dryRun) lines.push("The site shows a change to what it sells already within ten minutes — at once after “საიტის განახლება” in the admin panel.");
+    for (const handle of await db.collection("content").distinct("_id")) texts.add(handle);
+    return { lines, texts };
   } finally {
     await client.close();
   }
@@ -576,16 +586,20 @@ async function main() {
   console.log(`Regular prices (USD): ${prices.join(", ")}`);
   if (corrections.length) console.log(`Markdowns priced back to regular:\n  ${corrections.join("\n  ")}`);
 
+  // Last, so that a database that cannot be reached costs nothing of the above: the snapshot is on disk.
+  const { lines, texts } = await intoDatabase(catalog);
+  console.log(`\n${lines.join("\n")}`);
+
+  // A text can lie in the database or in the file the site is built with; a product with neither is shown
+  // without its texts until one is written.
   const written = existsSync(CONTENT) ? (JSON.parse(readFileSync(CONTENT, "utf8")).products ?? {}) : {};
-  const untold = products.filter((product) => !written[product.handle]).map((product) => product.handle);
+  const untold = products.filter((product) => !written[product.handle] && !texts.has(product.handle)).map((product) => product.handle);
   console.log(
     untold.length
-      ? `\nNo text of the shop's own yet (src/data/product-content.json) — to be written from .cache/owala/<handle>.json:\n  ${untold.join(", ")}`
-      : "\nEvery product has its text in src/data/product-content.json.",
+      ? `\nNo text of the shop's own yet — neither in the database nor in src/data/product-content.json:\n  ${untold.join(", ")}\n` +
+          "To be written from .cache/owala/<handle>.json and stored with npm run content:set — the owala-news skill does both."
+      : "\nEvery product has its text.",
   );
-
-  // Last, so that a database that cannot be reached costs nothing of the above: the snapshot is on disk.
-  console.log(`\n${(await intoDatabase(catalog)).join("\n")}`);
 }
 
 await main();

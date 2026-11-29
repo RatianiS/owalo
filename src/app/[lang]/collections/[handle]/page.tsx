@@ -74,7 +74,7 @@ export default async function CollectionPage({ params }: Props) {
         <ul className="flex flex-wrap justify-center pt-5">
           {models.map((model, index) => (
             <li key={model.handle} className="mb-[30px] w-full max-w-[380px] md:mx-[15px] md:max-w-[330px]">
-              <ModelTile model={model} locale={lang} messages={messages} heading="h2" eager={index < 3} />
+              <ModelTile model={model} line={catalog.taglineOf(model.handle, lang)} locale={lang} messages={messages} heading="h2" eager={index < 3} />
             </li>
           ))}
         </ul>

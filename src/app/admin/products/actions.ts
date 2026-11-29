@@ -1,10 +1,14 @@
 "use server";
 
+import { getSession } from "@/lib/admin/auth";
+import { saveText } from "@/lib/admin/content";
 import { asAdmin, fail, hexColor, imageAddress, slug, strings, text, whole } from "@/lib/admin/input";
+import { applyPrices } from "@/lib/admin/prices";
 import * as store from "@/lib/admin/products";
 import { refreshCatalog } from "@/lib/admin/revalidate";
-import type { ActionResult, ProductInput, VariantInput, VariantPatch } from "@/lib/admin/types";
+import type { ActionResult, ContentInput, ProductInput, VariantInput, VariantPatch } from "@/lib/admin/types";
 import { DRINKS, type Drinks, type ProductKind, type Selection } from "@/lib/catalog";
+import { SOLD_OUT_RULES, type SoldOutRule } from "@/lib/catalog-docs";
 import { MAX_DISCOUNT_PERCENT } from "@/lib/pricing";
 
 // What the products screens do. Each action checks the session (`asAdmin`), reads what the browser sent as
@@ -48,6 +52,18 @@ export async function discountProduct(handle: string, percent: number | null): P
     const discount = percent === null ? null : whole(percent, 1, MAX_DISCOUNT_PERCENT);
     if (percent !== null && discount === null) return fail(`ფასდაკლება უნდა იყოს მთელი რიცხვი 1-დან ${MAX_DISCOUNT_PERCENT}-მდე.`);
     return done(await store.setProductDiscount(product, discount));
+  });
+}
+
+/**
+ * The model's own rule for its variants that are out of stock: "show" keeps them on the site as sold out,
+ * "hide" takes them off it; null leaves it to the shop's setting again.
+ */
+export async function soldOutRule(handle: string, rule: SoldOutRule | null): Promise<ActionResult> {
+  return asAdmin("sold-out rule", async () => {
+    const product = handleOf(handle);
+    if (!product || (rule !== null && !SOLD_OUT_RULES.includes(rule))) return fail(NOT_FOUND);
+    return done(await store.setSoldOutRule(product, rule));
   });
 }
 
@@ -95,7 +111,22 @@ export async function changeVariants(handle: string, ids: string[], patch: Varia
     if (typeof patch?.available === "boolean") change.available = patch.available;
     if (Object.keys(change).length === 0) return fail("შესაცვლელი არაფერია.");
 
-    return done(await store.patchVariants(product, chosen, change));
+    // A price goes the way every change of prices goes — through the history of the prices screen, from
+    // where it can be taken back.
+    const { priceGel, ...rest } = change;
+    if (priceGel !== undefined) {
+      const session = await getSession();
+      await applyPrices(
+        chosen.map((variantId) => ({ handle: product, variantId, priceGel })),
+        priceGel === null ? { kind: "formula" } : { kind: "exact", value: priceGel },
+        session?.username ?? "",
+      );
+      if (Object.keys(rest).length === 0) {
+        refreshCatalog();
+        return { ok: true };
+      }
+    }
+    return done(await store.patchVariants(product, chosen, rest));
   });
 }
 
@@ -216,5 +247,47 @@ export async function saveVariant(handle: string, id: string | null, input: Vari
     if (typeof saved === "string") return fail(problems[saved]);
     refreshCatalog();
     return { ok: true, data: saved };
+  });
+}
+
+// ── the shop's text about a product ──────────────────────────────────────────────────────────────────────
+
+const LIST_NAMES = { features: "მახასიათებლები", care: "მოვლა", notes: "შენიშვნები" } as const;
+
+/** Both languages of a text as typed: strings, cut off at a length no text of the shop's comes near. */
+function bothLanguages(value: unknown, max: number): { ka: string; en: string } {
+  const given = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+  const one = (entry: unknown) => (typeof entry === "string" ? entry.slice(0, max) : "");
+  return { ka: one(given.ka), en: one(given.en) };
+}
+
+/**
+ * Saves what the panel edits of a product's text — the line under its name, its description, and its lists
+ * of features, care and notes, in both languages — into the database. The site shows it at once.
+ */
+export async function saveContent(handle: string, input: ContentInput): Promise<ActionResult> {
+  return asAdmin("save text", async () => {
+    const product = handleOf(handle);
+    if (!product) return fail(NOT_FOUND);
+
+    const typed: ContentInput = {
+      tagline: bothLanguages(input?.tagline, 400),
+      description: bothLanguages(input?.description, 5000),
+      features: bothLanguages(input?.features, 20_000),
+      care: bothLanguages(input?.care, 20_000),
+      notes: bothLanguages(input?.notes, 20_000),
+    };
+    for (const [name, label] of [["tagline", "მოკლე აღწერა სახელის ქვეშ"], ["description", "აღწერა"]] as const) {
+      if (!typed[name].ka.trim() || !typed[name].en.trim()) return fail(`შეავსე „${label}“ ორივე ენაზე.`);
+    }
+
+    const saved = await saveText(product, typed);
+    if (saved === true) {
+      refreshCatalog();
+      return { ok: true };
+    }
+    if (saved.kind === "notFound") return fail(NOT_FOUND);
+    if (saved.kind === "lines") return fail(`„${LIST_NAMES[saved.list]}“: ქართულად და ინგლისურად ერთნაირი რაოდენობის სტრიქონი უნდა იყოს — თითო სტრიქონი ერთი პუნქტია.`);
+    return fail(saved.problem.problem === "tooLong" ? "ტექსტი ძალიან გრძელია. შეამოკლე და სცადე თავიდან." : `ტექსტი ვერ შეინახა (${saved.problem.path}). შეამოწმე, რომ ყველა ველი ორივე ენაზეა შევსებული.`);
   });
 }

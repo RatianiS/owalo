@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Globe, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Globe, Pencil, Plus, Search, Trash2, Truck } from "lucide-react";
 import { deleteOrder, moveOrder } from "@/app/admin/orders/actions";
 import { MANUAL_STATUSES, STATUS_LABELS, formatDay, formatMoney } from "@/lib/admin/format";
 import type { AdminOrder } from "@/lib/admin/types";
@@ -34,6 +34,8 @@ export function OrdersManager({ orders, total, today }: OrdersManagerProps) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<OrderStatus | "all">("all");
   const [removing, setRemoving] = useState<AdminOrder | null>(null);
+  // An order that holds pieces of the stock and is about to be cancelled: it is asked about first.
+  const [cancelling, setCancelling] = useState<AdminOrder | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const { pending, error, run, clearError } = useAction();
 
@@ -105,7 +107,7 @@ export function OrdersManager({ orders, total, today }: OrdersManagerProps) {
         </div>
       )}
 
-      {error && !removing && <ErrorNote>{error}</ErrorNote>}
+      {error && !removing && !cancelling && <ErrorNote>{error}</ErrorNote>}
 
       {orders.length === 0 ? (
         <Empty>ჯერ არცერთი შეკვეთა არ არის. პირველი გაყიდვის ჩასაწერად დააჭირე „შეკვეთის ჩაწერა“.</Empty>
@@ -142,13 +144,30 @@ export function OrdersManager({ orders, total, today }: OrdersManagerProps) {
                     <span className="min-w-0 flex-1">
                       <span className="font-bold">{item.title}</span>
                       {item.label && <span className="text-slate"> · {item.label}</span>}
-                      <span className="block text-xs text-slate">{item.sku}</span>
+                      <span className="block text-xs text-slate">
+                        {item.sku}
+                        {item.fromStock > 0 && order.status !== "cancelled" && (
+                          <>
+                            {" "}
+                            · მარაგიდან {item.fromStock === item.quantity ? "" : `${item.fromStock} / ${item.quantity}`}
+                          </>
+                        )}
+                      </span>
                     </span>
                     <span className="shrink-0 text-right tabular-nums">
                       {item.quantity} × {formatMoney(item.gel)}
                     </span>
                   </li>
                 ))}
+                {order.deliveryGel > 0 && (
+                  <li className="flex items-center gap-3 text-sm">
+                    <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-lg bg-fog text-slate">
+                      <Truck className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1 font-bold">მიტანა</span>
+                    <span className="shrink-0 text-right tabular-nums">{formatMoney(order.deliveryGel)}</span>
+                  </li>
+                )}
               </ul>
 
               <dl className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-fog p-3 text-center">
@@ -161,6 +180,20 @@ export function OrdersManager({ orders, total, today }: OrdersManagerProps) {
                   tone={order.remainingGel > 0 && order.status !== "cancelled" ? "text-crimson" : undefined}
                 />
               </dl>
+
+              {/* What the pieces taken from the stock cost — and, once every piece has a cost, what the sale leaves. */}
+              {order.fromStock > 0 && order.status !== "cancelled" && (
+                <p className="mt-2 text-xs text-slate tabular-nums">
+                  თვითღირებულება {formatMoney(order.costGel)}
+                  {order.fromStock < order.totalItems && ` (${order.fromStock} / ${order.totalItems} ცალზე)`}
+                  {order.profitGel !== null && (
+                    <>
+                      {" "}
+                      · მოგება <span className={cn("font-bold", order.profitGel < 0 ? "text-crimson" : "text-ink")}>{formatMoney(order.profitGel)}</span>
+                    </>
+                  )}
+                </p>
+              )}
 
               {(order.note || order.customerNote) && (
                 <p className="mt-3 text-sm whitespace-pre-line text-slate">
@@ -176,7 +209,13 @@ export function OrdersManager({ orders, total, today }: OrdersManagerProps) {
                     <select
                       value={order.status}
                       disabled={pending}
-                      onChange={(event) => act(order.id, () => moveOrder(order.id, event.target.value as OrderStatus))}
+                      onChange={(event) => {
+                        const next = event.target.value as OrderStatus;
+                        if (next === "cancelled" && order.fromStock > 0) {
+                          clearError();
+                          setCancelling(order);
+                        } else void act(order.id, () => moveOrder(order.id, next));
+                      }}
                       className={cn("h-10 cursor-pointer rounded-full border border-line bg-white pr-2 pl-3 text-sm font-bold text-ink", focusRing)}
                     >
                       {/* "new" is where an order from the site starts: it is shown while it holds, and never offered. */}
@@ -240,6 +279,26 @@ export function OrdersManager({ orders, total, today }: OrdersManagerProps) {
           <p>
             შეკვეთა სამუდამოდ წაიშლება და ანალიტიკაში აღარ ჩაითვლება. წაშლა შეცდომით ჩაწერილისთვისაა — თუ გაყიდვა ჩაიშალა, ჯობს
             სტატუსი „გაუქმდა“ დააყენო.
+          </p>
+          {removing.fromStock > 0 && <p>მარაგიდან აღებული {removing.fromStock} ცალი მარაგში დაბრუნდება.</p>}
+        </ConfirmDialog>
+      )}
+
+      {cancelling && (
+        <ConfirmDialog
+          title={`გავაუქმო შეკვეთა ${cancelling.number}?`}
+          confirmLabel="შეკვეთის გაუქმება"
+          cancelLabel="დახურვა"
+          pending={pending}
+          error={error}
+          onClose={() => setCancelling(null)}
+          onConfirm={async () => {
+            if (await act(cancelling.id, () => moveOrder(cancelling.id, "cancelled"))) setCancelling(null);
+          }}
+        >
+          <p>
+            მარაგიდან აღებული {cancelling.fromStock} ცალი მარაგში დაბრუნდება და სხვა შეკვეთისთვის თავისუფალი გახდება. თუ ბოთლი რეალურად
+            არ დაბრუნებულა ან დაზიანდა, ჩაწერე ის ზარალად („ფინანსები“ → „ხარჯები“).
           </p>
         </ConfirmDialog>
       )}

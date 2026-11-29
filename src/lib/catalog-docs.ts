@@ -1,4 +1,5 @@
 import { COLOR, type Category, type Drinks, type LinkedRow, type Product, type ProductKind, type ProductOption, type Selection, type Variant } from "./catalog";
+import type { ProductContent } from "./content";
 import { MAX_DISCOUNT_PERCENT, discounted, toGel } from "./pricing";
 
 // The catalogue as it lies in MongoDB, and the rules that turn it into what the site shows.
@@ -7,14 +8,28 @@ import { MAX_DISCOUNT_PERCENT, discounted, toGel } from "./pricing";
 //
 // - Owala's facts — name, options, photos, stock, the dollar price. `npm run sync:catalog` rewrites them
 //   from owalalife.com every time it runs (`scripts/lib/catalog-merge.mjs`).
-// - The shop's decisions — a price in lari, a discount, hidden, deleted. They are set in the admin panel
-//   and the sync never touches them. A product the shop added by hand (`source: "manual"`) is the shop's
-//   in full: the sync leaves all of it alone.
+// - The shop's decisions — a price in lari, a discount, hidden, deleted, whether something new of Owala's has
+//   been taken into the shop or turned down, where a model is listed, what happens to it when it is out of
+//   stock. They are set in the admin panel and the sync never touches them. A product the shop added by hand
+//   (`source: "manual"`) is the shop's in full: the sync leaves all of it alone.
 //
 // Nothing here talks to the database, so the browser's side of the admin panel can use the types and rules too.
 
 /** Mirrored from owalalife.com by the sync, or added by hand in the admin panel. */
 export type CatalogSource = "owala" | "manual";
+
+/**
+ * Where the shop is with something Owala has that the shop did not have before — a new model, a new colour
+ * or size of a model: waiting for the shop's word ("pending"), or turned down ("rejected"). Neither is shown
+ * on the site. Without the field a model or a variant is simply part of the catalogue, as everything was
+ * before the field existed. The sync sets "pending" on what it adds and never changes the field again.
+ */
+export const REVIEWS = ["pending", "rejected"] as const;
+export type Review = (typeof REVIEWS)[number];
+
+/** A model's own answer to "is what is out of stock shown?", where it differs from the shop's setting. */
+export const SOLD_OUT_RULES = ["show", "hide"] as const;
+export type SoldOutRule = (typeof SOLD_OUT_RULES)[number];
 
 /** One buyable combination of options, as stored inside its product. */
 export type VariantDoc = {
@@ -46,6 +61,8 @@ export type VariantDoc = {
   deleted?: boolean;
   /** Added by hand to a product of Owala's: the sync leaves it alone. */
   manual?: boolean;
+  /** New at Owala and not taken into the shop yet, or turned down; see `Review`. */
+  review?: Review;
 
   // — the sync's own note —
   /** owalalife.com no longer has it. Not shown on the site; nothing of it is thrown away. */
@@ -73,9 +90,17 @@ export type ProductDoc = {
   hidden?: boolean;
   /** Deleted in the admin panel; see `VariantDoc.deleted`. */
   deleted?: boolean;
-  /** For a product added by hand: the categories whose pages list it, and what it is for. */
+  /**
+   * The categories whose pages list it. A product added by hand has no others. For one of Owala's the field
+   * is the shop's own placement: while it is missing, the product stands where Owala's menu has it.
+   */
   categories?: string[];
+  /** For a product added by hand: what it is for. */
   drinks?: Drinks;
+  /** A new model of Owala's that waits for the shop's word, or one it turned down; see `Review`. */
+  review?: Review;
+  /** Whether its variants that are out of stock stay on the site; without it the shop's setting decides. */
+  soldOut?: SoldOutRule;
 
   // — bookkeeping —
   /** owalalife.com no longer has it; see `VariantDoc.gone`. */
@@ -136,9 +161,34 @@ export function priceOf(
   return gel < regular ? { gel, wasGel: regular, discount } : { gel: regular };
 }
 
-/** Whether the site shows a variant: neither hidden nor deleted by the shop, and still at Owala. */
-export function isShown(entry: { hidden?: boolean; deleted?: boolean; gone?: boolean }): boolean {
-  return !entry.hidden && !entry.deleted && !entry.gone;
+/** Whether the site shows a model or a variant: neither hidden nor deleted by the shop, taken into the shop, and still at Owala. */
+export function isShown(entry: { hidden?: boolean; deleted?: boolean; gone?: boolean; review?: Review }): boolean {
+  return !entry.hidden && !entry.deleted && !entry.gone && !entry.review;
+}
+
+/** What decides, beside the documents themselves, what the site shows of them. */
+export type SiteRules = {
+  /** The shop's setting: whether what is out of stock stays on the site, marked as sold out. */
+  showSoldOut: boolean;
+  /** Ids of the variants the shop has pieces of on its own shelf, free to sell. */
+  onShelf: ReadonlySet<string>;
+};
+
+/** The site as it was before the shop kept stock of its own: everything shown, Owala's stock alone. */
+export const DEFAULT_RULES: SiteRules = { showSoldOut: true, onShelf: new Set() };
+
+/**
+ * Whether a variant can be had: Owala has it, or the shop has a piece of its own. How many pieces the shop
+ * has is nobody's business on the site — only that a colour Owala has run out of is not "sold out" here
+ * while one stands on the shop's shelf.
+ */
+export function inStock(variant: Pick<VariantDoc, "id" | "available">, rules: Pick<SiteRules, "onShelf">): boolean {
+  return variant.available || rules.onShelf.has(variant.id);
+}
+
+/** Whether a model's variants that are out of stock stay on the site: the model's own rule, else the shop's setting. */
+export function keepsSoldOut(doc: Pick<ProductDoc, "soldOut">, rules: Pick<SiteRules, "showSoldOut">): boolean {
+  return doc.soldOut ? doc.soldOut === "show" : rules.showSoldOut;
 }
 
 /** The option rows of a product for the variants the site shows: Owala's values in Owala's order, then any a variant added by hand brought along. */
@@ -165,14 +215,14 @@ function shownOptions(doc: Pick<ProductDoc, "options">, variants: Pick<VariantDo
   return options;
 }
 
-function toSiteVariant(variant: VariantDoc, price: VariantPrice): Variant {
+function toSiteVariant(variant: VariantDoc, price: VariantPrice, available: boolean): Variant {
   return {
     id: variant.id,
     sku: variant.sku,
     options: variant.options,
     ...(typeof variant.usd === "number" && { usd: variant.usd }),
     ...price,
-    available: variant.available,
+    available,
     image: variant.image,
     ...(variant.gallery?.length && { gallery: variant.gallery }),
     ...(variant.hex && { hex: variant.hex }),
@@ -183,16 +233,23 @@ function toSiteVariant(variant: VariantDoc, price: VariantPrice): Variant {
   };
 }
 
-/** A product as the site shows it — or null for one it does not show: hidden, deleted, gone, or left with no variant to show. */
-export function toSiteProduct(doc: ProductDoc): Product | null {
+/**
+ * A product as the site shows it — or null for one it does not show: hidden, deleted, gone, not taken into
+ * the shop, or left with no variant to show. A variant that is out of stock is shown as sold out, or — where
+ * the model or the shop says so — not at all.
+ */
+export function toSiteProduct(doc: ProductDoc, rules: SiteRules = DEFAULT_RULES): Product | null {
   if (!isShown(doc)) return null;
+  const keepSoldOut = keepsSoldOut(doc, rules);
   const variants: Variant[] = [];
   const shown: VariantDoc[] = [];
   for (const variant of doc.variants) {
     const price = isShown(variant) ? priceOf(variant, doc) : null;
     if (!price) continue;
+    const available = inStock(variant, rules);
+    if (!available && !keepSoldOut) continue;
     shown.push(variant);
-    variants.push(toSiteVariant(variant, price));
+    variants.push(toSiteVariant(variant, price, available));
   }
   if (variants.length === 0) return null;
 
@@ -219,16 +276,24 @@ export type SiteCatalog = {
   categories: Category[];
   bestSellers: string[];
   products: Product[];
+  /** The texts the database has, by product handle; a product it has none for falls back on the file (`src/data/content.ts`). */
+  content: Record<string, ProductContent>;
 };
 
 /**
  * What the site shows of the documents in the database. Whatever points at a product that is not shown —
  * a category's list, the best sellers, a row that switches between two products — lets go of it. A product
- * added by hand joins the categories it names, after Owala's own.
+ * the shop placed itself — one it added by hand, or one of Owala's it moved — stands in the categories it
+ * names, after what Owala's menu lists there, and in no other.
  */
-export function siteCatalog(docs: ProductDoc[], meta: CatalogMeta | null): SiteCatalog {
+export function siteCatalog(
+  docs: ProductDoc[],
+  meta: CatalogMeta | null,
+  rules: SiteRules = DEFAULT_RULES,
+  content: Record<string, ProductContent> = {},
+): SiteCatalog {
   const inOrder = [...docs].sort((a, b) => a.position - b.position || a.createdAt.getTime() - b.createdAt.getTime());
-  const products = inOrder.flatMap((doc) => toSiteProduct(doc) ?? []);
+  const products = inOrder.flatMap((doc) => toSiteProduct(doc, rules) ?? []);
   const shown = new Set(products.map((product) => product.handle));
 
   for (const product of products) {
@@ -240,13 +305,12 @@ export function siteCatalog(docs: ProductDoc[], meta: CatalogMeta | null): SiteC
     else delete product.linked;
   }
 
-  const byHand = inOrder.filter((doc) => shown.has(doc.handle) && doc.categories?.length);
+  const placed = inOrder.filter((doc) => shown.has(doc.handle) && doc.categories !== undefined);
+  const placedHandles = new Set(placed.map((doc) => doc.handle));
   const categories = (meta?.categories ?? [])
     .map((category) => {
-      const listed = category.products.filter((handle) => shown.has(handle));
-      const added = byHand
-        .filter((doc) => doc.categories?.includes(category.handle) && !listed.includes(doc.handle))
-        .map((doc) => doc.handle);
+      const listed = category.products.filter((handle) => shown.has(handle) && !placedHandles.has(handle));
+      const added = placed.filter((doc) => doc.categories?.includes(category.handle)).map((doc) => doc.handle);
       return { ...category, products: [...listed, ...added] };
     })
     .filter((category) => category.products.length > 0);
@@ -256,5 +320,7 @@ export function siteCatalog(docs: ProductDoc[], meta: CatalogMeta | null): SiteC
     categories,
     bestSellers: (meta?.bestSellers ?? []).filter((handle) => shown.has(handle)),
     products,
+    // Texts of what is not shown would only weigh on the cache.
+    content: Object.fromEntries(Object.entries(content).filter(([handle]) => shown.has(handle))),
   };
 }

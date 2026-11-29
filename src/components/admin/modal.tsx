@@ -87,6 +87,8 @@ type ConfirmProps = {
   children: ReactNode;
   /** What the button that goes through with it says: "წაშლა". */
   confirmLabel: string;
+  /** What the button that backs out says — for a dialog whose question is itself about cancelling something. */
+  cancelLabel?: string;
   /** The action is one that cannot be taken back: the button is red. */
   danger?: boolean;
   pending?: boolean;
@@ -96,7 +98,7 @@ type ConfirmProps = {
 };
 
 /** Asks before something is done that is not undone with a click. */
-export function ConfirmDialog({ title, children, confirmLabel, danger = true, pending, error, onConfirm, onClose }: ConfirmProps) {
+export function ConfirmDialog({ title, children, confirmLabel, cancelLabel = "გაუქმება", danger = true, pending, error, onConfirm, onClose }: ConfirmProps) {
   return (
     <Modal
       title={title}
@@ -105,7 +107,7 @@ export function ConfirmDialog({ title, children, confirmLabel, danger = true, pe
       footer={
         <>
           <Button onClick={onClose} disabled={pending}>
-            გაუქმება
+            {cancelLabel}
           </Button>
           <Button type="submit" look={danger ? "danger" : "primary"} disabled={pending}>
             {pending ? "მიმდინარეობს…" : confirmLabel}

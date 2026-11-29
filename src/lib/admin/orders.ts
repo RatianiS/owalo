@@ -1,17 +1,22 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
-import type { Collection, Document, ObjectId, WithId } from "mongodb";
+import { ObjectId, type Collection, type Document, type WithId } from "mongodb";
 import { productsOf } from "@/lib/catalog-db";
 import { priceOf } from "@/lib/catalog-docs";
 import { getDb } from "@/lib/mongodb";
 import type { OrderStatus } from "@/lib/order-types";
-import { ORDERS, ensureIndexes, nextSeq, orderNumber, type OrderLine, type StoredOrder } from "@/lib/orders";
+import { ORDERS, ensureIndexes, newLineId, nextSeq, orderNumber, type OrderLine, type StoredOrder } from "@/lib/orders";
+import { lotKey } from "@/lib/stock";
+import { byAge, freeOf, readLots, readStock, type Lot, type LotUse, type StockTake } from "@/lib/stock-db";
 import { GEORGIA_TIME_ZONE, GEORGIA_UTC_OFFSET_HOURS, dayInGeorgia, optionsLabel } from "./format";
 import { roundMoney } from "./input";
 import type { AdminOrder } from "./types";
 
 // The shop's orders as the admin panel reads and writes them: the sales it writes down by hand, and — in
 // the same collection, shape and run of numbers — what visitors send from the site (`src/lib/orders.ts`).
+//
+// An order is also where the shop's stock goes out: a line can take its pieces from the lots the shop has
+// bought (`src/lib/stock-db.ts`). What a line has taken is written on the line itself, so the order and its
+// claim on the stock are one document and are stored in one step.
 //
 // Like the products' functions, these trust what they are given: the server actions check what a browser
 // sent and who is signed in (`src/app/admin/orders/actions.ts`).
@@ -23,8 +28,41 @@ async function ordersCollection(): Promise<Collection<StoredOrder>> {
 /** What names a line within its order: its own id — or, for a line stored before lines had one, its place. */
 const lineKey = (line: OrderLine, index: number) => line.lineId ?? `#${index}:${line.handle}:${line.sku}`;
 
-function toAdminOrder(doc: WithId<StoredOrder>): AdminOrder {
+/** An order for the panel's screens; the lots say what the pieces it took from the stock cost. */
+function toAdminOrder(doc: WithId<StoredOrder>, lots: Map<string, Lot>): AdminOrder {
   const paidGel = doc.paidGel ?? 0;
+  const deliveryGel = doc.deliveryGel ?? 0;
+  let fromStock = 0;
+  let costed = 0;
+  let cost = 0;
+  const items = doc.items.map((line, index) => {
+    let taken = 0;
+    let lineCost = 0;
+    for (const take of line.stock ?? []) {
+      taken += take.quantity;
+      const lot = lots.get(lotKey(take.purchaseId, take.lineId));
+      if (!lot) continue;
+      costed += take.quantity;
+      lineCost += take.quantity * lot.unitCostGel;
+    }
+    fromStock += taken;
+    cost += lineCost;
+    return {
+      key: lineKey(line, index),
+      handle: line.handle,
+      sku: line.sku,
+      variantId: line.variantId ?? null,
+      title: line.title,
+      label: optionsLabel(line.options),
+      image: line.image,
+      gel: line.gel,
+      quantity: line.quantity,
+      lineGel: line.lineGel,
+      fromStock: taken,
+      costGel: roundMoney(lineCost),
+    };
+  });
+  const costGel = roundMoney(cost);
   return {
     id: doc._id.toHexString(),
     number: doc.number,
@@ -35,25 +73,22 @@ function toAdminOrder(doc: WithId<StoredOrder>): AdminOrder {
     customerCity: doc.customer.city,
     customerAddress: doc.customer.address,
     customerNote: doc.customer.note,
-    items: doc.items.map((line, index) => ({
-      key: lineKey(line, index),
-      handle: line.handle,
-      sku: line.sku,
-      title: line.title,
-      label: optionsLabel(line.options),
-      image: line.image,
-      gel: line.gel,
-      quantity: line.quantity,
-      lineGel: line.lineGel,
-    })),
+    items,
     totalGel: doc.totalGel,
+    itemsGel: roundMoney(doc.totalGel - deliveryGel),
+    deliveryGel,
     totalItems: doc.totalItems,
     paidGel,
     remainingGel: doc.remainingGel ?? Math.max(0, roundMoney(doc.totalGel - paidGel)),
+    fromStock,
+    costGel,
+    // A profit is only said once every piece has a cost: half a cost would make it look twice as good.
+    profitGel: doc.totalItems > 0 && costed >= doc.totalItems ? roundMoney(doc.totalGel - costGel) : null,
     // A day picked in the panel is stored as its midnight in UTC, an order from the site with its moment:
     // read on Georgia's clock, both give the right day.
     orderedAt: dayInGeorgia(doc.orderedAt ?? doc.createdAt),
     expectedAt: doc.expectedAt ? dayInGeorgia(doc.expectedAt) : null,
+    completedAt: doc.status === "sold" ? dayInGeorgia(doc.completedAt ?? doc.orderedAt ?? doc.createdAt) : null,
     note: doc.note ?? "",
   };
 }
@@ -62,21 +97,104 @@ function toAdminOrder(doc: WithId<StoredOrder>): AdminOrder {
 
 /** The newest orders, at most `limit` of them (null: all), and how many there are in all. */
 export async function listOrders(limit: number | null): Promise<{ orders: AdminOrder[]; total: number }> {
-  const orders = await ordersCollection();
+  const db = await getDb();
+  const orders = db.collection<StoredOrder>(ORDERS);
   const newest = orders.find({}).sort({ seq: -1 });
-  const [docs, total] = await Promise.all([(limit === null ? newest : newest.limit(limit)).toArray(), orders.estimatedDocumentCount()]);
-  return { orders: docs.map(toAdminOrder), total };
+  const [docs, total, lots] = await Promise.all([
+    (limit === null ? newest : newest.limit(limit)).toArray(),
+    orders.estimatedDocumentCount(),
+    readLots(db),
+  ]);
+  return { orders: docs.map((doc) => toAdminOrder(doc, lots)), total };
 }
 
 export async function getOrder(id: ObjectId): Promise<AdminOrder | null> {
-  const doc = await (await ordersCollection()).findOne({ _id: id });
-  return doc ? toAdminOrder(doc) : null;
+  const db = await getDb();
+  const [doc, lots] = await Promise.all([db.collection<StoredOrder>(ORDERS).findOne({ _id: id }), readLots(db)]);
+  return doc ? toAdminOrder(doc, lots) : null;
 }
+
+// ── stock ────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** What a line of an order asks of the shop's stock. */
+type Demand = {
+  /** The variant it sells; a line that never kept one can take nothing. */
+  variantId: string | undefined;
+  quantity: number;
+  /** Whether its pieces come out of the stock, as far as there are any. */
+  stock: boolean;
+  /** What it holds already. */
+  had: StockTake[];
+};
+
+/**
+ * Hands the shop's stock out to the lines of one order. A line that asks for stock keeps the pieces it holds
+ * already, as far as it still wants them; what it lacks comes from the lots of its variant that have pieces
+ * free — what stands on the shelf before what is on its way, the oldest first — as far as they reach. A line
+ * that does not ask holds nothing. `own`: the pieces the order holds as it is stored, by lot — to this order
+ * they are free.
+ */
+function takeStock(demands: Demand[], lots: Map<string, Lot>, uses: Map<string, LotUse>, own: Map<string, number>): StockTake[][] {
+  const free = new Map<string, number>();
+  const freeIn = (lot: Lot) => free.get(lot.key) ?? freeOf(lot, uses.get(lot.key)) + (own.get(lot.key) ?? 0);
+  const need = demands.map((demand) => (demand.stock && demand.variantId ? demand.quantity : 0));
+  const taken = demands.map(() => new Map<string, number>());
+
+  const give = (index: number, lot: Lot, wanted: number) => {
+    const quantity = Math.min(wanted, need[index], freeIn(lot));
+    if (quantity <= 0) return;
+    free.set(lot.key, freeIn(lot) - quantity);
+    need[index] -= quantity;
+    taken[index].set(lot.key, (taken[index].get(lot.key) ?? 0) + quantity);
+  };
+
+  // First what every line holds already: no line loses its pieces to a neighbour that asks for more.
+  demands.forEach((demand, index) => {
+    for (const take of demand.had) {
+      const lot = lots.get(lotKey(take.purchaseId, take.lineId));
+      if (lot && lot.variantId === demand.variantId) give(index, lot, take.quantity);
+    }
+  });
+  // Then what is still lacking.
+  const inOrder = [...lots.values()].sort(byAge);
+  demands.forEach((demand, index) => {
+    for (const lot of inOrder) {
+      if (need[index] === 0) break;
+      if (lot.variantId === demand.variantId) give(index, lot, need[index]);
+    }
+  });
+
+  return taken.map((byLot) =>
+    [...byLot].flatMap(([key, quantity]) => {
+      const lot = lots.get(key);
+      return lot ? [{ purchaseId: new ObjectId(lot.purchaseId), lineId: lot.lineId, quantity }] : [];
+    }),
+  );
+}
+
+/** How many pieces a list of lines holds of each lot. */
+function heldBy(items: Pick<OrderLine, "stock">[]): Map<string, number> {
+  const held = new Map<string, number>();
+  for (const item of items) {
+    for (const take of item.stock ?? []) {
+      const key = lotKey(take.purchaseId, take.lineId);
+      held.set(key, (held.get(key) ?? 0) + take.quantity);
+    }
+  }
+  return held;
+}
+
+const sameHold = (a: Map<string, number>, b: Map<string, number>) => a.size === b.size && [...a].every(([key, quantity]) => b.get(key) === quantity);
 
 // ── writing ──────────────────────────────────────────────────────────────────────────────────────────────
 
 /** A line of an order to be saved: one the order has already (`key`), or a variant to copy from the catalogue. */
-export type DraftLine = ({ key: string } | { handle: string; variantId: string }) & { quantity: number; gel: number };
+export type DraftLine = ({ key: string } | { handle: string; variantId: string }) & {
+  quantity: number;
+  gel: number;
+  /** Take its pieces from the shop's stock, as far as there are any. */
+  stock: boolean;
+};
 
 /** An order to be saved, checked and cleaned by the server action. */
 export type OrderDraft = {
@@ -85,11 +203,15 @@ export type OrderDraft = {
   customerName: string;
   customerPhone: string;
   lines: DraftLine[];
+  /** What the buyer pays for delivery, on top of the lines. */
+  deliveryGel: number;
   paidGel: number;
   status: OrderStatus;
   /** Days, at midnight UTC. */
   orderedAt: Date;
   expectedAt: Date | null;
+  /** For a sold order: the day it was handed over. Null: the day it has already, or today. */
+  completedAt: Date | null;
   note: string;
 };
 
@@ -102,45 +224,52 @@ export type OrderProblem =
   /** "new" is what an order from the site starts as; nothing is moved back to it or written down as it. */
   | "badStatus";
 
-const newLineId = () => randomBytes(5).toString("hex");
-
 /**
  * Saves a sale. A line the order has already keeps what it recorded of the product on the day — its name,
  * its options, its photo — whatever has happened to the product since; only how many and for how much can
  * change. A line added now copies the product from the catalogue as it is today.
+ *
+ * A line that asks for it takes its pieces from the shop's stock (`takeStock`); a cancelled order takes none
+ * and lets go of what it held. `stockChanged`: the order holds other pieces than before — the shop's stock
+ * is other than it was.
  */
-export async function saveOrder(draft: OrderDraft): Promise<{ id: string; number: string } | OrderProblem> {
+export async function saveOrder(draft: OrderDraft): Promise<{ id: string; number: string; stockChanged: boolean } | OrderProblem> {
   const db = await getDb();
   const orders = db.collection<StoredOrder>(ORDERS);
   const added = draft.lines.filter((line): line is DraftLine & { handle: string; variantId: string } => "handle" in line);
+  const wantsStock = draft.status !== "cancelled" && draft.lines.some((line) => line.stock);
 
-  // The order as it stands and the products of the new lines are asked for side by side: one wait, not two.
-  const [existing, products] = await Promise.all([
+  // The order as it stands, the products of the new lines and the stock are asked for side by side: one wait.
+  const [existing, products, stock] = await Promise.all([
     draft.id ? orders.findOne({ _id: draft.id }) : null,
     added.length > 0
       ? productsOf(db)
           .find({ handle: { $in: [...new Set(added.map((line) => line.handle))] } }, { projection: { _id: 0, "variants.gallery": 0 } })
           .toArray()
       : [],
+    wantsStock ? readStock(db) : null,
   ]);
   if (draft.id && !existing) return "notFound";
   if (draft.status === "new" && existing?.status !== "new") return "badStatus";
 
   const recorded = new Map((existing?.items ?? []).map((line, index) => [lineKey(line, index), line]));
-  const items: OrderLine[] = [];
+  const lines: OrderLine[] = [];
+  const demands: Demand[] = [];
   for (const line of draft.lines) {
     const lineGel = roundMoney(line.gel * line.quantity);
     if ("key" in line) {
       const before = recorded.get(line.key);
       if (!before) return "missingProduct";
-      items.push({ ...before, lineId: before.lineId ?? newLineId(), gel: line.gel, quantity: line.quantity, lineGel });
+      const { stock: had = [], ...kept } = before;
+      lines.push({ ...kept, lineId: before.lineId ?? newLineId(), gel: line.gel, quantity: line.quantity, lineGel });
+      demands.push({ variantId: before.variantId, quantity: line.quantity, stock: line.stock, had });
       continue;
     }
     const product = products.find((doc) => doc.handle === line.handle);
     const variant = product?.variants.find((candidate) => candidate.id === line.variantId);
     if (!product || !variant) return "missingProduct";
     const listGel = priceOf(variant, product)?.gel;
-    items.push({
+    lines.push({
       lineId: newLineId(),
       handle: product.handle,
       sku: variant.sku,
@@ -154,14 +283,20 @@ export async function saveOrder(draft: OrderDraft): Promise<{ id: string; number
       lineGel,
       image: variant.image,
     });
+    demands.push({ variantId: variant.id, quantity: line.quantity, stock: line.stock, had: [] });
   }
 
+  const held = heldBy(existing?.items ?? []);
+  const takes = stock ? takeStock(demands, stock.lots, stock.uses, held) : demands.map(() => []);
+  const items = lines.map((line, index): OrderLine => (takes[index].length > 0 ? { ...line, stock: takes[index] } : line));
+
   const now = new Date();
-  const totalGel = roundMoney(items.reduce((sum, item) => sum + item.lineGel, 0));
+  const totalGel = roundMoney(items.reduce((sum, item) => sum + item.lineGel, 0) + draft.deliveryGel);
   const fields = {
     items,
     totalGel,
     totalItems: items.reduce((sum, item) => sum + item.quantity, 0),
+    deliveryGel: draft.deliveryGel,
     paidGel: draft.paidGel,
     remainingGel: Math.max(0, roundMoney(totalGel - draft.paidGel)),
     status: draft.status,
@@ -170,6 +305,9 @@ export async function saveOrder(draft: OrderDraft): Promise<{ id: string; number
     note: draft.note,
     updatedAt: now,
   };
+  // The day a sale counts on: the one the form names; else the one it has; else the moment it is said to be sold.
+  const completedAt = draft.status !== "sold" ? null : (draft.completedAt ?? (existing?.status === "sold" ? existing.completedAt : null) ?? now);
+  const stockChanged = !sameHold(held, heldBy(items));
 
   if (existing) {
     const moved = existing.status !== draft.status;
@@ -181,13 +319,12 @@ export async function saveOrder(draft: OrderDraft): Promise<{ id: string; number
           // Where to deliver and the customer's own comment — what the site's form asked — stay as they are.
           "customer.name": draft.customerName,
           "customer.phone": draft.customerPhone,
-          // When the deal was closed; opening it again takes the date away.
-          completedAt: draft.status === "sold" ? (moved ? now : (existing.completedAt ?? now)) : null,
+          completedAt,
         },
         ...(moved && { $push: { statusHistory: { status: draft.status, at: now } } }),
       },
     );
-    return { id: existing._id.toHexString(), number: existing.number };
+    return { id: existing._id.toHexString(), number: existing.number, stockChanged };
   }
 
   await ensureIndexes(orders);
@@ -201,26 +338,39 @@ export async function saveOrder(draft: OrderDraft): Promise<{ id: string; number
     customer: { name: draft.customerName, phone: draft.customerPhone, city: "", address: "", note: "" },
     ...fields,
     statusHistory: [{ status: draft.status, at: now }],
-    completedAt: draft.status === "sold" ? now : null,
+    completedAt,
   });
-  return { id: inserted.insertedId.toHexString(), number };
+  return { id: inserted.insertedId.toHexString(), number, stockChanged };
 }
 
-/** Moves an order to another status; false where the id names none. */
-export async function setOrderStatus(id: ObjectId, status: OrderStatus): Promise<boolean> {
+/**
+ * Moves an order to another status. One that is cancelled lets go of the pieces it held: they are the shop's
+ * free stock again, in the lots they came from. Null where the id names no order.
+ */
+export async function setOrderStatus(id: ObjectId, status: OrderStatus): Promise<{ stockChanged: boolean } | null> {
   const orders = await ordersCollection();
   const now = new Date();
-  const moved = await orders.updateOne(
+  const before = await orders.findOneAndUpdate(
     { _id: id, status: { $ne: status } },
-    { $set: { status, completedAt: status === "sold" ? now : null, updatedAt: now }, $push: { statusHistory: { status, at: now } } },
+    {
+      $set: { status, completedAt: status === "sold" ? now : null, updatedAt: now },
+      $push: { statusHistory: { status, at: now } },
+      ...(status === "cancelled" && { $unset: { "items.$[].stock": "" } }),
+    },
+    { returnDocument: "before", projection: { "items.stock": 1 } },
   );
+  if (before) return { stockChanged: status === "cancelled" && before.items.some((item) => (item.stock?.length ?? 0) > 0) };
   // Nothing moved: the order is there and has the status already — or it is not there at all.
-  return moved.matchedCount > 0 || (await orders.countDocuments({ _id: id }, { limit: 1 })) > 0;
+  return (await orders.countDocuments({ _id: id }, { limit: 1 })) > 0 ? { stockChanged: false } : null;
 }
 
-/** Deletes an order for good — for what was written down by mistake. A sale that fell through is cancelled instead. */
-export async function removeOrder(id: ObjectId): Promise<boolean> {
-  return (await (await ordersCollection()).deleteOne({ _id: id })).deletedCount > 0;
+/**
+ * Deletes an order for good — for what was written down by mistake. A sale that fell through is cancelled
+ * instead. The pieces it held go with it: they are free again. Null where the id names no order.
+ */
+export async function removeOrder(id: ObjectId): Promise<{ stockChanged: boolean } | null> {
+  const removed = await (await ordersCollection()).findOneAndDelete({ _id: id }, { projection: { "items.stock": 1 } });
+  return removed ? { stockChanged: removed.items.some((item) => (item.stock?.length ?? 0) > 0) } : null;
 }
 
 // ── figures ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -230,7 +380,7 @@ export const PERIODS = ["month", "quarter", "year", "all"] as const;
 export type Period = (typeof PERIODS)[number];
 
 /** From which moment to which a period runs, on Georgia's clock; null for all of time. `today` is "YYYY-MM-DD". */
-function rangeOf(period: Period, today: string): { from: Date; to: Date } | null {
+export function rangeOf(period: Period, today: string): { from: Date; to: Date } | null {
   if (period === "all") return null;
   const [year, month] = today.split("-").map(Number);
   // Midnight in Georgia is four hours before midnight UTC.
@@ -278,9 +428,9 @@ export type OrderStats = {
 type Sums = { orders: number; total: number; paid: number; remaining: number; items: number };
 
 /**
- * Everything the overview shows, in one question to the database: the sums of the period, its months and
- * what was sold in it — one slice of time for all three —, and, whatever the period, what is on its way and
- * what came in last.
+ * Everything the overview shows of the orders, in one question to the database: the sums of the period, its
+ * months and what was sold in it — one slice of time for all three —, and, whatever the period, what is on
+ * its way and what came in last.
  */
 export async function orderStats(period: Period, today: string): Promise<OrderStats> {
   const range = rangeOf(period, today);
@@ -293,83 +443,88 @@ export async function orderStats(period: Period, today: string): Promise<OrderSt
   const unlessCancelled = (value: unknown) => ({ $sum: { $cond: [{ $ne: ["$status", "cancelled"] }, value, 0] } });
   const open: OrderStatus[] = ["new", "in_progress", "delayed"];
 
-  const [result] = await (await ordersCollection())
-    .aggregate<{
-      summary: (Sums & { sold: number; soldTotal: number; open: number; openTotal: number; delayed: number; fresh: number; cancelled: number })[];
-      months: (Sums & { _id: string })[];
-      products: { _id: { handle: string; sku: string; options: Record<string, string> }; title: string; image: string; quantity: number; revenue: number }[];
-      arrivals: WithId<StoredOrder>[];
-      recent: WithId<StoredOrder>[];
-    }>([
-      {
-        // Orders stored before the panel kept accounts have none of these: an order from the site was made
-        // on the day it was created, with nothing paid and all of it owed.
-        $set: {
-          when: { $ifNull: ["$orderedAt", "$createdAt"] },
-          paid,
-          remaining: { $ifNull: ["$remainingGel", { $max: [0, { $subtract: ["$totalGel", paid] }] }] },
+  const db = await getDb();
+  const [[result], lots] = await Promise.all([
+    db
+      .collection<StoredOrder>(ORDERS)
+      .aggregate<{
+        summary: (Sums & { sold: number; soldTotal: number; open: number; openTotal: number; delayed: number; fresh: number; cancelled: number })[];
+        months: (Sums & { _id: string })[];
+        products: { _id: { handle: string; sku: string; options: Record<string, string> }; title: string; image: string; quantity: number; revenue: number }[];
+        arrivals: WithId<StoredOrder>[];
+        recent: WithId<StoredOrder>[];
+      }>([
+        {
+          // Orders stored before the panel kept accounts have none of these: an order from the site was made
+          // on the day it was created, with nothing paid and all of it owed.
+          $set: {
+            when: { $ifNull: ["$orderedAt", "$createdAt"] },
+            paid,
+            remaining: { $ifNull: ["$remainingGel", { $max: [0, { $subtract: ["$totalGel", paid] }] }] },
+          },
         },
-      },
-      {
-        $facet: {
-          summary: [
-            ...inPeriod,
-            {
-              $group: {
-                _id: null,
-                orders: unlessCancelled(1),
-                total: unlessCancelled("$totalGel"),
-                paid: unlessCancelled("$paid"),
-                remaining: unlessCancelled("$remaining"),
-                items: unlessCancelled("$totalItems"),
-                sold: when("sold"),
-                soldTotal: when("sold", "$totalGel"),
-                open: when(open),
-                openTotal: when(open, "$totalGel"),
-                delayed: when("delayed"),
-                fresh: when("new"),
-                cancelled: when("cancelled"),
+        {
+          $facet: {
+            summary: [
+              ...inPeriod,
+              {
+                $group: {
+                  _id: null,
+                  orders: unlessCancelled(1),
+                  total: unlessCancelled("$totalGel"),
+                  paid: unlessCancelled("$paid"),
+                  remaining: unlessCancelled("$remaining"),
+                  items: unlessCancelled("$totalItems"),
+                  sold: when("sold"),
+                  soldTotal: when("sold", "$totalGel"),
+                  open: when(open),
+                  openTotal: when(open, "$totalGel"),
+                  delayed: when("delayed"),
+                  fresh: when("new"),
+                  cancelled: when("cancelled"),
+                },
               },
-            },
-          ],
-          months: [
-            ...inPeriod,
-            ...counted,
-            {
-              $group: {
-                _id: { $dateToString: { date: "$when", format: "%Y-%m", timezone: GEORGIA_TIME_ZONE } },
-                orders: { $sum: 1 },
-                total: { $sum: "$totalGel" },
-                paid: { $sum: "$paid" },
-                remaining: { $sum: "$remaining" },
-                items: { $sum: "$totalItems" },
+            ],
+            months: [
+              ...inPeriod,
+              ...counted,
+              {
+                $group: {
+                  _id: { $dateToString: { date: "$when", format: "%Y-%m", timezone: GEORGIA_TIME_ZONE } },
+                  orders: { $sum: 1 },
+                  total: { $sum: "$totalGel" },
+                  paid: { $sum: "$paid" },
+                  remaining: { $sum: "$remaining" },
+                  items: { $sum: "$totalItems" },
+                },
               },
-            },
-            { $sort: { _id: -1 } },
-            { $limit: 36 },
-          ],
-          products: [
-            ...inPeriod,
-            ...counted,
-            { $unwind: "$items" },
-            {
-              $group: {
-                _id: { handle: "$items.handle", sku: "$items.sku", options: "$items.options" },
-                title: { $last: "$items.title" },
-                image: { $last: "$items.image" },
-                quantity: { $sum: "$items.quantity" },
-                revenue: { $sum: "$items.lineGel" },
+              { $sort: { _id: -1 } },
+              { $limit: 36 },
+            ],
+            products: [
+              ...inPeriod,
+              ...counted,
+              { $unwind: "$items" },
+              {
+                $group: {
+                  _id: { handle: "$items.handle", sku: "$items.sku", options: "$items.options" },
+                  title: { $last: "$items.title" },
+                  image: { $last: "$items.image" },
+                  quantity: { $sum: "$items.quantity" },
+                  revenue: { $sum: "$items.lineGel" },
+                },
               },
-            },
-            { $sort: { quantity: -1, revenue: -1 } },
-            { $limit: 2000 },
-          ],
-          arrivals: [{ $match: { status: { $in: open }, expectedAt: { $type: "date" } } }, { $sort: { expectedAt: 1 } }, { $limit: 6 }],
-          recent: [{ $sort: { seq: -1 } }, { $limit: 5 }],
+              { $sort: { quantity: -1, revenue: -1 } },
+              { $limit: 2000 },
+            ],
+            arrivals: [{ $match: { status: { $in: open }, expectedAt: { $type: "date" } } }, { $sort: { expectedAt: 1 } }, { $limit: 6 }],
+            recent: [{ $sort: { seq: -1 } }, { $limit: 5 }],
+          },
         },
-      },
-    ])
-    .toArray();
+      ])
+      .toArray(),
+    readLots(db),
+  ]);
 
   const sums = result?.summary[0];
   const byModel = new Map<string, OrderStats["products"][number]>();
@@ -405,7 +560,7 @@ export async function orderStats(period: Period, today: string): Promise<OrderSt
       items: month.items,
     })),
     products: [...byModel.values()].sort((a, b) => b.quantity - a.quantity || b.revenueGel - a.revenueGel),
-    arrivals: (result?.arrivals ?? []).map(toAdminOrder),
-    recent: (result?.recent ?? []).map(toAdminOrder),
+    arrivals: (result?.arrivals ?? []).map((doc) => toAdminOrder(doc, lots)),
+    recent: (result?.recent ?? []).map((doc) => toAdminOrder(doc, lots)),
   };
 }

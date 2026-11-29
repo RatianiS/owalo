@@ -10,6 +10,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describeMerge, mergeCatalog } from "./lib/catalog-merge.mjs";
+import { databaseLine } from "./lib/databases.mjs";
 import { connect, loadEnv } from "./lib/env.mjs";
 
 const SNAPSHOT = fileURLToPath(new URL("./data/owala-catalog.json", import.meta.url));
@@ -20,10 +21,11 @@ const catalog = JSON.parse(readFileSync(SNAPSHOT, "utf8"));
 const { client, db, name } = await connect();
 try {
   const variants = catalog.products.reduce((sum, product) => sum + product.variants.length, 0);
+  console.log(databaseLine(name));
   console.log(`Snapshot of ${catalog.syncedAt}: ${catalog.products.length} products, ${variants} variants.`);
   const report = await mergeCatalog(db, catalog, { dryRun });
   console.log(describeMerge(report, name).join("\n"));
-  if (!dryRun) console.log("The site shows the change within ten minutes — at once after “საიტის განახლება” in the admin panel.");
+  if (!dryRun) console.log("The site shows a change to what it sells already within ten minutes — at once after “საიტის განახლება” in the admin panel.");
 } finally {
   await client.close();
 }

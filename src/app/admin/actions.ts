@@ -7,6 +7,7 @@ import { asAdmin, text } from "@/lib/admin/input";
 import { refreshCatalog } from "@/lib/admin/revalidate";
 import type { ActionResult } from "@/lib/admin/types";
 import { errorKind, getDb, isDatabaseDown } from "@/lib/mongodb";
+import { writeSettings } from "@/lib/settings";
 import type { LoginState, PasswordState } from "./form-states";
 
 // Signing in and out, and what the settings page does. Every other action of the panel is beside its page.
@@ -129,6 +130,19 @@ export async function changePassword(_previous: PasswordState, formData: FormDat
  */
 export async function refreshSite(): Promise<ActionResult> {
   return asAdmin("site refresh", async () => {
+    refreshCatalog();
+    return { ok: true };
+  });
+}
+
+/**
+ * The shop's switch for what is out of stock — neither at Owala nor on the shop's own shelf: on, it stays on
+ * the site, marked as sold out; off, the site does not show it. A model can say otherwise for itself.
+ */
+export async function setShowSoldOut(show: boolean): Promise<ActionResult> {
+  return asAdmin("sold-out switch", async () => {
+    if (typeof show !== "boolean") return { ok: false, error: "აირჩიე, ჩანდეს თუ არა." };
+    await writeSettings(await getDb(), { showSoldOut: show });
     refreshCatalog();
     return { ok: true };
   });

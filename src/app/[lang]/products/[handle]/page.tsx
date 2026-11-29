@@ -4,7 +4,6 @@ import type { ModelDetails } from "@/components/product/product-details";
 import { ProductView } from "@/components/product/product-view";
 import { RelatedModels } from "@/components/product/related-models";
 import { getCatalog, type Catalog } from "@/data/catalog";
-import { getContent } from "@/data/content";
 import { format, isLocale, localePath, locales, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { colorCount, optionValueText } from "@/i18n/options";
@@ -35,7 +34,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, handle } = await params;
-  const product = (await getCatalog()).getProduct(handle);
+  const { getContent, getProduct } = await getCatalog();
+  const product = getProduct(handle);
   if (!isLocale(lang) || !product) notFound();
   const messages = getMessages(lang);
 
@@ -79,7 +79,7 @@ function relatedModels(product: Product, { allModels, categoriesOf, categoryMode
  * styles are named after them. For each style that is a model of the catalogue:
  * what the shop says about that model — the page shows it under the collection.
  */
-function modelsOfStyles(product: Product, locale: Locale, { getProduct, standardModels }: Catalog): Record<string, ModelDetails> {
+function modelsOfStyles(product: Product, locale: Locale, { getContent, getProduct, standardModels }: Catalog): Record<string, ModelDetails> {
   const models: Record<string, ModelDetails> = {};
   // A spare lid's style names a model too — the one it fits. It is no bottle, and has no bottle's details.
   if (product.kind !== "drinkware") return models;
@@ -111,7 +111,7 @@ export default async function ProductPage({ params }: Props) {
     <>
       <ProductView
         product={product}
-        content={getContent(product.handle, lang)}
+        content={catalog.getContent(product.handle, lang)}
         models={modelsOfStyles(product, lang, catalog)}
       />
       {related.length > 0 && <RelatedModels locale={lang} heading={messages.product.related} models={related} />}

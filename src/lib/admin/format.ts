@@ -1,5 +1,6 @@
 import { COLOR, MATERIAL, SIZE, type Selection } from "@/lib/catalog";
 import type { OrderStatus } from "@/lib/order-types";
+import type { CostBasis, CostKind, ExpenseCategory } from "@/lib/stock";
 
 // How the admin panel writes money, days and the names of things. Everything is formatted by hand rather
 // than by the browser's own rules, so that the server and the browser always print the same text.
@@ -10,6 +11,20 @@ export function formatMoney(gel: number): string {
   const [whole, tetri] = Math.abs(rounded).toFixed(2).split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   return `${rounded < 0 ? "−" : ""}${grouped}${tetri === "00" ? "" : `.${tetri}`} ₾`;
+}
+
+/** "$34.99", "$1 250": dollars, cents only where there are any. */
+export function formatUsd(usd: number): string {
+  const rounded = Math.round(usd * 100) / 100;
+  const [whole, cents] = Math.abs(rounded).toFixed(2).split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return `${rounded < 0 ? "−" : ""}$${grouped}${cents === "00" ? "" : `.${cents}`}`;
+}
+
+/** "41%", "−3.5%": a share in per cent, to one decimal place at most. */
+export function formatPercent(percent: number): string {
+  const rounded = Math.round(percent * 10) / 10;
+  return `${rounded < 0 ? "−" : ""}${Math.abs(rounded)}%`;
 }
 
 const MONTHS_SHORT = ["იან", "თებ", "მარ", "აპრ", "მაი", "ივნ", "ივლ", "აგვ", "სექ", "ოქტ", "ნოე", "დეკ"];
@@ -51,6 +66,16 @@ export const GEORGIA_TIME_ZONE = "Asia/Tbilisi";
 /** The date in Georgia at a given moment — now, unless told otherwise. */
 export function dayInGeorgia(at: Date = new Date()): string {
   return new Date(at.getTime() + GEORGIA_UTC_OFFSET_HOURS * 3_600_000).toISOString().slice(0, 10);
+}
+
+/** The time of day in Georgia at a given moment: "18:05". */
+export function clockInGeorgia(at: Date): string {
+  return new Date(at.getTime() + GEORGIA_UTC_OFFSET_HOURS * 3_600_000).toISOString().slice(11, 16);
+}
+
+/** The month a day is in: "2026-11-29" → "2026-11". */
+export function monthOf(day: string): string {
+  return day.slice(0, 7);
 }
 
 /**
@@ -97,3 +122,31 @@ export function isOpen(status: OrderStatus): boolean {
 }
 
 export const KIND_LABELS = { drinkware: "ბოთლი / ჭიქა", bag: "ჩანთა", accessory: "აქსესუარი" } as const;
+
+/** What bringing a purchase over costs, in the order the purchase form offers it. */
+export const COST_LABELS: Record<CostKind, string> = {
+  transport: "ტრანსპორტირება",
+  declaration: "დეკლარაცია",
+  customs: "საბაჟო",
+  vat: "დღგ",
+  other: "სხვა ხარჯი",
+};
+
+export const BASIS_LABELS: Record<CostBasis, string> = { value: "ღირებულებით", quantity: "რაოდენობით" };
+
+export const EXPENSE_LABELS: Record<ExpenseCategory, string> = {
+  unexpected: "გაუთვალისწინებელი",
+  ads: "რეკლამა",
+  loss: "ზარალი",
+  delivery: "მიტანა",
+  other: "სხვა",
+};
+
+/** The colours of an expense's category wherever it is shown as a mark. */
+export const EXPENSE_STYLES: Record<ExpenseCategory, string> = {
+  unexpected: "bg-amber-100 text-amber-900",
+  ads: "bg-sky-100 text-sky-900",
+  loss: "bg-rose-100 text-rose-900",
+  delivery: "bg-violet-100 text-violet-900",
+  other: "bg-haze text-slate",
+};
