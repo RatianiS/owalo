@@ -1,10 +1,20 @@
-// Mirrors the catalogue of Owala's US shop (owalalife.com) into
-// src/data/owala-catalog.json: its categories — the collections of the Drinkware
-// menu, the special editions, the bags and the accessories —, their products,
-// the options a visitor can pick there (size / material / style / colour),
-// photos, every colour's own tint and regular prices in USD.
+// Mirrors the catalogue of Owala's US shop (owalalife.com): its categories — the
+// collections of the Drinkware menu, the special editions, the bags and the
+// accessories —, their products, the options a visitor can pick there (size /
+// material / style / colour), photos, every colour's own tint and regular prices
+// in USD.
 //
-//   npm run sync:catalog
+//   npm run sync:catalog               mirror, then merge into the database
+//   npm run sync:catalog -- --dry-run  mirror, and only say what the database would get
+//   npm run sync:catalog -- --no-db    mirror, and leave the database alone
+//
+// The mirror is written to scripts/data/owala-catalog.json — a snapshot to look
+// over (git diff) and to fill a new database from (npm run catalog:import). The
+// site does not read that file: it reads MongoDB, which this script merges the
+// mirror into at the end. The merge rewrites what Owala says about a product and
+// leaves what the shop decided in the admin panel — a price in lari, a discount,
+// hidden, deleted, a product of its own — exactly as it is; what Owala no longer
+// sells is marked as gone, never deleted (scripts/lib/catalog-merge.mjs).
 //
 // Sources, all public and all used by Owala's own pages:
 // - the data every page shares (the "root" route): the header menu with its
@@ -22,6 +32,8 @@
 // that have no such text yet.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { describeMerge, mergeCatalog } from "./lib/catalog-merge.mjs";
+import { connect, hasDatabase, loadEnv } from "./lib/env.mjs";
 
 const ORIGIN = "https://owalalife.com";
 const STOREFRONT_API = `${ORIGIN}/api/unstable/graphql.json`;
@@ -29,7 +41,7 @@ const ROOT_ROUTE = "root";
 const PRODUCT_ROUTE = "routes/($locale).products.$productHandle";
 const PAGE_ROUTE = "routes/($locale).pages.$handle";
 const IMAGE_BASE = "https://cdn.shopify.com/s/files/1/0439/2537/3087/";
-const OUTPUT = fileURLToPath(new URL("../src/data/owala-catalog.json", import.meta.url));
+const OUTPUT = fileURLToPath(new URL("./data/owala-catalog.json", import.meta.url));
 const CONTENT = fileURLToPath(new URL("../src/data/product-content.json", import.meta.url));
 const SOURCE_DIR = fileURLToPath(new URL("../.cache/owala/", import.meta.url));
 
@@ -425,6 +437,27 @@ async function helpQuestions() {
   return unique(questions, (entry) => entry.question).filter((entry) => !aside.test(entry.question));
 }
 
+/**
+ * Merges the mirror into the database .env.local names — unless told not to, or there is none to merge into.
+ * Returns what to say about it.
+ */
+async function intoDatabase(catalog) {
+  if (process.argv.includes("--no-db")) return ["The database was left alone (--no-db). To merge the snapshot into it: npm run catalog:import"];
+  loadEnv();
+  if (!hasDatabase()) {
+    return ["MONGODB_URI is not set, so only the snapshot was written. Once .env.local has it: npm run catalog:import"];
+  }
+  const dryRun = process.argv.includes("--dry-run");
+  const { client, db, name } = await connect();
+  try {
+    const lines = describeMerge(await mergeCatalog(db, catalog, { dryRun }), name);
+    if (!dryRun) lines.push("The site shows the change within ten minutes — at once after “საიტის განახლება” in the admin panel.");
+    return lines;
+  } finally {
+    await client.close();
+  }
+}
+
 /** Compact, diff-friendly JSON: one variant per line. */
 function serialize(catalog) {
   const { products, ...meta } = catalog;
@@ -550,6 +583,9 @@ async function main() {
       ? `\nNo text of the shop's own yet (src/data/product-content.json) — to be written from .cache/owala/<handle>.json:\n  ${untold.join(", ")}`
       : "\nEvery product has its text in src/data/product-content.json.",
   );
+
+  // Last, so that a database that cannot be reached costs nothing of the above: the snapshot is on disk.
+  console.log(`\n${(await intoDatabase(catalog)).join("\n")}`);
 }
 
 await main();

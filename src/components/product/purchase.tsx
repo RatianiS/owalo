@@ -5,9 +5,9 @@ import { Minus, Plus, type LucideIcon } from "lucide-react";
 import { variantGel, type Product, type Variant } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { ORDER_LIMITS } from "@/lib/order-types";
-import { formatGel } from "@/lib/pricing";
 import { useCart } from "../cart/cart-provider";
 import { useI18n } from "../i18n-provider";
+import { Price } from "../price";
 import { BottomBar } from "./bottom-bar";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
@@ -25,8 +25,8 @@ export function Purchase({ product, variant }: { product: Product; variant: Vari
     <>
       <div className="mt-6 flex items-center justify-between">
         {/* Said aloud when another size or material changes it. */}
-        <p aria-live="polite" className="text-2xl font-bold text-graphite tabular-nums">
-          {formatGel(variantGel(variant))}
+        <p aria-live="polite" className="text-2xl font-bold text-graphite">
+          <Price gel={variant.gel} wasGel={variant.wasGel} discount={variant.discount} messages={messages} />
         </p>
         <div
           role="group"

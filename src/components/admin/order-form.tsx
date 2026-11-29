@@ -1,0 +1,505 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { ArrowLeft, Minus, Plus, Search, Trash2, X } from "lucide-react";
+import { deleteOrder, saveOrder } from "@/app/admin/orders/actions";
+import { MANUAL_STATUSES, STATUS_LABELS, addDays, daysBetween, formatDay, formatMoney, isDay } from "@/lib/admin/format";
+import type { AdminOrder, OrderInput, PickerItem } from "@/lib/admin/types";
+import { cn } from "@/lib/cn";
+import type { OrderStatus } from "@/lib/order-types";
+import { ConfirmDialog } from "./modal";
+import { arrivalText } from "./order-parts";
+import { buttonClass, container, focusRing, iconButton, inputClass, inputSmallClass, textareaClass } from "./styles";
+import { Badge, Button, Empty, ErrorNote, Field, PageHeader, Panel, Thumb } from "./ui";
+import { useAction } from "./use-action";
+
+/** How many of the catalogue's variants a search shows at once: enough to pick from, few enough for a phone. */
+const SHOWN = 20;
+
+/** The days a sale's goods usually take to come, offered as shortcuts. */
+const USUAL_DAYS = [7, 14, 21, 30];
+
+/** A line of the sale as the form holds it. */
+type Line = {
+  /** Names the line on the screen. */
+  id: string;
+  /** For a line the order has already: its key there. Such a line keeps what it recorded of the product. */
+  key?: string;
+  /** For a line added now: the variant to copy from the catalogue. */
+  handle?: string;
+  variantId?: string;
+  title: string;
+  label: string;
+  sku: string;
+  image: string;
+  /** The price of one piece, as typed. */
+  gel: string;
+  quantity: number;
+};
+
+/** A number as typed: null for an empty field, NaN for what is no number. */
+const typedNumber = (value: string) => (value.trim() ? Number(value.trim().replace(",", ".")) : null);
+
+/** The same for sums on the screen: whatever is no number counts as nothing. */
+const amountOf = (value: string) => {
+  const number = typedNumber(value);
+  return number !== null && Number.isFinite(number) && number > 0 ? number : 0;
+};
+
+const round = (value: number) => Math.round(value * 100) / 100;
+
+type OrderFormProps = {
+  /** The order to change; null for a new sale. */
+  order: AdminOrder | null;
+  /** Everything a sale can be made of. */
+  items: PickerItem[];
+  /** Today in Georgia, "YYYY-MM-DD". */
+  today: string;
+};
+
+/**
+ * The page a sale is written down on: what was sold — one product or several, each with its price —, to
+ * whom, how much of it is paid, when the goods are due, a note and the status. What is still owed is
+ * worked out as the fields change.
+ */
+export function OrderForm({ order, items, today }: OrderFormProps) {
+  const router = useRouter();
+  const { pending, error, run, clearError } = useAction();
+  const [lines, setLines] = useState<Line[]>(() =>
+    (order?.items ?? []).map((item) => ({
+      id: item.key,
+      key: item.key,
+      title: item.title,
+      label: item.label,
+      sku: item.sku,
+      image: item.image,
+      gel: String(item.gel),
+      quantity: item.quantity,
+    })),
+  );
+  const [customerName, setCustomerName] = useState(order?.customerName ?? "");
+  const [customerPhone, setCustomerPhone] = useState(order?.customerPhone ?? "");
+  const [paid, setPaid] = useState(order ? String(order.paidGel) : "");
+  const [status, setStatus] = useState<OrderStatus>(order?.status ?? "in_progress");
+  const [orderedAt, setOrderedAt] = useState(order?.orderedAt ?? today);
+  const [expectedAt, setExpectedAt] = useState(order?.expectedAt ?? "");
+  const [note, setNote] = useState(order?.note ?? "");
+  const [query, setQuery] = useState("");
+  const [removing, setRemoving] = useState(false);
+  // Stays true while the list of orders loads: the button must not save a second time meanwhile.
+  const [saved, setSaved] = useState(false);
+
+  // ── the catalogue to pick from ──
+  const searchable = useMemo(
+    () => items.map((item) => ({ item, text: `${item.title} ${item.label} ${item.sku}`.toLowerCase().replace(/[®™'’]/g, "") })),
+    [items],
+  );
+  const words = query.toLowerCase().replace(/[®™'’]/g, "").split(/\s+/).filter(Boolean);
+  const matches = words.length > 0 ? searchable.filter(({ text }) => words.every((word) => text.includes(word))) : [];
+
+  const add = (item: PickerItem) => {
+    setLines((before) => {
+      // The same variant picked twice is one line with one piece more.
+      const same = before.find((line) => line.handle === item.handle && line.variantId === item.variantId);
+      if (same) return before.map((line) => (line === same ? { ...line, quantity: Math.min(999, line.quantity + 1) } : line));
+      return [
+        ...before,
+        {
+          id: `${item.handle}:${item.variantId}`,
+          handle: item.handle,
+          variantId: item.variantId,
+          title: item.title,
+          label: item.label,
+          sku: item.sku,
+          image: item.image,
+          gel: item.gel === null ? "" : String(item.gel),
+          quantity: 1,
+        },
+      ];
+    });
+  };
+  const change = (id: string, patch: Partial<Line>) => setLines((before) => before.map((line) => (line.id === id ? { ...line, ...patch } : line)));
+
+  // ── the sums ──
+  const total = round(lines.reduce((sum, line) => sum + amountOf(line.gel) * line.quantity, 0));
+  const paidGel = round(amountOf(paid));
+  const remaining = Math.max(0, round(total - paidGel));
+  const overpaid = Math.max(0, round(paidGel - total));
+
+  // ── the day of arrival, as a number of days from the sale ──
+  const validDays = isDay(orderedAt) && isDay(expectedAt);
+  const days = validDays ? daysBetween(orderedAt, expectedAt) : null;
+  const setDays = (value: number | null) => setExpectedAt(value === null || !isDay(orderedAt) ? "" : addDays(orderedAt, value));
+
+  const submit = async () => {
+    const input: OrderInput = {
+      ...(order && { id: order.id }),
+      customerName,
+      customerPhone,
+      items: lines.map((line) => ({
+        ...(line.key ? { key: line.key } : { handle: line.handle, variantId: line.variantId }),
+        quantity: line.quantity,
+        gel: typedNumber(line.gel),
+      })),
+      paidGel: typedNumber(paid),
+      status,
+      orderedAt,
+      expectedAt: expectedAt || null,
+      note,
+    };
+    if (!(await run(() => saveOrder(input)))) return;
+    setSaved(true);
+    router.push("/admin/orders");
+  };
+
+  const statuses: OrderStatus[] = order?.status === "new" ? ["new", ...MANUAL_STATUSES] : [...MANUAL_STATUSES];
+  const busy = pending || saved;
+
+  return (
+    <>
+    <form
+      className="mx-auto max-w-3xl space-y-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
+      <Link href="/admin/orders" prefetch={false} className={cn("inline-flex items-center gap-1.5 rounded-sm text-sm hover:underline", focusRing)}>
+        <ArrowLeft aria-hidden className="size-4" />
+        შეკვეთები
+      </Link>
+      <PageHeader
+        title={order ? `შეკვეთა ${order.number}` : "შეკვეთის ჩაწერა"}
+        text={order?.source === "site" ? "საიტიდან მოსული შეკვეთა." : order ? undefined : "ჩაწერე გაყიდვა: რა, ვის, რამდენად და როდის ჩამოვა."}
+      />
+
+      <Panel title="პროდუქტები" note={lines.length > 0 ? `${lines.reduce((sum, line) => sum + line.quantity, 0)} ცალი` : undefined}>
+        {lines.length === 0 ? (
+          <Empty>ჯერ არაფერია არჩეული. მოძებნე პროდუქტი ქვემოთ და დააჭირე დასამატებლად.</Empty>
+        ) : (
+          <ul className="divide-y divide-line">
+            {lines.map((line) => (
+              <li key={line.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0">
+                <Thumb path={line.image} size={48} />
+                <p className="min-w-40 flex-1 text-sm">
+                  <span className="font-bold">{line.title}</span>
+                  {line.label && <span className="text-slate"> · {line.label}</span>}
+                  <span className="block text-xs text-slate">{line.sku}</span>
+                </p>
+                <div className="flex items-center gap-2">
+                  <div role="group" aria-label={`${line.title}: რაოდენობა`} className="inline-flex h-10 items-center rounded-full border border-line bg-white">
+                    <button
+                      type="button"
+                      aria-label="ნაკლები"
+                      disabled={line.quantity <= 1}
+                      onClick={() => change(line.id, { quantity: line.quantity - 1 })}
+                      className={cn("grid size-10 cursor-pointer place-items-center rounded-full hover:bg-haze disabled:pointer-events-none disabled:opacity-30", focusRing)}
+                    >
+                      <Minus aria-hidden className="size-4" />
+                    </button>
+                    <output className="min-w-6 text-center text-sm font-bold tabular-nums">{line.quantity}</output>
+                    <button
+                      type="button"
+                      aria-label="მეტი"
+                      disabled={line.quantity >= 999}
+                      onClick={() => change(line.id, { quantity: line.quantity + 1 })}
+                      className={cn("grid size-10 cursor-pointer place-items-center rounded-full hover:bg-haze disabled:pointer-events-none disabled:opacity-30", focusRing)}
+                    >
+                      <Plus aria-hidden className="size-4" />
+                    </button>
+                  </div>
+                  <label className="relative block w-28">
+                    <span className="sr-only">{line.title}: ერთი ცალის ფასი ლარში</span>
+                    <input
+                      value={line.gel}
+                      onChange={(event) => change(line.id, { gel: event.target.value })}
+                      inputMode="decimal"
+                      maxLength={9}
+                      className={cn(inputSmallClass, "pr-8 text-right tabular-nums")}
+                    />
+                    <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-slate">
+                      ₾
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    aria-label={`${line.title}: ამოღება`}
+                    title="ამოღება"
+                    onClick={() => setLines((before) => before.filter((other) => other.id !== line.id))}
+                    className={iconButton}
+                  >
+                    <X aria-hidden className="size-5" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-4 border-t border-line pt-4">
+          <label className="relative block">
+            <span className="mb-1.5 block text-sm font-bold">პროდუქტის დამატება</span>
+            <Search aria-hidden className="pointer-events-none absolute bottom-3.5 left-4 size-5 text-steel" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              // Enter in the search must not send the whole form.
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.preventDefault();
+              }}
+              placeholder="სახელი, ფერი ან კოდი — მაგ. „freesip 24 denim“"
+              enterKeyHint="search"
+              className={cn(inputClass, "pl-12")}
+            />
+          </label>
+          {words.length > 0 &&
+            (matches.length === 0 ? (
+              <p className="mt-3 text-sm text-slate">ვერაფერი მოიძებნა. პროდუქტი ჯერ კატალოგში უნდა იყოს („პროდუქტები“).</p>
+            ) : (
+              <>
+                <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
+                  {matches.slice(0, SHOWN).map(({ item }) => (
+                    <li key={`${item.handle}:${item.variantId}`}>
+                      <button
+                        type="button"
+                        onClick={() => add(item)}
+                        className={cn("flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left text-sm transition-colors hover:bg-mist", focusRing)}
+                      >
+                        <Thumb path={item.image} size={40} />
+                        <span className="min-w-0 flex-1">
+                          <span className="font-bold">{item.title}</span>
+                          {item.label && <span className="text-slate"> · {item.label}</span>}
+                          <span className="flex flex-wrap items-center gap-x-2 text-xs text-slate">
+                            {item.sku}
+                            {item.hidden && <Badge tone="bg-haze text-slate">დამალული</Badge>}
+                            {!item.available && <Badge tone="bg-haze text-slate">ამოწურულია</Badge>}
+                          </span>
+                        </span>
+                        <span className="shrink-0 font-bold tabular-nums">{item.gel === null ? "—" : formatMoney(item.gel)}</span>
+                        <Plus aria-hidden className="size-5 shrink-0 text-steel" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {matches.length > SHOWN && (
+                  <p className="mt-2 text-xs text-slate">
+                    ნაჩვენებია {SHOWN} შედეგი {matches.length}-დან — დააზუსტე ძიება.
+                  </p>
+                )}
+              </>
+            ))}
+        </div>
+      </Panel>
+
+      <Panel title="მყიდველი">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="ვინ იყიდა">
+            <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} required maxLength={80} autoComplete="off" className={inputClass} />
+          </Field>
+          <Field label="ტელეფონი" aside="არასავალდებულო">
+            <input
+              value={customerPhone}
+              onChange={(event) => setCustomerPhone(event.target.value)}
+              type="tel"
+              inputMode="tel"
+              maxLength={24}
+              autoComplete="off"
+              className={inputClass}
+            />
+          </Field>
+        </div>
+        {order && (order.customerCity || order.customerAddress || order.customerNote) && (
+          <dl className="mt-4 space-y-1 rounded-xl bg-fog p-3 text-sm">
+            {(order.customerCity || order.customerAddress) && (
+              <div>
+                <dt className="inline font-bold">მისამართი: </dt>
+                <dd className="inline">{[order.customerCity, order.customerAddress].filter(Boolean).join(", ")}</dd>
+              </div>
+            )}
+            {order.customerNote && (
+              <div>
+                <dt className="inline font-bold">მყიდველის კომენტარი: </dt>
+                <dd className="inline">{order.customerNote}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </Panel>
+
+      <Panel title="თანხა">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <p className="mb-1.5 text-sm font-bold">ჯამი</p>
+            <p className="flex h-12 items-center rounded-xl bg-fog px-4 text-lg font-bold tabular-nums">{formatMoney(total)}</p>
+          </div>
+          <Field label="გადაიხადა, ₾">
+            <input
+              value={paid}
+              onChange={(event) => setPaid(event.target.value)}
+              inputMode="decimal"
+              placeholder="0"
+              maxLength={10}
+              className={cn(inputClass, "tabular-nums")}
+            />
+          </Field>
+          <div>
+            <p className="mb-1.5 text-sm font-bold">დარჩა გადასახდელი</p>
+            <p
+              aria-live="polite"
+              className={cn("flex h-12 items-center rounded-xl bg-fog px-4 text-lg font-bold tabular-nums", remaining > 0 && "text-crimson")}
+            >
+              {formatMoney(remaining)}
+            </p>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={total === 0} onClick={() => setPaid(String(total))}>
+            სრულად გადაიხადა
+          </Button>
+          <Button size="sm" disabled={total === 0} onClick={() => setPaid(String(round(total / 2)))}>
+            ნახევარი
+          </Button>
+          <Button size="sm" onClick={() => setPaid("")}>
+            არაფერი
+          </Button>
+          {overpaid > 0 && <p className="text-sm text-amber-800">გადახდილი ჯამზე {formatMoney(overpaid)}-ით მეტია.</p>}
+        </div>
+      </Panel>
+
+      <Panel title="ვადა და სტატუსი">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="გაყიდვის თარიღი">
+            <input type="date" value={orderedAt} onChange={(event) => setOrderedAt(event.target.value)} required className={inputClass} />
+          </Field>
+          <div>
+            <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
+              <Field label="რამდენ დღეში">
+                <input
+                  value={days === null ? "" : String(days)}
+                  onChange={(event) => {
+                    const value = typedNumber(event.target.value);
+                    setDays(value !== null && Number.isInteger(value) && value >= 0 && value <= 3650 ? value : null);
+                  }}
+                  inputMode="numeric"
+                  placeholder="—"
+                  maxLength={4}
+                  className={cn(inputClass, "tabular-nums")}
+                />
+              </Field>
+              <Field label="ჩამოსვლის თარიღი">
+                <input type="date" value={expectedAt} onChange={(event) => setExpectedAt(event.target.value)} className={inputClass} />
+              </Field>
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {USUAL_DAYS.map((usual) => (
+            <Button key={usual} size="sm" look={days === usual ? "primary" : "quiet"} onClick={() => setDays(usual)}>
+              {usual} დღე
+            </Button>
+          ))}
+          <Button size="sm" look={expectedAt ? "quiet" : "primary"} onClick={() => setExpectedAt("")}>
+            უცნობია
+          </Button>
+          {isDay(expectedAt) && (
+            <p className="text-sm text-slate">
+              {arrivalText(expectedAt, today).text} · {formatDay(expectedAt)}
+            </p>
+          )}
+        </div>
+
+        <fieldset className="mt-5">
+          <legend className="mb-1.5 text-sm font-bold">სტატუსი</legend>
+          <div className="flex flex-wrap gap-2">
+            {statuses.map((entry) => (
+              <label key={entry} className="relative cursor-pointer">
+                <input type="radio" name="status" value={entry} checked={status === entry} onChange={() => setStatus(entry)} className="peer sr-only" />
+                <span
+                  className={cn(
+                    "inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold transition-colors",
+                    "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
+                    status === entry ? "bg-ink text-white" : "bg-haze text-ink hover:bg-line",
+                  )}
+                >
+                  {STATUS_LABELS[entry]}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </Panel>
+
+      <Panel title="შენიშვნა">
+        <label>
+          <span className="sr-only">შენიშვნა</span>
+          <textarea
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            rows={3}
+            maxLength={1000}
+            placeholder="რაც უნდა გახსოვდეს ამ გაყიდვაზე — მაგ. სად და როდის გადასცემ."
+            className={textareaClass}
+          />
+        </label>
+      </Panel>
+
+      {error && !removing && <ErrorNote>{error}</ErrorNote>}
+
+      {/* The sums and the one button stay in sight while the form is scrolled. */}
+      <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-white/95 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:-mx-8">
+        <div className={cn(container, "flex flex-wrap items-center gap-x-4 gap-y-2")}>
+          <p className="text-sm tabular-nums">
+            ჯამი <span className="font-bold">{formatMoney(total)}</span>
+            <span className="mx-2 text-line">|</span>
+            დარჩა <span className={cn("font-bold", remaining > 0 && "text-crimson")}>{formatMoney(remaining)}</span>
+          </p>
+          <div className="ml-auto flex items-center gap-2">
+            {order && (
+              <button
+                type="button"
+                disabled={busy}
+                aria-label="შეკვეთის წაშლა"
+                title="შეკვეთის წაშლა"
+                onClick={() => {
+                  clearError();
+                  setRemoving(true);
+                }}
+                className={iconButton}
+              >
+                <Trash2 aria-hidden className="size-5" />
+              </button>
+            )}
+            <Link href="/admin/orders" prefetch={false} className={buttonClass("quiet")}>
+              გაუქმება
+            </Link>
+            <Button type="submit" look="primary" disabled={busy}>
+              {busy ? "ინახება…" : "შენახვა"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+      {/* Outside the form: the dialog is a form of its own, and one form cannot hold another. */}
+      {removing && order && (
+        <ConfirmDialog
+          title={`წავშალო შეკვეთა ${order.number}?`}
+          confirmLabel="წაშლა"
+          pending={pending}
+          error={error}
+          onClose={() => setRemoving(false)}
+          onConfirm={async () => {
+            if (!(await run(() => deleteOrder(order.id)))) return;
+            setSaved(true);
+            router.push("/admin/orders");
+          }}
+        >
+          <p>შეკვეთა სამუდამოდ წაიშლება და ანალიტიკაში აღარ ჩაითვლება. თუ გაყიდვა ჩაიშალა, ჯობს სტატუსი „გაუქმდა“ დააყენო.</p>
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { DrinkBadges } from "@/components/drink-badge";
 import { taglineOf } from "@/data/content";
-import { format, localePath, type Locale } from "@/i18n/config";
+import { localePath, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages";
 import { colorCount, optionValueText } from "@/i18n/options";
 import { productPath, type ProductSummary } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
-import { formatGel } from "@/lib/pricing";
+import { Discount, Price } from "../price";
 import { Photo } from "./photo";
 import { focusRing } from "./styles";
 
@@ -30,7 +30,6 @@ type ModelTileProps = {
  */
 export function ModelTile({ model, locale, messages, heading: Heading, eager = false }: ModelTileProps) {
   const line = taglineOf(model.handle, locale);
-  const price = formatGel(model.fromGel);
 
   return (
     <Link
@@ -58,13 +57,22 @@ export function ModelTile({ model, locale, messages, heading: Heading, eager = f
           ))}
         </ul>
       )}
-      <p className="mt-3 text-graphite">
-        <span className="font-bold tabular-nums">{model.onePrice ? price : format(messages.price.from, { price })}</span>
+      {/* A discount on the cheapest variant shows as its two prices; one on dearer variants only, as its mark. */}
+      <p className="mt-3 flex flex-wrap items-baseline justify-center gap-x-1.5 text-graphite">
+        <Price
+          gel={model.fromGel}
+          wasGel={model.fromWasGel}
+          discount={model.fromDiscount}
+          from={!model.onePrice}
+          messages={messages}
+          className="font-bold"
+        />
+        {model.fromWasGel === undefined && model.discount !== undefined && <Discount percent={model.discount} />}
         {model.colors > 0 && (
-          <>
-            {" · "}
+          <span>
+            {"· "}
             {colorCount(model.colors, messages)}
-          </>
+          </span>
         )}
       </p>
       {model.soldOut && (

@@ -1,9 +1,9 @@
-import { toGel } from "./pricing";
 import { parseOz } from "./volume";
 
-// Types and pure helpers for the catalogue. Nothing here imports the catalogue
-// data itself, so client components can use it without pulling every product
-// into the browser — the data lives in `src/data/catalog.ts`.
+// Types and pure helpers for the catalogue as the site shows it. Nothing here
+// reads the catalogue itself, so client components can use it without pulling
+// every product into the browser — the catalogue lives in MongoDB and is read
+// in `src/data/catalog.ts`.
 
 /** Option name → chosen value, e.g. `{ Color: "Denim", Size: "24oz" }`. Names and values are Owala's own. */
 export type Selection = Record<string, string>;
@@ -14,8 +14,14 @@ export type Variant = {
   id: string;
   sku: string;
   options: Selection;
-  /** Owala's regular price in USD; sale prices are left out on purpose. */
-  usd: number;
+  /** Owala's regular price in USD; sale prices are left out on purpose. None for what the shop added by hand. */
+  usd?: number;
+  /** The shop's price in lari — what a visitor pays: the price after the discount, where there is one. */
+  gel: number;
+  /** The price before the discount, shown crossed out. Only where there is a discount. */
+  wasGel?: number;
+  /** The discount in per cent. Only where there is one. */
+  discount?: number;
   /** In stock at owalalife.com when the catalogue was last synced. */
   available: boolean;
   /** Main photo: a path below the image CDN folder (see `lib/images.ts`). */
@@ -50,6 +56,8 @@ export type Product = {
   handle: string;
   title: string;
   kind: ProductKind;
+  /** What it is for, where the shop said so itself — drinkware it added by hand. Owala's own follow `drinksOf`. */
+  drinks?: Drinks;
   /** The option rows above the colours, in Owala's order. */
   optionOrder: string[];
   options: ProductOption[];
@@ -85,8 +93,9 @@ export const LAST_CHANCE = "last-chance";
 /** And one that is a list of models, but no category of its own: what sells best at Owala, across its categories. */
 export const BEST_SELLERS = "best-sellers";
 
+/** What a variant costs: its price in lari, after the discount where there is one. */
 export function variantGel(variant: Variant): number {
-  return toGel(variant.usd);
+  return variant.gel;
 }
 
 /** What a bottle or cup is made for: cold drinks only, or hot ones as well. */
@@ -100,9 +109,11 @@ export type Drinks = (typeof DRINKS)[number];
  * a drink — the FreeSip bottles, the Sway, the FreeSip Tumbler, the kids'
  * models — is for cold drinks. A special edition can hold both kinds: there the
  * style of a variant says which it is. A bag or an accessory is for neither: null.
+ * What the shop added by hand says for itself what it is for.
  */
-export function drinksOf(product: Pick<Product, "handle" | "kind">, options: Selection = {}): Drinks | null {
+export function drinksOf(product: Pick<Product, "handle" | "kind" | "drinks">, options: Selection = {}): Drinks | null {
   if (product.kind !== "drinkware") return null;
+  if (product.drinks) return product.drinks;
   const style = (options.Style ?? "").trim();
   const hot = /smoothsip|twist/i.test(`${product.handle} ${style}`) || /^(\d+oz\s+)?tumbler$/i.test(style);
   return hot ? "hotCold" : "cold";
@@ -250,6 +261,11 @@ export type ProductSummary = {
   volumes: boolean;
   /** Lowest price among the variants in stock (among all, when none is). */
   fromGel: number;
+  /** What that variant cost before its discount, and the discount in per cent — where it has one. */
+  fromWasGel?: number;
+  fromDiscount?: number;
+  /** The largest discount among all its variants, in per cent — where any has one. */
+  discount?: number;
   /** Every variant costs the same. */
   onePrice: boolean;
   /** How many colours it comes in. */
@@ -262,7 +278,9 @@ export type ProductSummary = {
 
 export function summarize(product: Product): ProductSummary {
   const inStock = product.variants.filter((variant) => variant.available);
-  const prices = (inStock.length ? inStock : product.variants).map(variantGel);
+  // The first of the cheapest: equals keep the catalogue's order.
+  const cheapest = (inStock.length ? inStock : product.variants).reduce((best, variant) => (variant.gel < best.gel ? variant : best));
+  const discount = Math.max(0, ...product.variants.map((variant) => variant.discount ?? 0));
   const sizes = product.options.find((option) => option.name === SIZE);
   const kinds = new Set(product.variants.map((variant) => drinksOf(product, variant.options)));
   return {
@@ -273,7 +291,9 @@ export function summarize(product: Product): ProductSummary {
     image: initialVariant(product).image,
     sizes: sizes ? sortValues(sizes, product.kind) : [],
     volumes: sizeIsVolume(product),
-    fromGel: Math.min(...prices),
+    fromGel: cheapest.gel,
+    ...(cheapest.wasGel !== undefined && { fromWasGel: cheapest.wasGel, fromDiscount: cheapest.discount }),
+    ...(discount > 0 && { discount }),
     onePrice: new Set(product.variants.map(variantGel)).size === 1,
     colors: product.options.find((option) => option.name === COLOR)?.values.length ?? 0,
     soldOut: inStock.length === 0,
@@ -294,7 +314,11 @@ export type ShopItem = {
   size: string | null;
   /** What it holds, in ounces; null where the "size" names the bottle a part is for (see `sizeIsVolume`). */
   oz: number | null;
+  /** What it costs — after the discount, where there is one. */
   gel: number;
+  /** The price before the discount, and the discount in per cent — where there is one. */
+  wasGel?: number;
+  discount?: number;
   available: boolean;
   image: string;
   drinks: Drinks | null;
@@ -318,6 +342,8 @@ export function shopItems(products: Product[]): ShopItem[] {
         size,
         oz: size && sizeIsVolume(product) ? parseOz(size) : null,
         gel: variantGel(variant),
+        wasGel: variant.wasGel,
+        discount: variant.discount,
         available: variant.available,
         image: variant.image,
         drinks: drinksOf(product, variant.options),

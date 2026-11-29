@@ -1,9 +1,9 @@
 "use client";
 
-import { variantGel, type Variant } from "@/lib/catalog";
+import type { Variant } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
-import { formatGel } from "@/lib/pricing";
 import { useI18n } from "../i18n-provider";
+import { Price } from "../price";
 import { BottomBar } from "./bottom-bar";
 import { CodeButton } from "./code-button";
 
@@ -23,8 +23,8 @@ export function ProductCode({ variant }: { variant: Variant }) {
   return (
     <>
       {/* Said aloud when another size or material changes it. */}
-      <p aria-live="polite" className="mt-6 text-2xl font-bold text-graphite tabular-nums">
-        {formatGel(variantGel(variant))}
+      <p aria-live="polite" className="mt-6 text-2xl font-bold text-graphite">
+        <Price gel={variant.gel} wasGel={variant.wasGel} discount={variant.discount} messages={messages} />
       </p>
 
       <BottomBar>

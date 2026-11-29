@@ -5,7 +5,7 @@ import { gridCategories, gridModels } from "@/components/catalog/grid-data";
 import { ModelTile } from "@/components/catalog/model-tile";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { container, quietButton } from "@/components/catalog/styles";
-import { allItems, bestSellers, categoryModels, collectionPages, getCategory, lastChanceItems } from "@/data/catalog";
+import { getCatalog } from "@/data/catalog";
 import { format, isLocale, localePath, locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { categoryName, modelCount } from "@/i18n/options";
@@ -14,10 +14,11 @@ import { cn } from "@/lib/cn";
 
 type Props = { params: Promise<{ lang: string; handle: string }> };
 
-// One page per collection of the catalogue, built ahead of time; any other handle is a 404.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
+// One page per collection of the catalogue, built ahead of time. The catalogue is in the database and can
+// gain a category after the site was built: its page is then built the first time somebody asks for it.
+// Any other handle is a 404.
+export async function generateStaticParams() {
+  const { collectionPages } = await getCatalog();
   return collectionPages.map((handle) => ({ handle }));
 }
 
@@ -26,6 +27,7 @@ const title = "pt-8 pb-5 text-center text-[30px] leading-tight font-bold text-gr
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, handle } = await params;
+  const { bestSellers, collectionPages, getCategory } = await getCatalog();
   if (!isLocale(lang) || !collectionPages.includes(handle)) notFound();
   const messages = getMessages(lang);
   const category = getCategory(handle);
@@ -54,6 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollectionPage({ params }: Props) {
   const { lang, handle } = await params;
+  const catalog = await getCatalog();
+  const { allItems, bestSellers, categoryModels, collectionPages, getCategory, lastChanceItems } = catalog;
   if (!isLocale(lang) || !collectionPages.includes(handle)) notFound();
   const messages = getMessages(lang);
   const category = getCategory(handle);
@@ -89,8 +93,8 @@ export default async function CollectionPage({ params }: Props) {
       <h1 className={title}>{name}</h1>
       <ProductGrid
         items={handle === LAST_CHANCE ? lastChanceItems : allItems}
-        categories={gridCategories(messages)}
-        models={gridModels}
+        categories={gridCategories(catalog.categories, messages)}
+        models={gridModels(catalog.products)}
       />
     </div>
   );

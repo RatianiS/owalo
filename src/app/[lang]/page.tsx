@@ -7,11 +7,21 @@ import { HeroBanner, type HeroSlide } from "@/components/catalog/hero-banner";
 import { Photo } from "@/components/catalog/photo";
 import { focusRing, homeContainer, navyButton } from "@/components/catalog/styles";
 import { DrinkBadges } from "@/components/drink-badge";
-import { allItems, allModels, getProduct, products } from "@/data/catalog";
+import { getCatalog } from "@/data/catalog";
 import { format, isLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { taglineOf } from "@/data/content";
-import { ALL, BEST_SELLERS, COLOR, DRINKS, SIZE, collectionPath, productPath, type ProductSummary } from "@/lib/catalog";
+import {
+  ALL,
+  BEST_SELLERS,
+  COLOR,
+  DRINKS,
+  SIZE,
+  collectionPath,
+  productPath,
+  type Product,
+  type ProductSummary,
+} from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { ORDERS_OPEN } from "@/lib/shop";
 
@@ -51,13 +61,10 @@ const DOORS = [
   { id: "accessories", models: ["bottle-boot", "2-in-1-bottle-brush"], field: "bg-[linear-gradient(160deg,#dccdec_0%,#a88dcf_100%)]" },
 ] as const;
 
-const models = (handles: readonly string[]) =>
-  handles.flatMap((handle) => allModels.find((model) => model.handle === handle) ?? []);
-
 /** One photo per colour of a model, colours in stock first — the cast of a banner slide. */
-function colourPhotos(handle: string, count: number): string[] {
+function colourPhotos(product: Product | undefined, count: number): string[] {
   const photos = new Map<string, string>();
-  const variants = [...(getProduct(handle)?.variants ?? [])].sort((a, b) => Number(b.available) - Number(a.available));
+  const variants = [...(product?.variants ?? [])].sort((a, b) => Number(b.available) - Number(a.available));
   for (const variant of variants) if (!photos.has(variant.options[COLOR])) photos.set(variant.options[COLOR], variant.image);
   return [...photos.values()].slice(0, count);
 }
@@ -73,21 +80,13 @@ function hue(hex: string): number {
 }
 
 /** The plain colours of one model in one size, picked evenly around the colour wheel: a rainbow of bottles. */
-function rainbow(handle: string, size: string, count: number): string[] {
-  const plain = (getProduct(handle)?.variants ?? [])
+function rainbow(product: Product | undefined, size: string, count: number): string[] {
+  const plain = (product?.variants ?? [])
     .filter((variant) => variant.options[SIZE] === size && variant.available && variant.hex && !variant.pattern)
     .sort((a, b) => hue(a.hex ?? "") - hue(b.hex ?? ""));
   if (plain.length <= count) return plain.map((variant) => variant.image);
   return Array.from({ length: count }, (_, at) => plain[Math.floor((at * plain.length) / count)].image);
 }
-
-/** One card per model — its first colour in stock — so that the grid shows the breadth of the catalogue. */
-const preview = products
-  .flatMap((product) => allItems.find((item) => item.handle === product.handle && item.available) ?? [])
-  .slice(0, PREVIEW);
-
-/** How many colours the bottles and mugs come in, a colour counted once however many sizes and models have it. */
-const colourTotal = new Set(allItems.flatMap((item) => (item.kind === "drinkware" && item.color ? [item.color] : []))).size;
 
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -95,6 +94,18 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const messages = getMessages(lang);
   const { home, nav } = messages;
   const { hero } = home;
+  const { allItems, allModels, getProduct, products } = await getCatalog();
+
+  const models = (handles: readonly string[]) =>
+    handles.flatMap((handle) => allModels.find((model) => model.handle === handle) ?? []);
+
+  // One card per model — its first colour in stock — so that the grid shows the breadth of the catalogue.
+  const preview = products
+    .flatMap((product) => allItems.find((item) => item.handle === product.handle && item.available) ?? [])
+    .slice(0, PREVIEW);
+
+  // How many colours the bottles and mugs come in, a colour counted once however many sizes and models have it.
+  const colourTotal = new Set(allItems.flatMap((item) => (item.kind === "drinkware" && item.color ? [item.color] : []))).size;
 
   const shopAll = localePath(lang, collectionPath(ALL));
   const mugs = MUGS.filter((handle) => getProduct(handle));
@@ -119,7 +130,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       text: hero.holidayText,
       cta: hero.shopNow,
       href: localePath(lang, productPath(HOLIDAY)),
-      photos: colourPhotos(HOLIDAY, 5),
+      photos: colourPhotos(getProduct(HOLIDAY), 5),
     },
     {
       id: "coffee",
@@ -129,7 +140,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       text: hero.coffeeText,
       cta: hero.shopNow,
       href: `${shopAll}?drinks=hot-cold`,
-      photos: mugs.flatMap((handle, index) => colourPhotos(handle, index === 0 ? 3 : 2)),
+      photos: mugs.flatMap((handle, index) => colourPhotos(getProduct(handle), index === 0 ? 3 : 2)),
     },
   ].filter((slide) => slide.photos.length > 0);
 
@@ -143,7 +154,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const doors = DOORS.map((door) => ({ ...door, faces: models(door.models) })).filter((door) => door.faces.length > 0);
   const bags = models(BAGS);
 
-  const wall = rainbow(WALL.handle, WALL.size, WALL.count);
+  const wall = rainbow(getProduct(WALL.handle), WALL.size, WALL.count);
   const values: { icon: LucideIcon; text: string }[] = [
     { icon: Palette, text: format(home.values.colors, { count: colourTotal }) },
     { icon: Ruler, text: home.values.sizes },
@@ -298,7 +309,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           <ArrowRight aria-hidden className="size-5" />
         </Link>
         <div className="mt-8 text-left">
-          <CardGrid items={preview} models={gridModels} heading="h3" />
+          <CardGrid items={preview} models={gridModels(products)} heading="h3" />
         </div>
       </section>
 

@@ -8,8 +8,8 @@ import { format, localePath } from "@/i18n/config";
 import { millilitres, optionValueLabel, optionValueText } from "@/i18n/options";
 import { productPath, type ShopItem } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
-import { formatGel } from "@/lib/pricing";
 import { ORDERS_OPEN } from "@/lib/shop";
+import { Price } from "../price";
 import { Photo } from "./photo";
 import { focusRing } from "./styles";
 
@@ -93,7 +93,9 @@ export function ProductCard({ item, choices, heading: Heading, eager }: ProductC
           </Link>
         </Heading>
         {details && <p className="text-sm text-slate">{details}</p>}
-        <p className="mt-1 text-graphite tabular-nums">{formatGel(item.gel)}</p>
+        <p className="mt-1 text-graphite">
+          <Price gel={item.gel} wasGel={item.wasGel} discount={item.discount} messages={messages} />
+        </p>
         {item.color && (
           <p className="mt-2 flex items-center gap-2 text-sm text-slate">
             {/* A colour Owala gives no tint for goes without the dot. */}

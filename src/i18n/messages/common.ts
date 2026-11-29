@@ -39,7 +39,9 @@ export const commonKa = {
     all: "ყველა პროდუქტი",
   },
   units: { ml: "მლ", cm: "სმ", inch: "in" },
-  price: { from: "{price}-დან" },
+  // "was" and "now" are what a screen reader says before the two prices of a discount, which the eye tells
+  // apart by the line through the old one.
+  price: { from: "{price}-დან", was: "ძველი ფასი:", now: "ფასი ფასდაკლებით:" },
   stock: { soldOut: "ამოწურულია", lastChance: "ბოლო შანსი" },
   colors: { one: "{count} ფერი", many: "{count} ფერი" },
   models: { one: "{count} მოდელი", many: "{count} მოდელი" },
@@ -139,7 +141,7 @@ export const commonEn: CommonMessages = {
     all: "Shop All",
   },
   units: { ml: "ml", cm: "cm", inch: "in" },
-  price: { from: "from {price}" },
+  price: { from: "from {price}", was: "Was", now: "Now" },
   stock: { soldOut: "Sold out", lastChance: "Last chance" },
   colors: { one: "{count} colour", many: "{count} colours" },
   models: { one: "{count} model", many: "{count} models" },

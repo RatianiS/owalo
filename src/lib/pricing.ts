@@ -5,6 +5,10 @@
  * costs $34.99 at owalalife.com costs 215 ₾ here. Sale prices are ignored — the
  * catalogue keeps every colour's regular price (see `scripts/sync-owala.mjs`).
  *
+ * This is the price a variant has until the shop sets another by hand in the
+ * admin panel; a price set there, and a discount, are applied where the
+ * catalogue is read from the database (`src/lib/catalog-docs.ts`).
+ *
  * The table is the shop's own: nine prices it set by hand. They stand as written.
  */
 export const PRICE_TABLE = [
@@ -53,6 +57,14 @@ export function toGel(usd: number): number {
   const to = PRICE_TABLE[above];
   const gel = from.gel + ((usd - from.usd) / (to.usd - from.usd)) * (to.gel - from.gel);
   return roundToShelfPrice(gel);
+}
+
+/** The discounts the shop gives, in per cent: anything from 1 to this. */
+export const MAX_DISCOUNT_PERCENT = 90;
+
+/** A price after a discount in per cent: a whole number of lari again, and never less than one. */
+export function discounted(gel: number, percent: number): number {
+  return Math.max(1, Math.round(gel * (1 - percent / 100)));
 }
 
 export function formatGel(gel: number): string {

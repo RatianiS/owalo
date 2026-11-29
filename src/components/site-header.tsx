@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categories, categoryModels, collectionHandles, getCategory } from "@/data/catalog";
+import { getCatalog } from "@/data/catalog";
 import { localePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { categoryName } from "@/i18n/options";
@@ -29,9 +29,10 @@ const SPECIAL_EDITION = "special-edition";
  *
  * It is 109px tall at every width — 60 + 48 and a hairline —, which the layout's `scroll-mt` relies on.
  */
-export function SiteHeader({ locale }: { locale: Locale }) {
+export async function SiteHeader({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
   const { nav } = messages;
+  const { categories, categoryModels, collectionHandles, getCategory } = await getCatalog();
 
   const collection = (handle: string): MenuLink => ({
     handle,

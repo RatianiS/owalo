@@ -1,6 +1,17 @@
 import type { Locale } from "@/i18n/config";
 
-// The contract between the order form in the browser and POST /api/orders.
+// The contract between the order form in the browser and POST /api/orders — and what the site's orders
+// share with the sales the shop writes down by hand in the admin panel.
+
+/**
+ * Where the shop is with an order. One sent from the site starts as "new"; a sale written down in the
+ * admin panel is in one of the other four from the start.
+ */
+export const ORDER_STATUSES = ["new", "in_progress", "delayed", "sold", "cancelled"] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+/** Sent from the site's order form, or written down by hand in the admin panel. */
+export type OrderSource = "site" | "admin";
 
 /** A cart line as sent to the server: which variant and how many. Prices are never sent — the server looks them up. */
 export type OrderItemInput = {

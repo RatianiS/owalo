@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Georgian, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { preconnect } from "react-dom";
@@ -13,23 +12,14 @@ import { isLocale, localePath, locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import { ORDERS_OPEN } from "@/lib/shop";
+import { fontVariables } from "../fonts";
 import "../globals.css";
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-});
-
-const notoSansGeorgian = Noto_Sans_Georgian({
-  variable: "--font-georgian",
-  subsets: ["georgian"],
-});
 
 type Props = { params: Promise<{ lang: string }> };
 
-// The site speaks two languages; no page is ever built for another prefix.
-export const dynamicParams = false;
-
+// The site speaks two languages. Another prefix is turned away below, not with `dynamicParams = false`:
+// that would hold for every page under this layout, and the products and collections follow the database —
+// a product added in the admin panel has to get its page without the site being built again.
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
@@ -62,7 +52,7 @@ export default async function LocaleLayout({ children, params }: Props & { child
 
   return (
     // `data-scroll-behavior` tells Next.js about the smooth scrolling in globals.css: it is switched off while a page changes.
-    <html lang={lang} data-scroll-behavior="smooth" className={`${outfit.variable} ${notoSansGeorgian.variable}`}>
+    <html lang={lang} data-scroll-behavior="smooth" className={fontVariables}>
       <body className="flex min-h-dvh flex-col">
         <I18nProvider locale={lang} messages={messages}>
           <CartProvider>

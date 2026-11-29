@@ -23,6 +23,11 @@
   /* Owala's two button colours on its home page: the blue of "Shop Now" and "Shop All", the red of a holiday. */
   --color-navy: #293a8f;
   --color-crimson: #a22948;
+  /* The bars of the admin panel's figures: the blue of the home page's wide banner, and a lighter step of it
+     for the part of a whole that is still to come. Both are checked for colour-blind readers and for
+     contrast against white; the navy above is too dark to read as a colour in a thin bar. */
+  --color-chart: #3a4eac;
+  --color-chart-soft: #aab4e6;
 
   --animate-fade-in: fade-in 0.3s ease-out both;
   --animate-fade-out: fade-out 0.3s ease-out both;

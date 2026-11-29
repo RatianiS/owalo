@@ -1,4 +1,4 @@
-import { findVariant } from "@/data/catalog";
+import { getCatalog } from "@/data/catalog";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { errorKind, isDatabaseDown } from "@/lib/mongodb";
 import {
@@ -153,6 +153,8 @@ async function takeOrder(body: Record<string, unknown>): Promise<Response> {
   if (wanted.length > ORDER_LIMITS.maxLines) return answer({ ok: false, error: "invalid" }, 400);
   if (!wanted.length) return answer({ ok: false, error: "empty" }, 400);
 
+  // Only what the site shows can be ordered: a product the shop has hidden is not in this catalogue.
+  const { findVariant } = await getCatalog();
   const lines: OrderedVariant[] = [];
   const unavailable: string[] = [];
   for (const { handle, sku, quantity } of wanted) {

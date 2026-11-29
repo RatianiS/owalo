@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { allModels, collectionPages, getCategory } from "@/data/catalog";
+import { getCatalog } from "@/data/catalog";
 import { localePath, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { categoryName } from "@/i18n/options";
@@ -22,9 +22,10 @@ const columnLink = cn(
  * The footer of owalalife.com with the shop's own contents: columns of links — the collections, the
  * models and the questions page —, the shop's name over the small print, and the band with the languages.
  */
-export function SiteFooter({ locale }: { locale: Locale }) {
+export async function SiteFooter({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
   const { footer } = messages;
+  const { allModels, collectionPages, getCategory } = await getCatalog();
 
   return (
     <footer>
