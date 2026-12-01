@@ -5,21 +5,18 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Boxes, Minus, Plus, Search, Trash2, X } from "lucide-react";
 import { deleteOrder, saveOrder } from "@/app/admin/orders/actions";
-import { MANUAL_STATUSES, STATUS_LABELS, addDays, daysBetween, formatDay, formatMoney, isDay } from "@/lib/admin/format";
+import { MANUAL_STATUSES, formatMoney } from "@/lib/admin/format";
 import type { AdminOrder, OrderInput, PickerItem } from "@/lib/admin/types";
 import { cn } from "@/lib/cn";
 import type { OrderStatus } from "@/lib/order-types";
 import { ConfirmDialog } from "./modal";
-import { arrivalText } from "./order-parts";
-import { buttonClass, container, focusRing, iconButton, inputClass, inputSmallClass, textareaClass } from "./styles";
-import { Badge, Button, Empty, ErrorNote, Field, PageHeader, Panel, Thumb } from "./ui";
+import { BuyerPanel, MoneyPanel, NotePanel, TermsPanel, amountOf, detailsInput, newOrderDetails, orderSums, roundMoney, typedNumber, type OrderDetails } from "./order-fields";
+import { buttonClass, container, focusRing, iconButton, inputClass, inputSmallClass } from "./styles";
+import { Badge, Button, Empty, ErrorNote, PageHeader, Panel, Thumb } from "./ui";
 import { useAction } from "./use-action";
 
 /** How many of the catalogue's variants a search shows at once: enough to pick from, few enough for a phone. */
 const SHOWN = 20;
-
-/** The days a sale's goods usually take to come, offered as shortcuts. */
-const USUAL_DAYS = [7, 14, 21, 30];
 
 /** A line of the sale as the form holds it. */
 type Line = {
@@ -44,17 +41,6 @@ type Line = {
   held: number;
 };
 
-/** A number as typed: null for an empty field, NaN for what is no number. */
-const typedNumber = (value: string) => (value.trim() ? Number(value.trim().replace(",", ".")) : null);
-
-/** The same for sums on the screen: whatever is no number counts as nothing. */
-const amountOf = (value: string) => {
-  const number = typedNumber(value);
-  return number !== null && Number.isFinite(number) && number > 0 ? number : 0;
-};
-
-const round = (value: number) => Math.round(value * 100) / 100;
-
 type OrderFormProps = {
   /** The order to change; null for a new sale. */
   order: AdminOrder | null;
@@ -67,7 +53,8 @@ type OrderFormProps = {
 /**
  * The page a sale is written down on: what was sold — one product or several, each with its price —, to
  * whom, what the delivery costs the buyer, how much is paid, when the goods are due, a note and the status.
- * What is still owed is worked out as the fields change.
+ * What is still owed is worked out as the fields change. Everything beside the products is asked by the
+ * blocks of `order-fields.tsx`, which the purchase form shares.
  *
  * A line can take its pieces from the shop's own stock: its mark says how many the shop has and how many of
  * them the line takes. What it takes is no longer free for another order; a cancelled order gives it back.
@@ -90,15 +77,22 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
       held: item.fromStock,
     })),
   );
-  const [customerName, setCustomerName] = useState(order?.customerName ?? "");
-  const [customerPhone, setCustomerPhone] = useState(order?.customerPhone ?? "");
-  const [delivery, setDelivery] = useState(order && order.deliveryGel > 0 ? String(order.deliveryGel) : "");
-  const [paid, setPaid] = useState(order ? String(order.paidGel) : "");
-  const [status, setStatus] = useState<OrderStatus>(order?.status ?? "in_progress");
-  const [orderedAt, setOrderedAt] = useState(order?.orderedAt ?? today);
-  const [expectedAt, setExpectedAt] = useState(order?.expectedAt ?? "");
-  const [completedAt, setCompletedAt] = useState(order?.completedAt ?? today);
-  const [note, setNote] = useState(order?.note ?? "");
+  const [details, setDetails] = useState<OrderDetails>(() =>
+    order
+      ? {
+          customerName: order.customerName,
+          customerPhone: order.customerPhone,
+          delivery: order.deliveryGel > 0 ? String(order.deliveryGel) : "",
+          paid: String(order.paidGel),
+          status: order.status,
+          orderedAt: order.orderedAt,
+          expectedAt: order.expectedAt ?? "",
+          completedAt: order.completedAt ?? today,
+          note: order.note,
+        }
+      : newOrderDetails(today),
+  );
+  const patch = (change: Partial<OrderDetails>) => setDetails((before) => ({ ...before, ...change }));
   const [query, setQuery] = useState("");
   const [removing, setRemoving] = useState(false);
   // Stays true while the list of orders loads: the button must not save a second time meanwhile.
@@ -118,7 +112,7 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
     const have = line.variantId ? shelf.get(line.variantId) : undefined;
     return { onShelf: have?.free ?? 0, coming: have?.coming ?? 0, all: (have?.free ?? 0) + (have?.coming ?? 0) + line.held };
   };
-  const cancelled = status === "cancelled";
+  const cancelled = details.status === "cancelled";
 
   const add = (item: PickerItem) => {
     setLines((before) => {
@@ -147,36 +141,19 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
   const change = (id: string, patch: Partial<Line>) => setLines((before) => before.map((line) => (line.id === id ? { ...line, ...patch } : line)));
 
   // ── the sums ──
-  const itemsTotal = round(lines.reduce((sum, line) => sum + amountOf(line.gel) * line.quantity, 0));
-  const deliveryGel = round(amountOf(delivery));
-  const total = round(itemsTotal + deliveryGel);
-  const paidGel = round(amountOf(paid));
-  const remaining = Math.max(0, round(total - paidGel));
-  const overpaid = Math.max(0, round(paidGel - total));
-
-  // ── the day of arrival, as a number of days from the sale ──
-  const validDays = isDay(orderedAt) && isDay(expectedAt);
-  const days = validDays ? daysBetween(orderedAt, expectedAt) : null;
-  const setDays = (value: number | null) => setExpectedAt(value === null || !isDay(orderedAt) ? "" : addDays(orderedAt, value));
+  const itemsTotal = roundMoney(lines.reduce((sum, line) => sum + amountOf(line.gel) * line.quantity, 0));
+  const { total, remaining } = orderSums(itemsTotal, details);
 
   const submit = async () => {
     const input: OrderInput = {
       ...(order && { id: order.id }),
-      customerName,
-      customerPhone,
+      ...detailsInput(details),
       items: lines.map((line) => ({
         ...(line.key ? { key: line.key } : { handle: line.handle, variantId: line.variantId ?? undefined }),
         quantity: line.quantity,
         gel: typedNumber(line.gel),
         stock: line.stock,
       })),
-      deliveryGel: typedNumber(delivery),
-      paidGel: typedNumber(paid),
-      status,
-      orderedAt,
-      expectedAt: expectedAt || null,
-      completedAt: status === "sold" ? completedAt || null : null,
-      note,
     };
     if (!(await run(() => saveOrder(input)))) return;
     setSaved(true);
@@ -343,23 +320,7 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
         </div>
       </Panel>
 
-      <Panel title="მყიდველი">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="ვინ იყიდა">
-            <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} required maxLength={80} autoComplete="off" className={inputClass} />
-          </Field>
-          <Field label="ტელეფონი" aside="არასავალდებულო">
-            <input
-              value={customerPhone}
-              onChange={(event) => setCustomerPhone(event.target.value)}
-              type="tel"
-              inputMode="tel"
-              maxLength={24}
-              autoComplete="off"
-              className={inputClass}
-            />
-          </Field>
-        </div>
+      <BuyerPanel details={details} onChange={patch}>
         {order && (order.customerCity || order.customerAddress || order.customerNote) && (
           <dl className="mt-4 space-y-1 rounded-xl bg-fog p-3 text-sm">
             {(order.customerCity || order.customerAddress) && (
@@ -376,62 +337,9 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
             )}
           </dl>
         )}
-      </Panel>
+      </BuyerPanel>
 
-      <Panel title="თანხა">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <p className="mb-1.5 text-sm font-bold">პროდუქტები</p>
-            <p className="flex h-12 items-center rounded-xl bg-fog px-4 text-lg font-bold tabular-nums">{formatMoney(itemsTotal)}</p>
-          </div>
-          <Field label="მიტანის საფასური, ₾" aside="არასავალდებულო" hint="რასაც მყიდველი მიტანაში იხდის. შემოსავლებში ცალკე ჩანს.">
-            <input
-              value={delivery}
-              onChange={(event) => setDelivery(event.target.value)}
-              inputMode="decimal"
-              placeholder="0"
-              maxLength={9}
-              className={cn(inputClass, "tabular-nums")}
-            />
-          </Field>
-        </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div>
-            <p className="mb-1.5 text-sm font-bold">ჯამი</p>
-            <p className="flex h-12 items-center rounded-xl bg-fog px-4 text-lg font-bold tabular-nums">{formatMoney(total)}</p>
-          </div>
-          <Field label="გადაიხადა, ₾">
-            <input
-              value={paid}
-              onChange={(event) => setPaid(event.target.value)}
-              inputMode="decimal"
-              placeholder="0"
-              maxLength={10}
-              className={cn(inputClass, "tabular-nums")}
-            />
-          </Field>
-          <div>
-            <p className="mb-1.5 text-sm font-bold">დარჩა გადასახდელი</p>
-            <p
-              aria-live="polite"
-              className={cn("flex h-12 items-center rounded-xl bg-fog px-4 text-lg font-bold tabular-nums", remaining > 0 && "text-crimson")}
-            >
-              {formatMoney(remaining)}
-            </p>
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Button size="sm" disabled={total === 0} onClick={() => setPaid(String(total))}>
-            სრულად გადაიხადა
-          </Button>
-          <Button size="sm" disabled={total === 0} onClick={() => setPaid(String(round(total / 2)))}>
-            ნახევარი
-          </Button>
-          <Button size="sm" onClick={() => setPaid("")}>
-            არაფერი
-          </Button>
-          {overpaid > 0 && <p className="text-sm text-amber-800">გადახდილი ჯამზე {formatMoney(overpaid)}-ით მეტია.</p>}
-        </div>
+      <MoneyPanel details={details} onChange={patch} itemsTotal={itemsTotal}>
         {/* What the order cost the shop, as it was when the page was opened: it follows the stock the lines hold. */}
         {order && order.fromStock > 0 && (
           <p className="mt-4 rounded-xl bg-fog px-4 py-3 text-sm text-slate">
@@ -445,96 +353,18 @@ export function OrderForm({ order, items, today }: OrderFormProps) {
             )}
           </p>
         )}
-      </Panel>
+      </MoneyPanel>
 
-      <Panel title="ვადა და სტატუსი">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="შეკვეთის თარიღი">
-            <input type="date" value={orderedAt} onChange={(event) => setOrderedAt(event.target.value)} required className={inputClass} />
-          </Field>
-          <div>
-            <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
-              <Field label="რამდენ დღეში">
-                <input
-                  value={days === null ? "" : String(days)}
-                  onChange={(event) => {
-                    const value = typedNumber(event.target.value);
-                    setDays(value !== null && Number.isInteger(value) && value >= 0 && value <= 3650 ? value : null);
-                  }}
-                  inputMode="numeric"
-                  placeholder="—"
-                  maxLength={4}
-                  className={cn(inputClass, "tabular-nums")}
-                />
-              </Field>
-              <Field label="ჩამოსვლის თარიღი">
-                <input type="date" value={expectedAt} onChange={(event) => setExpectedAt(event.target.value)} className={inputClass} />
-              </Field>
-            </div>
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {USUAL_DAYS.map((usual) => (
-            <Button key={usual} size="sm" look={days === usual ? "primary" : "quiet"} onClick={() => setDays(usual)}>
-              {usual} დღე
-            </Button>
-          ))}
-          <Button size="sm" look={expectedAt ? "quiet" : "primary"} onClick={() => setExpectedAt("")}>
-            უცნობია
-          </Button>
-          {isDay(expectedAt) && (
-            <p className="text-sm text-slate">
-              {arrivalText(expectedAt, today).text} · {formatDay(expectedAt)}
-            </p>
-          )}
-        </div>
-
-        <fieldset className="mt-5">
-          <legend className="mb-1.5 text-sm font-bold">სტატუსი</legend>
-          <div className="flex flex-wrap gap-2">
-            {statuses.map((entry) => (
-              <label key={entry} className="relative cursor-pointer">
-                <input type="radio" name="status" value={entry} checked={status === entry} onChange={() => setStatus(entry)} className="peer sr-only" />
-                <span
-                  className={cn(
-                    "inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold transition-colors",
-                    "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
-                    status === entry ? "bg-ink text-white" : "bg-haze text-ink hover:bg-line",
-                  )}
-                >
-                  {STATUS_LABELS[entry]}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        {status === "sold" && (
-          <Field label="ჩაბარების თარიღი" hint="ამ დღით ჩაითვლება გაყიდვა შემოსავალსა და მოგებაში." className="mt-4 sm:max-w-xs">
-            <input type="date" value={completedAt} onChange={(event) => setCompletedAt(event.target.value)} required className={inputClass} />
-          </Field>
-        )}
+      <TermsPanel details={details} onChange={patch} statuses={statuses} today={today}>
         {cancelled && lines.some((line) => line.held > 0) && (
           <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
             გაუქმებისას მარაგიდან აღებული ცალები მარაგში ბრუნდება. თუ ბოთლი რეალურად არ დაბრუნებულა ან დაზიანდა, ჩაწერე ის ზარალად
             („ფინანსები“ → „ხარჯები“).
           </p>
         )}
-      </Panel>
+      </TermsPanel>
 
-      <Panel title="შენიშვნა">
-        <label>
-          <span className="sr-only">შენიშვნა</span>
-          <textarea
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            rows={3}
-            maxLength={1000}
-            placeholder="რაც უნდა გახსოვდეს ამ გაყიდვაზე — მაგ. სად და როდის გადასცემ."
-            className={textareaClass}
-          />
-        </label>
-      </Panel>
+      <NotePanel title="შენიშვნა" value={details.note} onChange={(note) => patch({ note })} placeholder="რაც უნდა გახსოვდეს ამ გაყიდვაზე — მაგ. სად და როდის გადასცემ." />
 
       {error && !removing && <ErrorNote>{error}</ErrorNote>}
 

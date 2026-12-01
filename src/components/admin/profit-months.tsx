@@ -4,8 +4,8 @@ import { cn } from "@/lib/cn";
 
 /**
  * The shop's months as sums: what the sales and the delivery brought, what the pieces sold had cost, what
- * was spent beside, and what is left. Figures rather than bars: these are numbers to check against a
- * notebook, and a month can end below nothing, which no bar of a whole can show.
+ * was spent beside and paid in salaries, and what is left. Figures rather than bars: these are numbers to
+ * check against a notebook, and a month can end below nothing, which no bar of a whole can show.
  */
 export function ProfitMonths({ months }: { months: FinanceMonth[] }) {
   return (
@@ -24,6 +24,8 @@ export function ProfitMonths({ months }: { months: FinanceMonth[] }) {
             <Figure label="მიტანა" value={formatMoney(month.deliveryGel)} />
             <Figure label="თვითღირებულება" value={`− ${formatMoney(month.cogsGel)}`} detail={month.uncovered > 0 ? `${month.uncovered} ცალზე უცნობია` : undefined} warn={month.uncovered > 0} />
             <Figure label="ხარჯები" value={`− ${formatMoney(month.expensesGel)}`} />
+            {/* Only where there is one: most months of a small shop have none, and an empty fifth figure would only break the row. */}
+            {month.salariesGel > 0 && <Figure label="ხელფასები" value={`− ${formatMoney(month.salariesGel)}`} />}
           </dl>
         </li>
       ))}

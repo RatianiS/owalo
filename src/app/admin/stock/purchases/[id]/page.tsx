@@ -17,5 +17,6 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
   // The purchase, the catalogue to add from and what the open orders wait for: one wait, not four.
   const [purchase, items, waiting, rate] = await Promise.all([getPurchase(id), listPickerItems(), waitingLines(), lastRate()]);
   if (!purchase) notFound();
-  return <PurchaseForm purchase={purchase} items={items} waiting={waiting} lastRate={rate} fill={false} today={dayInGeorgia()} />;
+  // The bank's rate of the purchase's own day is asked for by the form itself: the page does not wait a second time for it.
+  return <PurchaseForm purchase={purchase} items={items} waiting={waiting} lastRate={rate} officialRate={null} fill={false} today={dayInGeorgia()} />;
 }

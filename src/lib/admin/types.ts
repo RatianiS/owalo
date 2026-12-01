@@ -1,6 +1,7 @@
 import type { Drinks, ProductKind, Selection } from "@/lib/catalog";
 import type { CatalogSource, Review, SoldOutRule } from "@/lib/catalog-docs";
 import type { ProductContent } from "@/lib/content";
+import type { LedgerKind } from "@/lib/ledger";
 import type { OrderSource, OrderStatus } from "@/lib/order-types";
 import type { CostBasis, CostKind, Currency, ExpenseCategory } from "@/lib/stock";
 import type { PriceOperation } from "./price-math";
@@ -316,10 +317,15 @@ export type AdminPurchaseCost = {
   currency: Currency;
   basis: CostBasis;
   amountGel: number;
+  /** VAT left to the rule: 18% of the goods, the carriage and the duty, worked out anew whenever the purchase is saved. */
+  auto?: boolean;
 };
 
 /** An order that holds pieces of a lot. */
 export type LotTake = { orderId: string; number: string; customerName: string; status: OrderStatus; quantity: number };
+
+/** An order that holds pieces of a purchase: whose it is, and how many pieces of the purchase it holds in all. */
+export type PurchaseOrderRef = { id: string; number: string; customerName: string; status: OrderStatus; pieces: number };
 
 export type AdminPurchaseLine = {
   lineId: string;
@@ -362,6 +368,8 @@ export type AdminPurchase = {
   totalGel: number;
   pieces: number;
   note: string;
+  /** The orders that hold pieces of it, oldest first: who it was bought for. Empty: all of it is the shop's own stock. */
+  orders: PurchaseOrderRef[];
 };
 
 /** A line of an open order that still lacks pieces: what a purchase can be bought for. */
@@ -395,7 +403,31 @@ export type PurchaseLineInput = {
   serve: { orderId: string; lineId: string }[];
 };
 
-export type PurchaseCostInput = { kind: CostKind; label: string; amount: number | null; currency: Currency; basis: CostBasis };
+export type PurchaseCostInput = {
+  kind: CostKind;
+  label: string;
+  /** Not read for VAT left to the rule: the server works that out itself. */
+  amount: number | null;
+  currency: Currency;
+  basis: CostBasis;
+  /** For VAT only: left to the rule rather than typed. */
+  auto?: boolean;
+};
+
+/**
+ * The sale a purchase was made for, written down together with it: everything the order form asks, and which
+ * of the purchase's lines it sells. The order is stored with the purchase, and its pieces are taken from it.
+ */
+export type PurchaseOrderInput = Omit<OrderInput, "id" | "items"> & {
+  items: {
+    /** The line of the purchase it sells, by its place in `PurchaseInput.lines`. */
+    line: number;
+    /** How many of the line's pieces are the buyer's; the rest is the shop's own stock. */
+    quantity: number | null;
+    /** What one piece is sold for. */
+    gel: number | null;
+  }[];
+};
 
 /** What the purchase form sends. */
 export type PurchaseInput = {
@@ -408,6 +440,22 @@ export type PurchaseInput = {
   lines: PurchaseLineInput[];
   costs: PurchaseCostInput[];
   note: string;
+  /** For a new purchase that was bought for a buyer: the order to write down with it. */
+  order?: PurchaseOrderInput | null;
+};
+
+/** The dollar's official rate on a day, as the National Bank of Georgia set it. */
+export type UsdRate = {
+  /** The day it is the rate of. */
+  day: string;
+  /** Lari for one dollar. */
+  rate: number;
+  /** What it moved by since the rate before; negative: the lari got stronger. Null where that is not known. */
+  change: number | null;
+  /** The day the bank set it for: an earlier one than `day` on a weekend or a holiday. */
+  setFor: string;
+  /** The bank could not be asked: this is the last rate the panel wrote down before that day. */
+  stale: boolean;
 };
 
 /** One movement of a variant's stock, as its journal lists it. */
@@ -526,6 +574,8 @@ export type FinanceMonth = {
   deliveryGel: number;
   cogsGel: number;
   expensesGel: number;
+  /** What the shop paid its people in the month. */
+  salariesGel: number;
   profitGel: number;
   /** Sold pieces whose cost is not known: the profit of the month is too high by what they cost. */
   uncovered: number;
@@ -541,12 +591,18 @@ export type FinanceStats = {
     incomeGel: number;
     cogsGel: number;
     expensesGel: number;
+    /** Salaries paid: a cost like the expenses, kept apart from them. */
+    salariesGel: number;
+    /** The income less the cost of what was sold, the expenses and the salaries. */
     profitGel: number;
+    /** What the owner took out and put in over the period. Neither is part of the profit. */
+    withdrawnGel: number;
+    depositedGel: number;
     /** Sold pieces whose cost is not known, and how many orders they are in. */
     uncovered: number;
     uncoveredOrders: number;
   };
-  /** Every month of the period that had a sale or an expense, newest first. */
+  /** Every month of the period that had a sale, an expense or a salary, newest first. */
   months: FinanceMonth[];
   /** The expenses of the period by what they were for, the largest first. */
   expenses: { category: ExpenseCategory; amountGel: number; count: number }[];
@@ -556,6 +612,46 @@ export type FinanceStats = {
   stock: { valueGel: number; comingGel: number; pieces: number };
   /** …and what the open orders will bring, and how much of that is paid already. */
   open: { orders: number; totalGel: number; paidGel: number };
+};
+
+/** A salary paid, or money the owner took out of the shop or put into it. */
+export type AdminLedgerEntry = {
+  id: string;
+  kind: LedgerKind;
+  date: string;
+  amountGel: number;
+  /** Who was paid, who took the money out or put it in. Always there for a salary; may be empty otherwise. */
+  person: string;
+  note: string;
+};
+
+/** What the form of a salary, a withdrawal or a deposit sends. */
+export type LedgerInput = {
+  /** Missing: a new entry. */
+  id?: string;
+  kind: LedgerKind;
+  date: string;
+  amountGel: number | null;
+  person: string;
+  note: string;
+};
+
+/**
+ * The shop's budget as things stand now: the money it has by its own books, every sum that makes it up, and
+ * — beside the money — what the buyers still owe and what the stock is worth.
+ */
+export type BudgetStats = {
+  budgetGel: number;
+  depositedGel: number;
+  receivedGel: number;
+  purchasesGel: number;
+  expensesGel: number;
+  salariesGel: number;
+  withdrawnGel: number;
+  /** Still owed by the buyers on orders that were not cancelled. */
+  owedGel: number;
+  /** What the pieces the shop still owns cost: money that comes back as they are sold. */
+  stockGel: number;
 };
 
 // ── what is new at Owala ─────────────────────────────────────────────────────────────────────────────────

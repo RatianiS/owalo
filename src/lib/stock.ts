@@ -38,6 +38,63 @@ export function roundMoney(value: number): number {
 
 const toTetri = (gel: number) => Math.round(gel * 100);
 
+/** Georgia's rate of value added tax, in per cent: what its Tax Code sets for sales and imports alike. */
+export const VAT_PERCENT = 18;
+
+/** What import VAT comes to, and what it is charged on — every part in lari. */
+export type VatFigures = {
+  goodsGel: number;
+  /** The purchase's carriage and its import duty: the two costs the tax is charged on beside the goods. */
+  transportGel: number;
+  customsGel: number;
+  /** Goods, carriage and duty together: what the tax is a share of. */
+  baseGel: number;
+  vatGel: number;
+};
+
+/**
+ * Import VAT by the rule. Customs count what the goods cost up to Georgia's border — the carriage with them —,
+ * add the import duty, and take `VAT_PERCENT` of that sum; what a broker asks for the declaration, and
+ * whatever else was paid, is no part of it. The goods and the costs in dollars are turned into lari at the
+ * purchase's own rate, as `landedCosts` does. Customs use the National Bank's rate of the day of the
+ * declaration, so the declaration can differ by a little — which is why the form lets the amount be typed
+ * instead.
+ */
+export function importVat(
+  lines: { quantity: number; unitUsd: number }[],
+  costs: { kind: CostKind; amount: number; currency: Currency }[],
+  usdRate: number,
+): VatFigures {
+  const goods = lines.reduce((sum, line) => sum + toTetri(line.quantity * line.unitUsd * usdRate), 0);
+  const ofKind = (kind: CostKind) =>
+    costs.reduce((sum, cost) => (cost.kind === kind ? sum + toTetri(cost.currency === "USD" ? cost.amount * usdRate : cost.amount) : sum), 0);
+  const transport = ofKind("transport");
+  const customs = ofKind("customs");
+  const base = goods + transport + customs;
+  return {
+    goodsGel: goods / 100,
+    transportGel: transport / 100,
+    customsGel: customs / 100,
+    baseGel: base / 100,
+    vatGel: Math.round((base * VAT_PERCENT) / 100) / 100,
+  };
+}
+
+/**
+ * The costs of a purchase as they are counted. One marked `auto` — VAT left to the rule — gets the amount
+ * `importVat` gives, in lari; every other stands as it was typed. The form in the browser and the server both
+ * count with this, so what the form shows is what is stored.
+ */
+export function settledCosts<Cost extends { kind: CostKind; amount: number; currency: Currency; auto?: boolean }>(
+  lines: { quantity: number; unitUsd: number }[],
+  costs: Cost[],
+  usdRate: number,
+): Cost[] {
+  if (!costs.some((cost) => cost.kind === "vat" && cost.auto)) return costs;
+  const { vatGel } = importVat(lines, costs, usdRate);
+  return costs.map((cost) => (cost.kind === "vat" && cost.auto ? { ...cost, amount: vatGel, currency: "GEL" } : cost));
+}
+
 /** What names a lot — one line of one purchase — wherever lots are counted. */
 export function lotKey(purchaseId: string | { toString(): string }, lineId: string): string {
   return `${purchaseId}:${lineId}`;

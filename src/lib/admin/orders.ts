@@ -1,14 +1,15 @@
 import "server-only";
 import { ObjectId, type Collection, type Document, type WithId } from "mongodb";
 import { productsOf } from "@/lib/catalog-db";
-import { priceOf } from "@/lib/catalog-docs";
+import { priceOf, type ProductDoc, type VariantDoc } from "@/lib/catalog-docs";
 import { getDb } from "@/lib/mongodb";
 import type { OrderStatus } from "@/lib/order-types";
 import { ORDERS, ensureIndexes, newLineId, nextSeq, orderNumber, type OrderLine, type StoredOrder } from "@/lib/orders";
 import { lotKey } from "@/lib/stock";
 import { byAge, freeOf, readLots, readStock, type Lot, type LotUse, type StockTake } from "@/lib/stock-db";
-import { GEORGIA_TIME_ZONE, GEORGIA_UTC_OFFSET_HOURS, dayInGeorgia, optionsLabel } from "./format";
+import { GEORGIA_TIME_ZONE, dayInGeorgia, optionsLabel } from "./format";
 import { roundMoney } from "./input";
+import { inRange, rangeOf, type Span } from "./period";
 import type { AdminOrder } from "./types";
 
 // The shop's orders as the admin panel reads and writes them: the sales it writes down by hand, and — in
@@ -224,6 +225,68 @@ export type OrderProblem =
   /** "new" is what an order from the site starts as; nothing is moved back to it or written down as it. */
   | "badStatus";
 
+/** What a sale says beside its lines: the buyer, the money, the days, the status and the shop's note. */
+export type OrderHead = Omit<OrderDraft, "id" | "lines">;
+
+/**
+ * A line of a sale for a variant as the catalogue has it today: its name, its options, its photo and its
+ * prices are copied, so that the order goes on saying what was sold whatever becomes of the product.
+ */
+export function catalogueLine(product: Pick<ProductDoc, "handle" | "title" | "discountPercent">, variant: VariantDoc, gel: number, quantity: number): OrderLine {
+  const listGel = priceOf(variant, product)?.gel;
+  return {
+    lineId: newLineId(),
+    handle: product.handle,
+    sku: variant.sku,
+    variantId: variant.id,
+    title: product.title,
+    options: { ...variant.options },
+    ...(variant.usd !== undefined && { usd: variant.usd }),
+    gel,
+    ...(listGel !== undefined && listGel !== gel && { listGel }),
+    quantity,
+    lineGel: roundMoney(gel * quantity),
+    image: variant.image,
+  };
+}
+
+/** The lines of an order, its sums and what the shop wrote about it: stored anew every time the order is saved. */
+function accountsOf(head: OrderHead, items: OrderLine[], now: Date) {
+  const totalGel = roundMoney(items.reduce((sum, item) => sum + item.lineGel, 0) + head.deliveryGel);
+  return {
+    items,
+    totalGel,
+    totalItems: items.reduce((sum, item) => sum + item.quantity, 0),
+    deliveryGel: head.deliveryGel,
+    paidGel: head.paidGel,
+    remainingGel: Math.max(0, roundMoney(totalGel - head.paidGel)),
+    status: head.status,
+    orderedAt: head.orderedAt,
+    expectedAt: head.expectedAt,
+    note: head.note,
+    updatedAt: now,
+  };
+}
+
+/**
+ * A sale written down by hand, as it is stored the first time — with the lines it is given and the number
+ * its running count makes. One sold from the start counts on the day the form names, else on this moment.
+ * The order form stores a new sale as this, and so does the purchase form, for the sale a purchase was made
+ * for (`src/lib/admin/purchases.ts`).
+ */
+export function newOrderDoc(head: OrderHead, items: OrderLine[], seq: number, now: Date): StoredOrder {
+  return {
+    number: orderNumber(seq),
+    seq,
+    createdAt: now,
+    source: "admin",
+    customer: { name: head.customerName, phone: head.customerPhone, city: "", address: "", note: "" },
+    ...accountsOf(head, items, now),
+    statusHistory: [{ status: head.status, at: now }],
+    completedAt: head.status === "sold" ? (head.completedAt ?? now) : null,
+  };
+}
+
 /**
  * Saves a sale. A line the order has already keeps what it recorded of the product on the day — its name,
  * its options, its photo — whatever has happened to the product since; only how many and for how much can
@@ -256,33 +319,18 @@ export async function saveOrder(draft: OrderDraft): Promise<{ id: string; number
   const lines: OrderLine[] = [];
   const demands: Demand[] = [];
   for (const line of draft.lines) {
-    const lineGel = roundMoney(line.gel * line.quantity);
     if ("key" in line) {
       const before = recorded.get(line.key);
       if (!before) return "missingProduct";
       const { stock: had = [], ...kept } = before;
-      lines.push({ ...kept, lineId: before.lineId ?? newLineId(), gel: line.gel, quantity: line.quantity, lineGel });
+      lines.push({ ...kept, lineId: before.lineId ?? newLineId(), gel: line.gel, quantity: line.quantity, lineGel: roundMoney(line.gel * line.quantity) });
       demands.push({ variantId: before.variantId, quantity: line.quantity, stock: line.stock, had });
       continue;
     }
     const product = products.find((doc) => doc.handle === line.handle);
     const variant = product?.variants.find((candidate) => candidate.id === line.variantId);
     if (!product || !variant) return "missingProduct";
-    const listGel = priceOf(variant, product)?.gel;
-    lines.push({
-      lineId: newLineId(),
-      handle: product.handle,
-      sku: variant.sku,
-      variantId: variant.id,
-      title: product.title,
-      options: { ...variant.options },
-      ...(variant.usd !== undefined && { usd: variant.usd }),
-      gel: line.gel,
-      ...(listGel !== undefined && listGel !== line.gel && { listGel }),
-      quantity: line.quantity,
-      lineGel,
-      image: variant.image,
-    });
+    lines.push(catalogueLine(product, variant, line.gel, line.quantity));
     demands.push({ variantId: variant.id, quantity: line.quantity, stock: line.stock, had: [] });
   }
 
@@ -291,31 +339,17 @@ export async function saveOrder(draft: OrderDraft): Promise<{ id: string; number
   const items = lines.map((line, index): OrderLine => (takes[index].length > 0 ? { ...line, stock: takes[index] } : line));
 
   const now = new Date();
-  const totalGel = roundMoney(items.reduce((sum, item) => sum + item.lineGel, 0) + draft.deliveryGel);
-  const fields = {
-    items,
-    totalGel,
-    totalItems: items.reduce((sum, item) => sum + item.quantity, 0),
-    deliveryGel: draft.deliveryGel,
-    paidGel: draft.paidGel,
-    remainingGel: Math.max(0, roundMoney(totalGel - draft.paidGel)),
-    status: draft.status,
-    orderedAt: draft.orderedAt,
-    expectedAt: draft.expectedAt,
-    note: draft.note,
-    updatedAt: now,
-  };
-  // The day a sale counts on: the one the form names; else the one it has; else the moment it is said to be sold.
-  const completedAt = draft.status !== "sold" ? null : (draft.completedAt ?? (existing?.status === "sold" ? existing.completedAt : null) ?? now);
   const stockChanged = !sameHold(held, heldBy(items));
 
   if (existing) {
     const moved = existing.status !== draft.status;
+    // The day a sale counts on: the one the form names; else the one it has; else the moment it is said to be sold.
+    const completedAt = draft.status !== "sold" ? null : (draft.completedAt ?? (existing.status === "sold" ? existing.completedAt : null) ?? now);
     await orders.updateOne(
       { _id: existing._id },
       {
         $set: {
-          ...fields,
+          ...accountsOf(draft, items, now),
           // Where to deliver and the customer's own comment — what the site's form asked — stay as they are.
           "customer.name": draft.customerName,
           "customer.phone": draft.customerPhone,
@@ -328,19 +362,10 @@ export async function saveOrder(draft: OrderDraft): Promise<{ id: string; number
   }
 
   await ensureIndexes(orders);
-  const seq = await nextSeq(db);
-  const number = orderNumber(seq);
-  const inserted = await orders.insertOne({
-    number,
-    seq,
-    createdAt: now,
-    source: "admin",
-    customer: { name: draft.customerName, phone: draft.customerPhone, city: "", address: "", note: "" },
-    ...fields,
-    statusHistory: [{ status: draft.status, at: now }],
-    completedAt,
-  });
-  return { id: inserted.insertedId.toHexString(), number, stockChanged };
+  const order = newOrderDoc(draft, items, await nextSeq(db), now);
+  // The driver adds an `_id` to the object it is given, so it gets a copy.
+  const inserted = await orders.insertOne({ ...order });
+  return { id: inserted.insertedId.toHexString(), number: order.number, stockChanged };
 }
 
 /**
@@ -374,21 +399,6 @@ export async function removeOrder(id: ObjectId): Promise<{ stockChanged: boolean
 }
 
 // ── figures ──────────────────────────────────────────────────────────────────────────────────────────────
-
-/** The stretches of time the overview can be asked about. */
-export const PERIODS = ["month", "quarter", "year", "all"] as const;
-export type Period = (typeof PERIODS)[number];
-
-/** From which moment to which a period runs, on Georgia's clock; null for all of time. `today` is "YYYY-MM-DD". */
-export function rangeOf(period: Period, today: string): { from: Date; to: Date } | null {
-  if (period === "all") return null;
-  const [year, month] = today.split("-").map(Number);
-  // Midnight in Georgia is four hours before midnight UTC.
-  const start = (y: number, m: number) => new Date(Date.UTC(y, m, 1) - GEORGIA_UTC_OFFSET_HOURS * 3_600_000);
-  if (period === "year") return { from: start(year, 0), to: start(year + 1, 0) };
-  // "quarter" is this month and the two before it.
-  return { from: start(year, month - (period === "quarter" ? 3 : 1)), to: start(year, month) };
-}
 
 export type OrderStats = {
   /** Over the period. Money and pieces leave cancelled orders out. */
@@ -429,12 +439,12 @@ type Sums = { orders: number; total: number; paid: number; remaining: number; it
 
 /**
  * Everything the overview shows of the orders, in one question to the database: the sums of the period, its
- * months and what was sold in it — one slice of time for all three —, and, whatever the period, what is on
- * its way and what came in last.
+ * months and what was sold in it — one slice of time for all three (`src/lib/admin/period.ts`) —, and,
+ * whatever the period, what is on its way and what came in last.
  */
-export async function orderStats(period: Period, today: string): Promise<OrderStats> {
-  const range = rangeOf(period, today);
-  const inPeriod: Document[] = range ? [{ $match: { when: { $gte: range.from, $lt: range.to } } }] : [];
+export async function orderStats(span: Span, today: string): Promise<OrderStats> {
+  const moments = inRange(rangeOf(span, today));
+  const inPeriod: Document[] = moments ? [{ $match: { when: moments } }] : [];
   const counted: Document[] = [{ $match: { status: { $ne: "cancelled" } } }];
   const paid = { $ifNull: ["$paidGel", 0] };
   const when = (status: OrderStatus | OrderStatus[], value: unknown = 1) => ({

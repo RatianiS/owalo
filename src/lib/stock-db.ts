@@ -55,6 +55,11 @@ export type PurchaseCostDoc = {
   basis: CostBasis;
   /** In lari, at the purchase's rate. */
   amountGel: number;
+  /**
+   * VAT left to the rule (`importVat` in `src/lib/stock.ts`) rather than typed: its amount is worked out
+   * anew from the goods, the carriage and the duty whenever the purchase is saved.
+   */
+  auto?: boolean;
 };
 
 /** A purchase as it lies in the `purchases` collection. */
@@ -239,6 +244,26 @@ export function availabilityOf(lots: Iterable<Lot>, uses: Map<string, LotUse>): 
     byVariant.set(lot.variantId, entry);
   }
   return byVariant;
+}
+
+/**
+ * What the shop still owns of its lots — on the shelf, spoken for, on its way — in pieces and at their cost,
+ * and the part of that cost which is still on its way.
+ */
+export function ownedStock(lots: Iterable<Lot>, uses: Map<string, LotUse>): { valueGel: number; comingGel: number; pieces: number } {
+  let value = 0;
+  let coming = 0;
+  let pieces = 0;
+  for (const lot of lots) {
+    const use = uses.get(lot.key) ?? NO_USE;
+    const owned = lot.quantity - use.sold - use.lost;
+    if (owned <= 0) continue;
+    pieces += owned;
+    // In tetri, lot by lot: sums of rounded lari would drift.
+    value += Math.round(owned * lot.unitCostGel * 100);
+    if (!lot.arrived) coming += Math.round(owned * lot.unitCostGel * 100);
+  }
+  return { valueGel: value / 100, comingGel: coming / 100, pieces };
 }
 
 /** The lots and what has left them, in one wait. */

@@ -10,8 +10,9 @@ import { focusRing } from "./styles";
 
 /**
  * The panel's sections. Three of them are more than one screen — the products with their prices and what
- * is new at Owala, the stock with its purchases, the money with its expenses — and show their screens as
- * tabs of their own (`tabs.tsx`); `under` names the addresses that belong to a section beside its own.
+ * is new at Owala, the stock with its purchases, the money with its expenses, salaries and budget — and show
+ * their screens as tabs of their own (`tabs.tsx`); `under` names the addresses that belong to a section
+ * beside its own.
  */
 const sections: { href: string; label: string; icon: LucideIcon; under?: string[] }[] = [
   { href: "/admin", label: "მიმოხილვა", icon: ChartNoAxesColumn },

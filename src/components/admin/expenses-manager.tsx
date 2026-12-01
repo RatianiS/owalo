@@ -71,7 +71,7 @@ export function ExpensesManager({ expenses, shelf, today }: ExpensesManagerProps
     <div className="space-y-5">
       <PageHeader
         title="ხარჯები"
-        text="რაც შესყიდვების გარდა დაიხარჯა: რეკლამა, გაუთვალისწინებელი, ზარალი, მიტანა. შესყიდვის ტრანსპორტი, საბაჟო და დღგ აქ არ იწერება — ისინი თვითღირებულებაშია."
+        text="რაც შესყიდვების გარდა დაიხარჯა: რეკლამა, გაუთვალისწინებელი, ზარალი, მიტანა. შესყიდვის ტრანსპორტი, საბაჟო და დღგ აქ არ იწერება — ისინი თვითღირებულებაშია; ხელფასები კი ცალკეა, „ხელფასებში“."
       >
         <Button look="primary" onClick={() => open("new")}>
           <Plus aria-hidden className="size-4" />

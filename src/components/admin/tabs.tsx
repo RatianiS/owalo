@@ -17,7 +17,8 @@ type Tab = {
 
 /**
  * The screens of one section of the panel, as a row of pills above the page — the look of the period row of
- * the overview. Three sections have them: the products, the stock and the money.
+ * the overview. Three sections have them: the products, the stock and the money — its income, its expenses,
+ * its salaries and its budget.
  */
 function SectionTabs({ label, tabs }: { label: string; tabs: Tab[] }) {
   const pathname = usePathname();
@@ -96,6 +97,8 @@ export function FinanceTabs() {
       tabs={[
         { href: "/admin/finance", label: "შემოსავლები", exact: true },
         { href: "/admin/finance/expenses", label: "ხარჯები" },
+        { href: "/admin/finance/salaries", label: "ხელფასები" },
+        { href: "/admin/finance/budget", label: "ბიუჯეტი" },
       ]}
     />
   );

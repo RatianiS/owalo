@@ -10,7 +10,7 @@ import { Empty, PageHeader, Panel } from "@/components/admin/ui";
 import { getSession } from "@/lib/admin/auth";
 import { financeStats } from "@/lib/admin/finance";
 import { dayInGeorgia, formatDay, formatMoney, formatMonth, formatPercent } from "@/lib/admin/format";
-import { PERIODS } from "@/lib/admin/orders";
+import { readSpan, spanQuery, type SpanParams } from "@/lib/admin/period";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "შემოსავლები" };
@@ -20,11 +20,10 @@ export const metadata: Metadata = { title: "შემოსავლები" }
  * buyer's door — in sum, month by month, and sale by sale. A sale counts on the day its order became "sold";
  * what the open orders will bring is told apart.
  */
-export default async function IncomePage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default async function IncomePage({ searchParams }: { searchParams: Promise<SpanParams> }) {
   if (!(await getSession())) return <SessionExpired />;
-  const asked = (await searchParams).period;
-  const period = PERIODS.find((known) => known === asked) ?? "all";
-  const { summary, months, sales, open } = await financeStats(period, dayInGeorgia());
+  const span = readSpan(await searchParams);
+  const { summary, months, sales, open } = await financeStats(span, dayInGeorgia());
 
   const share = (part: number) => (summary.incomeGel > 0 ? `შემოსავლის ${formatPercent((part / summary.incomeGel) * 100)}` : "ჯერ გაყიდვა არ არის");
   const earning = months.filter((month) => month.orders > 0);
@@ -34,7 +33,7 @@ export default async function IncomePage({ searchParams }: { searchParams: Promi
       <FinanceTabs />
       <div className="space-y-6">
         <PageHeader title="შემოსავლები" text="საიდან შემოვიდა თანხა: გაყიდვებიდან და მიტანის სერვისიდან. გაყიდვა ითვლება იმ დღით, როცა შეკვეთა გახდა „გაიყიდა“." />
-        <PeriodNav href="/admin/finance" period={period} />
+        <PeriodNav key={spanQuery(span)} href="/admin/finance" span={span} />
 
         <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Stat
@@ -111,7 +110,7 @@ export default async function IncomePage({ searchParams }: { searchParams: Promi
           note={
             <>
               მოგება და ხარჯები —{" "}
-              <Link href={period === "all" ? "/admin" : `/admin?period=${period}`} prefetch={false} className={textLink}>
+              <Link href={`/admin${spanQuery(span)}`} prefetch={false} className={textLink}>
                 მიმოხილვაში
               </Link>
             </>

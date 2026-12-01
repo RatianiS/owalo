@@ -1,6 +1,7 @@
 "use server";
 
-import { asAdmin, day, fail, money, objectId, text, whole } from "@/lib/admin/input";
+import { asAdmin, fail, money, objectId, text, whole } from "@/lib/admin/input";
+import { MAX_PRICE, readOrderHead } from "@/lib/admin/order-input";
 import * as store from "@/lib/admin/orders";
 import { refreshCatalog, refreshPanel } from "@/lib/admin/revalidate";
 import type { ActionResult, OrderInput } from "@/lib/admin/types";
@@ -13,7 +14,6 @@ import { ORDER_STATUSES, type OrderStatus } from "@/lib/order-types";
 
 const NOT_FOUND = "შეკვეთა ვერ მოიძებნა — შესაძლოა უკვე წაშლილია. განაახლე გვერდი.";
 const MAX_LINES = 40;
-const MAX_PRICE = 100_000;
 
 const isStatus = (value: unknown): value is OrderStatus => ORDER_STATUSES.includes(value as OrderStatus);
 
@@ -35,21 +35,8 @@ export async function saveOrder(input: OrderInput): Promise<ActionResult<{ id: s
     const id = input?.id === undefined ? null : objectId(input.id);
     if (input?.id !== undefined && !id) return fail(NOT_FOUND);
 
-    const customerName = text(input?.customerName, 80);
-    if (!customerName) return fail("მიუთითე, ვინ იყიდა.");
-    if (!isStatus(input?.status)) return fail("აირჩიე სტატუსი.");
-
-    const orderedAt = day(input?.orderedAt);
-    if (!orderedAt) return fail("მიუთითე შეკვეთის თარიღი.");
-    const expectedAt = input?.expectedAt ? day(input.expectedAt) : null;
-    if (input?.expectedAt && !expectedAt) return fail("ჩამოსვლის თარიღი არასწორია.");
-    const completedAt = input.status === "sold" && input?.completedAt ? day(input.completedAt) : null;
-    if (input.status === "sold" && input?.completedAt && !completedAt) return fail("ჩაბარების თარიღი არასწორია.");
-
-    const paidGel = input?.paidGel === null || input?.paidGel === undefined ? 0 : money(input.paidGel);
-    if (paidGel === null) return fail("გადახდილი თანხა არასწორია.");
-    const deliveryGel = input?.deliveryGel === null || input?.deliveryGel === undefined ? 0 : money(input.deliveryGel, MAX_PRICE);
-    if (deliveryGel === null) return fail("მიტანის საფასური არასწორია.");
+    const read = readOrderHead(input);
+    if ("error" in read) return fail(read.error);
 
     if (!Array.isArray(input?.items) || input.items.length === 0) return fail("აირჩიე მინიმუმ ერთი პროდუქტი.");
     if (input.items.length > MAX_LINES) return fail(`ერთ შეკვეთაში მაქსიმუმ ${MAX_LINES} სტრიქონია.`);
@@ -69,19 +56,7 @@ export async function saveOrder(input: OrderInput): Promise<ActionResult<{ id: s
       else return fail(problems.missingProduct);
     }
 
-    const saved = await store.saveOrder({
-      id,
-      customerName,
-      customerPhone: text(input?.customerPhone, 24),
-      lines,
-      deliveryGel,
-      paidGel,
-      status: input.status,
-      orderedAt,
-      expectedAt,
-      completedAt,
-      note: text(input?.note, 1000),
-    });
+    const saved = await store.saveOrder({ id, ...read.head, lines });
     if (typeof saved === "string") return fail(problems[saved]);
     refresh(saved.stockChanged);
     return { ok: true, data: { id: saved.id, number: saved.number } };

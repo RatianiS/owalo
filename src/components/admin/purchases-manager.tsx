@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PackageCheck, Pencil, Plane, Plus, Trash2 } from "lucide-react";
+import { PackageCheck, Pencil, Plane, Plus, Trash2, UserRound } from "lucide-react";
 import { deletePurchase, markArrived } from "@/app/admin/stock/actions";
-import { formatDay, formatMoney, formatUsd } from "@/lib/admin/format";
+import { STATUS_LABELS, formatDay, formatMoney, formatUsd } from "@/lib/admin/format";
 import type { AdminPurchase } from "@/lib/admin/types";
 import { cn } from "@/lib/cn";
 import { ConfirmDialog } from "./modal";
-import { buttonClass, card, iconButton } from "./styles";
+import { buttonClass, card, focusRing, iconButton } from "./styles";
 import { Badge, Button, Empty, ErrorNote, PageHeader, Thumb } from "./ui";
 import { useAction } from "./use-action";
 
@@ -97,6 +97,27 @@ export function PurchasesManager({ purchases, today }: PurchasesManagerProps) {
                   <Sum label="ხარჯები" value={formatMoney(purchase.costsGel)} detail={`${purchase.costs.length} სტრიქონი`} />
                   <Sum label="სულ" value={formatMoney(purchase.totalGel)} detail={`${purchase.pieces} ცალი`} />
                 </dl>
+
+                {/* Who it was bought for: the orders that hold its pieces. A purchase without any is the shop's own stock. */}
+                {purchase.orders.length > 0 && (
+                  <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                    <UserRound aria-hidden className="size-4 shrink-0 text-steel" />
+                    <span className="text-slate">შეკვეთისთვის:</span>
+                    {purchase.orders.map((order, at) => (
+                      <span key={order.id}>
+                        <Link href={`/admin/orders/${order.id}`} prefetch={false} className={cn("rounded-sm font-bold underline underline-offset-2", focusRing)}>
+                          {order.number}
+                        </Link>{" "}
+                        {order.customerName}
+                        <span className="text-slate tabular-nums">
+                          {" "}
+                          · {order.pieces} ც. · {STATUS_LABELS[order.status]}
+                        </span>
+                        {at < purchase.orders.length - 1 && ","}
+                      </span>
+                    ))}
+                  </p>
+                )}
 
                 {purchase.note && <p className="mt-3 text-sm whitespace-pre-line text-slate">{purchase.note}</p>}
 

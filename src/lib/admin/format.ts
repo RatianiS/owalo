@@ -21,6 +21,11 @@ export function formatUsd(usd: number): string {
   return `${rounded < 0 ? "−" : ""}$${grouped}${cents === "00" ? "" : `.${cents}`}`;
 }
 
+/** "2.5907": a rate of exchange as the National Bank writes it — four places, always. */
+export function formatRate(rate: number): string {
+  return rate.toFixed(4);
+}
+
 /** "41%", "−3.5%": a share in per cent, to one decimal place at most. */
 export function formatPercent(percent: number): string {
   const rounded = Math.round(percent * 10) / 10;

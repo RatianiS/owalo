@@ -1,6 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banknote, Boxes, CircleCheck, HandCoins, PiggyBank, Plus, Receipt, ShoppingBag, TrendingUp, TriangleAlert } from "lucide-react";
+import { Suspense } from "react";
+import {
+  ArrowUpFromLine,
+  Banknote,
+  Boxes,
+  CircleCheck,
+  HandCoins,
+  Landmark,
+  PiggyBank,
+  Plus,
+  Receipt,
+  ShoppingBag,
+  TrendingUp,
+  TriangleAlert,
+  Users,
+} from "lucide-react";
 import { SessionExpired } from "@/components/admin/nav";
 import { Arrival, StatusBadge } from "@/components/admin/order-parts";
 import { PeriodNav } from "@/components/admin/period-nav";
@@ -8,10 +23,13 @@ import { ProfitMonths } from "@/components/admin/profit-months";
 import { Stat } from "@/components/admin/stat";
 import { buttonClass, focusRing, textLink } from "@/components/admin/styles";
 import { Badge, Empty, PageHeader, Panel, Thumb } from "@/components/admin/ui";
+import { UsdRateLine, UsdRateStat, UsdRateStatWaiting } from "@/components/admin/usd-rate";
 import { getSession } from "@/lib/admin/auth";
 import { financeStats } from "@/lib/admin/finance";
 import { EXPENSE_LABELS, EXPENSE_STYLES, dayInGeorgia, formatDay, formatMoney, formatMonth, formatPercent } from "@/lib/admin/format";
-import { PERIODS, orderStats, type OrderStats } from "@/lib/admin/orders";
+import { budgetStats } from "@/lib/admin/ledger";
+import { orderStats, type OrderStats } from "@/lib/admin/orders";
+import { readSpan, spanQuery, type SpanParams } from "@/lib/admin/period";
 import { cn } from "@/lib/cn";
 
 // The layout's title template is for the pages under it; the page that shares its address spells the title out.
@@ -24,18 +42,18 @@ export const metadata: Metadata = { title: { absolute: "მიმოხილვ
  * - the orders, by the day they were written down: what was sold, how much of it is paid and how much is
  *   owed — in sum, month by month, and by product;
  * - the money, by the day a sale was closed: what it brought, what its pieces had cost, what was spent
- *   beside, and what is left — in sum and month by month (`src/lib/admin/finance.ts`).
+ *   beside and paid in salaries, and what is left — in sum and month by month (`src/lib/admin/finance.ts`).
  *
- * Under them, whatever the slice: what the stock is worth, what is on its way, and what came in last.
- * Cancelled orders count for nothing here but their own number.
+ * Under them, whatever the slice: the budget — the money the shop has by its own books —, the dollar's rate
+ * of today, what the stock is worth, what is on its way, and what came in last. Cancelled orders count for
+ * nothing here but their own number.
  */
-export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<SpanParams> }) {
   if (!(await getSession())) return <SessionExpired />;
-  const asked = (await searchParams).period;
-  const period = PERIODS.find((known) => known === asked) ?? "all";
+  const span = readSpan(await searchParams);
   const today = dayInGeorgia();
-  // The orders and the money are two questions asked side by side: one wait, not two.
-  const [{ summary, months, products, arrivals, recent }, money] = await Promise.all([orderStats(period, today), financeStats(period, today)]);
+  // The orders, the money and the budget are three questions asked side by side: one wait, not three.
+  const [{ summary, months, products, arrivals, recent }, money, budget] = await Promise.all([orderStats(span, today), financeStats(span, today), budgetStats()]);
 
   const paidShare = summary.totalGel > 0 ? Math.round((summary.paidGel / summary.totalGel) * 100) : null;
   const busiestMonth = Math.max(...months.map((month) => month.totalGel), 0);
@@ -44,7 +62,18 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-6">
-      <PageHeader title="მიმოხილვა" text={`გაყიდვები და მოგება ერთი შეხედვით · დღეს ${formatDay(today)}`}>
+      <PageHeader
+        title="მიმოხილვა"
+        text={
+          <>
+            გაყიდვები და მოგება ერთი შეხედვით · დღეს {formatDay(today)}
+            {/* The rate comes in when the bank has answered; the page does not wait for it. */}
+            <Suspense fallback={null}>
+              <UsdRateLine />
+            </Suspense>
+          </>
+        }
+      >
         <Link href="/admin/orders/new" prefetch={false} className={buttonClass("primary")}>
           <Plus aria-hidden className="size-4" />
           შეკვეთის ჩაწერა
@@ -52,7 +81,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       </PageHeader>
 
       {/* One row for the one choice everything down to the product list follows. */}
-      <PeriodNav href="/admin" period={period} />
+      <PeriodNav key={spanQuery(span)} href="/admin" span={span} />
 
       <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat
@@ -111,8 +140,14 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             icon={Receipt}
             tone="bg-amber-100 text-amber-900"
             label="თვითღირებულება და ხარჯები"
-            value={formatMoney(sums.cogsGel + sums.expensesGel)}
-            detail={`გაყიდულის თვითღირებულება ${formatMoney(sums.cogsGel)} · ხარჯები ${formatMoney(sums.expensesGel)}`}
+            value={formatMoney(sums.cogsGel + sums.expensesGel + sums.salariesGel)}
+            detail={[
+              `გაყიდულის თვითღირებულება ${formatMoney(sums.cogsGel)}`,
+              `ხარჯები ${formatMoney(sums.expensesGel)}`,
+              sums.salariesGel > 0 && `ხელფასები ${formatMoney(sums.salariesGel)}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           />
           <Stat
             icon={PiggyBank}
@@ -136,13 +171,54 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             <span>
               {sums.uncovered} გაყიდულ ცალს ({sums.uncoveredOrders} შეკვეთაში) შესყიდვა არ აქვს მიბმული: მათი თვითღირებულება უცნობია და მოგებას
               არ აკლდება, ამიტომ მოგება რეალურზე მეტი ჩანს. გახსენი ეს შეკვეთები{" "}
-              <Link href={period === "all" ? "/admin/finance" : `/admin/finance?period=${period}`} prefetch={false} className={textLink}>
+              <Link href={`/admin/finance${spanQuery(span)}`} prefetch={false} className={textLink}>
                 შემოსავლებიდან
               </Link>{" "}
               და სტრიქონზე დააჭირე „მარაგიდან“.
             </span>
           </p>
         )}
+      </section>
+
+      <section aria-labelledby="money-title" className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="money-title" className="text-lg font-bold">
+            ფული
+          </h2>
+          <p className="text-sm text-slate">
+            ბიუჯეტი და კურსი დღევანდელია; ხელფასები და გატანილი თანხა — არჩეული პერიოდის ·{" "}
+            <Link href="/admin/finance/budget" prefetch={false} className={textLink}>
+              ბიუჯეტი დაწვრილებით
+            </Link>
+          </p>
+        </div>
+        <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <Stat
+            icon={Landmark}
+            tone="bg-emerald-100 text-emerald-900"
+            label="საერთო ბიუჯეტი"
+            value={formatMoney(budget.budgetGel)}
+            valueTone={budget.budgetGel < 0 ? "text-crimson" : undefined}
+            detail="რაც შემოვიდა, გამოკლებული რაც გავიდა — დღეს"
+          />
+          <Stat
+            icon={Users}
+            tone="bg-sky-100 text-sky-900"
+            label="ხელფასები"
+            value={formatMoney(sums.salariesGel)}
+            detail={sums.salariesGel > 0 ? "გაცემულია ამ პერიოდში · აკლდება მოგებას" : "ამ პერიოდში ხელფასი არ გაცემულა"}
+          />
+          <Stat
+            icon={ArrowUpFromLine}
+            tone="bg-rose-100 text-rose-900"
+            label="გატანილი თანხები"
+            value={formatMoney(sums.withdrawnGel)}
+            detail={sums.depositedGel > 0 ? `ამ პერიოდში · შეტანილი ${formatMoney(sums.depositedGel)}` : "ამ პერიოდში · მოგებას არ ცვლის"}
+          />
+          <Suspense fallback={<UsdRateStatWaiting />}>
+            <UsdRateStat />
+          </Suspense>
+        </dl>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
