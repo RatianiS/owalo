@@ -1,15 +1,50 @@
 @import "tailwindcss";
 
+/* The palette follows owalalife.com, so that the shop reads as its catalogue. */
 @theme {
-  --color-cream: #f7f3ec;
-  --color-ink: #1e1b26;
+  /* Text, dark buttons, the chosen option. */
+  --color-ink: #2d3640;
+  /* Prices, tile titles, the buttons on cards. */
+  --color-graphite: #4b4c4e;
+  /* Quieter text: counts, hints. */
+  --color-slate: #4f5459;
+  /* The small links of the header. */
+  --color-steel: #62788a;
+  /* Soft surfaces: header pills, the open menu. */
+  --color-mist: #f3f6f8;
+  /* Behind product photos: tiles and the product page. */
+  --color-fog: #f6f6f6;
+  /* An option that is not chosen. */
+  --color-haze: #f0f0f0;
+  /* Hairlines and outlines. */
+  --color-line: #e5e5e5;
+  /* The language bar that closes the page. */
+  --color-harbor: #5e7a99;
+  /* Owala's two button colours on its home page: the blue of "Shop Now" and "Shop All", the red of a holiday. */
+  --color-navy: #293a8f;
+  --color-crimson: #a22948;
+  /* The bars of the admin panel's figures: the blue of the home page's wide banner, and a lighter step of it
+     for the part of a whole that is still to come. Both are checked for colour-blind readers and for
+     contrast against white; the navy above is too dark to read as a colour in a thin bar. */
+  --color-chart: #3a4eac;
+  --color-chart-soft: #aab4e6;
 
   --animate-fade-in: fade-in 0.3s ease-out both;
+  --animate-fade-out: fade-out 0.3s ease-out both;
   --animate-sheet-up: sheet-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-pop-in: pop-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-in-right: slide-in-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-in-left: slide-in-left 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-drop-down: drop-down 0.2s ease-out both;
 
   @keyframes fade-in {
     from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
       opacity: 0;
     }
   }
@@ -26,6 +61,27 @@
       transform: translateY(12px) scale(0.98);
     }
   }
+
+  /* A panel that comes in from the right edge (the cart) or the left one. */
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* The menu that opens under the header. */
+  @keyframes drop-down {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
 }
 
 @theme inline {
@@ -38,18 +94,24 @@
     scrollbar-gutter: stable;
   }
 
+  /* Visitors who asked their device for less motion get every change at once: nothing fades, slides or glides. */
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
     }
   }
 
-  /* Keep the page still while the colour picker is open. */
+  /* Keep the page still while a dialog is open. */
   html:has(dialog[open]) {
     overflow: hidden;
   }
 
   body {
-    @apply bg-cream text-ink antialiased;
+    @apply bg-white text-ink antialiased;
   }
 }

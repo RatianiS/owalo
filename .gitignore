@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# What Owala's pages say about its products: the source the shop's own texts are written from (npm run sync:catalog).
+.cache/
+
+# The temporary admin password `npm run admin:create -- --generate` writes; delete it after the first sign-in.
+admin-temporary-password.txt

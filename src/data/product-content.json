@@ -1,0 +1,2252 @@
+{
+  "products": {
+    "freesip": {
+      "tagline": {
+        "ka": "ორიგინალი FreeSip® — დალიე საწრუპით ან პირდაპირ.",
+        "en": "The original FreeSip® — sip through the straw or swig from the spout."
+      },
+      "description": {
+        "ka": "FreeSip® უჟანგავი ფოლადის თერმობოთლია, რომლის თავსახურიდანაც ორნაირად დალევ: სწორად დაჭერილი ბოთლიდან — ჩაშენებული საწრუპით, გადახრილიდან — ფართო ღიობით. თავსახური ღილაკზე ერთი დაჭერით იხსნება, დაკეტილი კი არ ჟონავს. სამშრიანი ვაკუუმური იზოლაცია სასმელს 24 საათი ცივად ინახავს.",
+        "en": "The FreeSip® is an insulated stainless-steel bottle with a lid you can drink from in two ways: upright, through the built-in straw, or tilted back, through the wide opening. The lid opens at the push of a button and does not leak once closed. Triple-layer vacuum insulation keeps a drink cold for 24 hours."
+      },
+      "features": [
+        {
+          "ka": "უჟანგავი ფოლადის კორპუსი სამშრიანი ვაკუუმური იზოლაციით",
+          "en": "Stainless-steel body with triple-layer vacuum insulation"
+        },
+        {
+          "ka": "დაპატენტებული FreeSip® თავსახური ჩაშენებული საწრუპით — დალიე საწრუპით ან ფართო ღიობიდან",
+          "en": "Patented FreeSip® spout with a built-in straw: sip through the straw or swig from the wide opening"
+        },
+        {
+          "ka": "თავსახური არ ჟონავს",
+          "en": "Leak-proof lid"
+        },
+        {
+          "ka": "ასაწევი სატარებელი მარყუჟი, რომელიც დაკეტილ თავსახურს საკეტადაც ემსახურება",
+          "en": "Hinged carry loop that also locks the lid when it is closed"
+        },
+        {
+          "ka": "ფართო ყელი — ადვილად ირეცხება და ყინულიც ჩადის",
+          "en": "Wide opening for cleaning and for adding ice"
+        },
+        {
+          "ka": "ადვილად იშლება ნაწილებად; ძნელად მისადგომი ადგილები თითქმის არ აქვს",
+          "en": "Comes apart quickly, with hardly any hard-to-reach surfaces"
+        },
+        {
+          "ka": "BPA-ს, ტყვიისა და ფტალატების გარეშე",
+          "en": "Free of BPA, lead and phthalates"
+        },
+        {
+          "ka": "სამი ზომა: 24oz, 32oz და 40oz",
+          "en": "Three sizes: 24oz, 32oz and 40oz"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "24oz",
+            "en": "24oz"
+          },
+          "height": 10.68,
+          "diameter": 3.12
+        },
+        {
+          "label": {
+            "ka": "32oz",
+            "en": "32oz"
+          },
+          "height": 10.66,
+          "diameter": 3.43
+        },
+        {
+          "label": {
+            "ka": "40oz",
+            "en": "40oz"
+          },
+          "height": 11.64,
+          "diameter": 3.6
+        }
+      ],
+      "care": [
+        {
+          "ka": "თავსახური ჭურჭლის სარეცხი მანქანის ზედა თაროზე ირეცხება, საწრუპი — დანა-ჩანგლის განყოფილებაში.",
+          "en": "The lid goes on the top rack of the dishwasher, the straw in the cutlery basket."
+        },
+        {
+          "ka": "კორპუსი ხელით გარეცხე. მანქანაში რეცხვას ისიც უძლებს, მაგრამ ხელით რეცხვისას ზედაპირი იერს უკეთ ინარჩუნებს.",
+          "en": "Wash the body by hand. It can go in the dishwasher as well, but hand washing keeps its finish."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "უჟანგავი ფოლადის FreeSip®-ში ცხელი, გაზიანი ან მალფუჭებადი სითხე არ ჩაასხა.",
+          "en": "Do not use the stainless-steel FreeSip® with hot, carbonated or perishable liquids."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "შეიცავს თუ არა FreeSip® ტყვიას?",
+            "en": "Does the FreeSip® contain lead?"
+          },
+          "answer": {
+            "ka": "არა. Owala-ს ყველა ბოთლი და თამბლერი უტყვიოა და ყოველთვის ასეთი იყო: Owala თავიდანვე უტყვიო სარჩილს იყენებს.",
+            "en": "No. Every Owala bottle and tumbler is lead-free and always has been: Owala has used lead-free solder from the very beginning."
+          }
+        },
+        {
+          "question": {
+            "ka": "შეიძლება წყლის გარდა სხვა სასმელის ჩასხმა?",
+            "en": "Can I put drinks other than water in it?"
+          },
+          "answer": {
+            "ka": "უჟანგავი ფოლადის FreeSip® ცხელი, გაზიანი ან მალფუჭებადი სითხისთვის არ არის განკუთვნილი. ცხელი ან გაზიანი სასმელისთვის Owala-ს თამბლერები გამოდგება.",
+            "en": "The stainless-steel FreeSip® is not meant for hot, carbonated or perishable liquids. For hot or carbonated drinks, Owala's tumblers are the ones to use."
+          }
+        }
+      ]
+    },
+    "freesip-sway": {
+      "tagline": {
+        "ka": "FreeSip® სატარებელი სახელურით — ეტევა ჭიქის სადგამში.",
+        "en": "A FreeSip® with a carry handle that fits cup holders."
+      },
+      "description": {
+        "ka": "FreeSip® Sway-ს იგივე FreeSip® თავსახური აქვს: დალევ საწრუპით ან ფართო ღიობიდან. ზემოდან ვედროს სახელურის მსგავსი სატარებელი სახელური აქვს, თვითონ კი ჭიქის სადგამში ეტევა. თავსახური ღილაკზე დაჭერით იხსნება და ცალკე საკეტით იკეტება. სამშრიანი იზოლაცია სასმელს 24 საათი ცივად ინახავს.",
+        "en": "The FreeSip® Sway has the same FreeSip® spout — sip through the straw or swig from the wide opening — with a bucket-style carry handle on top and a shape that fits cup holders. The lid opens at the push of a button and has a lock of its own. Triple-layer insulation keeps a drink cold for 24 hours."
+      },
+      "features": [
+        {
+          "ka": "უჟანგავი ფოლადის კორპუსი სამშრიანი იზოლაციით",
+          "en": "Stainless-steel body with triple-layer insulation"
+        },
+        {
+          "ka": "მტკიცე სატარებელი სახელური",
+          "en": "Sturdy grab-and-go bucket handle"
+        },
+        {
+          "ka": "ხელზე მორგებული ფორმის კორპუსი — მყარად და მოხერხებულად იჭერ",
+          "en": "Contoured body for a secure, comfortable grip"
+        },
+        {
+          "ka": "დაპატენტებული FreeSip® თავსახური ჩაშენებული საწრუპით — დალიე საწრუპით ან ფართო ღიობიდან",
+          "en": "Patented FreeSip® spout with a built-in straw: sip through the straw or swig from the wide opening"
+        },
+        {
+          "ka": "თავსახური არ ჟონავს და ღილაკზე დაჭერით იხსნება",
+          "en": "Leak-proof lid that opens at the push of a button"
+        },
+        {
+          "ka": "ცალკე საკეტი, რომ სითხე შიგნით დარჩეს",
+          "en": "A dedicated lock that keeps liquids in"
+        },
+        {
+          "ka": "ფართო ყელი — ადვილად ირეცხება და ყინულიც ჩადის",
+          "en": "Wide opening for cleaning and for adding ice"
+        },
+        {
+          "ka": "BPA-ს, ტყვიისა და ფტალატების გარეშე",
+          "en": "Free of BPA, lead and phthalates"
+        },
+        {
+          "ka": "ოთხი ზომა: 18oz, 30oz, 40oz და 64oz",
+          "en": "Four sizes: 18oz, 30oz, 40oz and 64oz"
+        }
+      ],
+      "specs": [
+        {
+          "name": {
+            "ka": "18oz",
+            "en": "18oz"
+          },
+          "value": {
+            "ka": "სიმაღლე 20,36 სმ · დიამეტრი 7,04 სმ",
+            "en": "Height 20.36 cm · diameter 7.04 cm"
+          }
+        },
+        {
+          "name": {
+            "ka": "30oz",
+            "en": "30oz"
+          },
+          "value": {
+            "ka": "სიმაღლე 26,90 სმ · დიამეტრი 7,04 სმ",
+            "en": "Height 26.90 cm · diameter 7.04 cm"
+          }
+        }
+      ],
+      "care": [
+        {
+          "ka": "თავსახური ჭურჭლის სარეცხ მანქანაში ირეცხება, კორპუსი — ხელით.",
+          "en": "The lid is dishwasher-safe; wash the body by hand."
+        }
+      ]
+    },
+    "kids-freesip": {
+      "tagline": {
+        "ka": "FreeSip® ბავშვებისთვის — 16oz, 3 წლიდან.",
+        "en": "The FreeSip® for kids — 16oz, from age 3."
+      },
+      "description": {
+        "ka": "Kids' FreeSip® იგივე FreeSip®-ია, ოღონდ ბავშვისთვის — 16oz ზომით, 3 წლიდან. დალევა შეიძლება ჩაშენებული საწრუპით ან ფართო ღიობიდან. გამძლეა, დაკეტილი თავსახური არ ჟონავს, სამშრიანი იზოლაცია კი სასმელს 24 საათი ცივად ინახავს.",
+        "en": "The Kids' FreeSip® is the FreeSip® made for children: a 16oz bottle for ages 3 and up. It can be drunk from through the built-in straw or from the wide opening. It is tough, its lid does not leak when closed, and triple-layer insulation keeps a drink cold for 24 hours."
+      },
+      "features": [
+        {
+          "ka": "16oz უჟანგავი ფოლადის კორპუსი სამშრიანი იზოლაციით",
+          "en": "16oz stainless-steel body with triple-layer insulation"
+        },
+        {
+          "ka": "დაპატენტებული FreeSip® თავსახური ჩაშენებული საწრუპით — საწრუპით ან ფართო ღიობიდან დასალევად",
+          "en": "Patented FreeSip® spout with a built-in straw: sip through the straw or swig from the wide opening"
+        },
+        {
+          "ka": "თავსახური არ ჟონავს",
+          "en": "Leak-proof lid"
+        },
+        {
+          "ka": "ასაწევი სატარებელი მარყუჟი, რომელიც დაკეტილ თავსახურს საკეტადაც ემსახურება",
+          "en": "Hinged carry loop that also locks the lid when it is closed"
+        },
+        {
+          "ka": "ფართო ყელი — ადვილად ირეცხება და ყინულიც ჩადის",
+          "en": "Wide opening for cleaning and for adding ice"
+        },
+        {
+          "ka": "BPA-ს, ტყვიისა და ფტალატების გარეშე",
+          "en": "Free of BPA, lead and phthalates"
+        },
+        {
+          "ka": "3 წლიდან",
+          "en": "For ages 3 and up"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "16oz",
+            "en": "16oz"
+          },
+          "height": 8.84,
+          "diameter": 3.24
+        },
+        {
+          "label": {
+            "ka": "ძირი",
+            "en": "Base"
+          },
+          "diameter": 2.85
+        }
+      ],
+      "care": [
+        {
+          "ka": "თავსახური ჭურჭლის სარეცხ მანქანაში ირეცხება, კორპუსი — ხელით.",
+          "en": "The lid is dishwasher-safe; wash the body by hand."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "Kids' FreeSip®-ში ცხელი, გაზიანი ან მალფუჭებადი სითხე არ ჩაასხა.",
+          "en": "Do not use the Kids' FreeSip® with hot, carbonated or perishable liquids."
+        }
+      ]
+    },
+    "freesip-tumbler": {
+      "tagline": {
+        "ka": "თამბლერი გვერდითა სახელურით და FreeSip® თავსახურით.",
+        "en": "A tumbler with a side handle and the FreeSip® spout."
+      },
+      "description": {
+        "ka": "FreeSip® Tumbler დიდი თამბლერია გვერდითა სახელურით და მანქანის ჭიქის სადგამში ეტევა. იგივე FreeSip® თავსახური აქვს — დალევ საწრუპით ან ფართო ღიობიდან. თავსახურს ორმაგი ხრახნი აქვს, ამიტომ მარჯვენა ხელითაც მოხერხებულად დალევ და მარცხენითაც. სამშრიანი იზოლაცია სასმელს 24 საათი ცივად ინახავს.",
+        "en": "The FreeSip® Tumbler is a large insulated tumbler with a side handle that still fits a car's cup holder. It has the same FreeSip® spout — sip through the straw or swig from the wide opening. The lid has a double thread, so it sits right for left- and right-handed drinking alike. Triple-layer insulation keeps a drink cold for 24 hours."
+      },
+      "features": [
+        {
+          "ka": "უჟანგავი ფოლადის კორპუსი სამშრიანი იზოლაციით",
+          "en": "Stainless-steel body with triple-layer insulation"
+        },
+        {
+          "ka": "მოხერხებული ერგონომიული გვერდითა სახელური",
+          "en": "Comfortable ergonomic side handle"
+        },
+        {
+          "ka": "ორმაგი ხრახნი თავსახურზე — მარჯვენა და მარცხენა ხელით დასალევად",
+          "en": "Double-threaded lid for left- and right-handed drinking"
+        },
+        {
+          "ka": "დაპატენტებული FreeSip® თავსახური ჩაშენებული საწრუპით — დალიე საწრუპით ან ფართო ღიობიდან",
+          "en": "Patented FreeSip® spout with a built-in straw: sip through the straw or swig from the wide opening"
+        },
+        {
+          "ka": "თავსახური არ ჟონავს და ღილაკზე დაჭერით იხსნება",
+          "en": "Leak-proof lid that opens at the push of a button"
+        },
+        {
+          "ka": "ცალკე საკეტი, რომ სითხე შიგნით დარჩეს",
+          "en": "A dedicated lock that keeps liquids in"
+        },
+        {
+          "ka": "ეტევა ჭიქის სადგამში",
+          "en": "Fits cup holders"
+        },
+        {
+          "ka": "ფართო ყელი — ადვილად ირეცხება და ყინულიც ჩადის",
+          "en": "Wide opening for cleaning and for adding ice"
+        },
+        {
+          "ka": "BPA-ს, ტყვიისა და ფტალატების გარეშე",
+          "en": "Free of BPA, lead and phthalates"
+        },
+        {
+          "ka": "ორი ზომა: 30oz და 40oz",
+          "en": "Two sizes: 30oz and 40oz"
+        }
+      ],
+      "care": [
+        {
+          "ka": "თავსახური ჭურჭლის სარეცხ მანქანაში ირეცხება, კორპუსი — ხელით.",
+          "en": "The lid is dishwasher-safe; wash the body by hand."
+        }
+      ]
+    },
+    "freesip-twist": {
+      "tagline": {
+        "ka": "FreeSip® ხრახნიანი თავსახურით — ცხელი და გაზიანი სასმელისთვისაც.",
+        "en": "A FreeSip® with a twist-on lid — for hot and fizzy drinks too."
+      },
+      "description": {
+        "ka": "FreeSip® Twist-ს იგივე FreeSip® საწრუპიანი თავსახური აქვს, ოღონდ ხრახნით იკეტება, თვითონ კი ვიწრო და წაგრძელებულია — ადვილად ჩადის ჩანთაში. სასმელს 24 საათი ცივად ინახავს და, ჩვეულებრივი FreeSip®-ისგან განსხვავებით, ცხელი და გაზიანი სასმელისთვისაც გამოდგება.",
+        "en": "The FreeSip® Twist has the same FreeSip® spout with a built-in straw, but a lid that twists on and a slim shape that slips easily in and out of a bag. It keeps a drink cold for 24 hours and, unlike the regular FreeSip®, also takes hot and carbonated drinks."
+      },
+      "features": [
+        {
+          "ka": "უჟანგავი ფოლადის კორპუსი სამშრიანი იზოლაციით",
+          "en": "Stainless-steel body with triple-layer insulation"
+        },
+        {
+          "ka": "დაპატენტებული FreeSip® თავსახური ჩაშენებული საწრუპით — დალიე საწრუპით ან გადახრილი ბოთლიდან",
+          "en": "Patented FreeSip® spout with a built-in straw: sip through the straw or tilt back and swig"
+        },
+        {
+          "ka": "ხრახნიანი თავსახური, რომელიც არ ჟონავს",
+          "en": "Leak-proof twist-top lid"
+        },
+        {
+          "ka": "ცხელი, ცივი და გაზიანი სასმელისთვის",
+          "en": "Holds hot, cold and carbonated drinks"
+        },
+        {
+          "ka": "ასაწევი სატარებელი მარყუჟი",
+          "en": "Hinged carry loop"
+        },
+        {
+          "ka": "ეტევა ჭიქის სადგამების უმეტესობაში",
+          "en": "Fits most cup holders"
+        },
+        {
+          "ka": "BPA-ს, ტყვიისა და ფტალატების გარეშე",
+          "en": "Free of BPA, lead and phthalates"
+        },
+        {
+          "ka": "ორი ზომა: 18oz და 24oz",
+          "en": "Two sizes: 18oz and 24oz"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "18oz",
+            "en": "18oz"
+          },
+          "height": 10.7,
+          "diameter": 2.8
+        },
+        {
+          "label": {
+            "ka": "24oz",
+            "en": "24oz"
+          },
+          "height": 11.8,
+          "diameter": 2.9
+        }
+      ],
+      "care": [
+        {
+          "ka": "დაშალე ნაწილებად: მოხსენი თავსახური, შემდეგ დასალევი ნაწილი, და ამოიღე საწრუპი.",
+          "en": "Take it apart: twist off the lid, then the spout, and pull the straw out of the spout."
+        },
+        {
+          "ka": "თავსახურის შუაში ჩამკეტი მექანიზმია, რომელიც დასალევ ნაწილს ზუსტად ერგება. მოსახსნელად მოატრიალე და ძლიერად ამოქაჩე.",
+          "en": "In the middle of the lid sits a key mechanism that lines up with the spout. To remove it, twist it and pull hard."
+        },
+        {
+          "ka": "მოხსენი ჩამკეტი მექანიზმის გარშემო არსებული შუასადები, დასალევი ნაწილის რგოლისებრი შუასადები და სატარებელი მარყუჟი.",
+          "en": "Take out the gasket around the key mechanism and the ring gasket around the spout, and remove the carry loop."
+        },
+        {
+          "ka": "ჩამკეტი მექანიზმი, დასალევი ნაწილი, ორივე შუასადები და საწრუპი ჭურჭლის სარეცხი მანქანის დანა-ჩანგლის კალათაში ირეცხება.",
+          "en": "The key mechanism, the spout, both gaskets and the straw go in the dishwasher's cutlery basket."
+        },
+        {
+          "ka": "კორპუსი და თავსახური ხელით გარეცხე — ასე ზედაპირი იერს შეინარჩუნებს.",
+          "en": "Wash the body and the lid by hand to keep the finish."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "ცხელი სასმელის დალევა დამწვრობის რისკს შეიცავს: საწრუპით სითხე ბოთლის ძირიდან ამოდის, სადაც ის ჩვეულებრივ უფრო ცხელია, ვიდრე ზედაპირზე, და პირში ერთბაშად ბევრი ხვდება. არასდროს ჩაასხა ისეთი ცხელი სითხე, რომ დაგწვას.",
+          "en": "Drinking hot liquids carries a risk of injury: the straw draws a generous amount at once from the bottom of the bottle, where a hot liquid is usually hotter than at its surface. Never use it with liquid hot enough to scald."
+        },
+        {
+          "ka": "ცხელმა, გაზიანმა ან მალფუჭებადმა სითხემ შეიძლება ბოთლში წნევა გაზარდოს და გახსნისას გამოჟონოს ან ამოასხას. ყოველთვის ფრთხილად გახსენი.",
+          "en": "Hot, carbonated or perishable liquids can build up pressure in the bottle and may leak or spray when it is opened. Always open it with caution."
+        },
+        {
+          "ka": "ზომებში მითითებული დიამეტრი ბოთლის ძირისაა.",
+          "en": "The diameter given under dimensions is that of the base."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "რით განსხვავდება FreeSip®-ისგან?",
+            "en": "How is it different from the FreeSip®?"
+          },
+          "answer": {
+            "ka": "დასალევი ნაწილი იგივეა, ფორმა კი სხვა: Twist ვიწროა და ჩანთაში ადვილად ეტევა.",
+            "en": "The spout is the same, the shape is new: the Twist is slim and fits easily in a bag."
+          }
+        },
+        {
+          "question": {
+            "ka": "ჩაეტევა მანქანის ჭიქის სადგამში?",
+            "en": "Will it fit my car's cup holder?"
+          },
+          "answer": {
+            "ka": "ჭიქის სადგამების უმეტესობაში ადვილად ეტევა, მაგრამ ყველა მანქანა ერთნაირი არ არის — დასარწმუნებლად შეადარე ბოთლის ზომებს.",
+            "en": "It fits most cup holders with ease, but every car is different — compare with the bottle's dimensions to be sure."
+          }
+        }
+      ]
+    },
+    "kids-tumbler": {
+      "tagline": {
+        "ka": "ბავშვის ჭიქა მოსახსნელი საწრუპით — 3 წლიდან.",
+        "en": "A kids' cup with a removable straw — from age 3."
+      },
+      "description": {
+        "ka": "Kids' Tumbler საწრუპიანი ჭიქაა 3 წლიდან: ბავშვი მისგან ადვილად სვამს, სასმელი კი ძნელად იღვრება. არის ორი ზომა — 12oz და 15oz — და ორი მასალა: იზოლაციიანი უჟანგავი ფოლადი ან BPA-ს გარეშე პლასტმასი. საწრუპი მოსახსნელია და მრავალჯერადი.",
+        "en": "The Kids' Tumbler is a straw cup for ages 3 and up: easy for a child to drink from and resistant to spills. It comes in two sizes — 12oz and 15oz — and two materials: insulated stainless steel or BPA-free plastic. The straw comes out and can be used again and again."
+      },
+      "features": [
+        {
+          "ka": "ადვილია დასალევად",
+          "en": "Easy to sip from"
+        },
+        {
+          "ka": "ძნელად იღვრება",
+          "en": "Spill-resistant"
+        },
+        {
+          "ka": "მოსახსნელი, მრავალჯერადი საწრუპი",
+          "en": "Removable, reusable straw"
+        },
+        {
+          "ka": "ადვილად ირეცხება",
+          "en": "Easy to clean"
+        },
+        {
+          "ka": "იზოლაციიანი უჟანგავი ფოლადი ან პლასტმასი",
+          "en": "Insulated stainless steel or plastic"
+        },
+        {
+          "ka": "BPA-ს, ტყვიისა და ფტალატების გარეშე",
+          "en": "Free of BPA, lead and phthalates"
+        },
+        {
+          "ka": "3 წლიდან",
+          "en": "For ages 3 and up"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "ჭიქა, საწრუპის გარეშე",
+            "en": "Cup, without the straw"
+          },
+          "height": 5.4,
+          "diameter": 2.6
+        },
+        {
+          "label": {
+            "ka": "საწრუპით",
+            "en": "With the straw"
+          },
+          "height": 6.7
+        }
+      ],
+      "care": [
+        {
+          "ka": "თავსახური ჭურჭლის სარეცხ მანქანაში ირეცხება, ჭიქა — ხელით.",
+          "en": "The lid is dishwasher-safe; wash the cup by hand."
+        }
+      ]
+    },
+    "smoothsip-slider-with-handle": {
+      "tagline": {
+        "ka": "SmoothSip® Slider გვერდითა სახელურით.",
+        "en": "The SmoothSip® Slider with a side handle."
+      },
+      "description": {
+        "ka": "იგივე SmoothSip® Slider, ოღონდ გვერდითა სახელურით — უფრო მყარად დასაჭერად. გასაწევი საკეტით დაკეტილი თავსახური არ ჟონავს, სამშრიანი იზოლაცია კი ცხელ სასმელს 6 საათი ცხლად ინახავს. 24oz ზომა შორ გზაზეა მოსახერხებელი, 12oz — სამუშაო მაგიდასთან ან სახლში.",
+        "en": "The same SmoothSip® Slider with a side handle for a firmer grip. With the slider closed the lid does not leak, and triple-layer insulation keeps a hot drink hot for 6 hours. The 24oz suits long trips; the 12oz is for the desk or the sofa."
+      },
+      "features": [
+        {
+          "ka": "არ ჟონავს, როცა გასაწევი საკეტი დაკეტილია",
+          "en": "Leak-proof when the slider is closed"
+        },
+        {
+          "ka": "ჩაშენებული ერგონომიული გვერდითა სახელური",
+          "en": "Built-in ergonomic side handle"
+        },
+        {
+          "ka": "18/8 საკვები კლასის უჟანგავი ფოლადი სამშრიანი ვაკუუმური იზოლაციით",
+          "en": "18/8 food-grade stainless steel with triple-layer vacuum insulation"
+        },
+        {
+          "ka": "დაპატენტებული SmoothSip® დასალევი პირი",
+          "en": "Patented SmoothSip® spout"
+        },
+        {
+          "ka": "სწრაფად და ადვილად იშლება გასარეცხად",
+          "en": "Quick and easy to take apart for cleaning"
+        },
+        {
+          "ka": "BPA-ს, ტყვიისა და ფტალატების გარეშე",
+          "en": "Free of BPA, lead and phthalates"
+        },
+        {
+          "ka": "ორი ზომა: 12oz და 24oz",
+          "en": "Two sizes: 12oz and 24oz"
+        },
+        {
+          "ka": "ორი ვარიანტი: უჟანგავი ფოლადი ან კერამიკა",
+          "en": "Two versions: stainless steel or ceramic"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "12oz",
+            "en": "12oz"
+          },
+          "height": 5.91,
+          "diameter": 3.4
+        },
+        {
+          "label": {
+            "ka": "12oz — სახელურით",
+            "en": "12oz — with the handle"
+          },
+          "width": 4.97
+        },
+        {
+          "label": {
+            "ka": "24oz",
+            "en": "24oz"
+          },
+          "height": 8.13,
+          "diameter": 3.4
+        },
+        {
+          "label": {
+            "ka": "24oz — სახელურით",
+            "en": "24oz — with the handle"
+          },
+          "width": 4.99
+        }
+      ],
+      "care": [
+        {
+          "ka": "ყოველდღე გარეცხე საპნითა და წყლით.",
+          "en": "Wash it with soap and water every day."
+        },
+        {
+          "ka": "თავსახური, გასაწევი საკეტი და შუასადებები ჭურჭლის სარეცხ მანქანაში ირეცხება.",
+          "en": "The lid, the sliding lock and the gaskets are dishwasher-safe."
+        },
+        {
+          "ka": "ჭიქა ხელით გარეცხე — ასე ფერი და ზედაპირი უფრო დიდხანს შეინარჩუნებს იერს.",
+          "en": "Wash the cup by hand to keep its colour and finish for longer."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "24oz ყველა სტანდარტულ ჭიქის სადგამში ეტევა. 12oz ეტევა იმ სადგამებში, რომლებსაც შუაში ღიობი აქვს სახელურისთვის.",
+          "en": "The 24oz fits all standard cup holders. The 12oz fits cup holders that are open in the middle, where the handle needs room."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "რით განსხვავდება ჩვეულებრივი SmoothSip® Slider-ისგან?",
+            "en": "How does it differ from the regular SmoothSip® Slider?"
+          },
+          "answer": {
+            "ka": "ყველაფერი იგივეა: სამშრიანი იზოლაცია, გაჟონვისგან დაცული თავსახური და გასაწევი საკეტი. ემატება მხოლოდ ჩაშენებული ერგონომიული სახელური.",
+            "en": "Everything is the same — triple-layer insulation, the leak-proof lid and the slider — plus a built-in ergonomic handle."
+          }
+        },
+        {
+          "question": {
+            "ka": "რომელი ავირჩიო — სახელურიანი თუ უსახელურო?",
+            "en": "Which should I choose — with a handle or without?"
+          },
+          "answer": {
+            "ka": "სახელურიანი 24oz შორ გზაზეა კარგი: მეტი ეტევა და ჭიქის სადგამში ადვილად ჯდება. სახელურიანი 12oz მაგიდასთან ან დივანზე დასალევადაა. უსახელურო Slider ნებისმიერ ჭიქის სადგამში ეტევა და სულ გზაში მყოფისთვისაა.",
+            "en": "The handled 24oz is the one for long hauls: it holds more and sits easily in a cup holder. The handled 12oz is for coffee at the desk or on the sofa. The Slider without a handle fits any cup holder and suits those always on the go."
+          }
+        }
+      ]
+    },
+    "smoothsip-slider": {
+      "tagline": {
+        "ka": "თერმოჭიქა გასაწევი საკეტით — დაკეტილი არ ჟონავს.",
+        "en": "An insulated mug with a slider lock — leak-proof when closed."
+      },
+      "description": {
+        "ka": "SmoothSip® Slider თერმოჭიქაა ყავისთვის, ჩაისთვის და ცივი სასმელისთვის. თავსახურზე გასაწევი საკეტი აქვს: როცა ბოლომდეა დაკეტილი, ჭიქა არ ჟონავს. სამშრიანი ვაკუუმური იზოლაცია სასმელს უფრო დიდხანს ინახავს ცხლად ან ცივად, ჭიქა კი ჭიქის სადგამში ეტევა.",
+        "en": "The SmoothSip® Slider is an insulated mug for coffee, tea and cold drinks. Its lid has a sliding lock: with the slider fully closed, the mug does not leak. Triple-layer vacuum insulation keeps a drink hot or cold for longer, and the mug fits cup holders."
+      },
+      "features": [
+        {
+          "ka": "არ ჟონავს, როცა გასაწევი საკეტი დაკეტილია",
+          "en": "Leak-proof when the slider is closed"
+        },
+        {
+          "ka": "18/8 საკვები კლასის უჟანგავი ფოლადი სამშრიანი ვაკუუმური იზოლაციით",
+          "en": "18/8 food-grade stainless steel with triple-layer vacuum insulation"
+        },
+        {
+          "ka": "დაპატენტებული SmoothSip® დასალევი პირი",
+          "en": "Patented SmoothSip® spout"
+        },
+        {
+          "ka": "ეტევა ჭიქის სადგამში",
+          "en": "Fits cup holders"
+        },
+        {
+          "ka": "სწრაფად და ადვილად იშლება გასარეცხად",
+          "en": "Quick and easy to take apart for cleaning"
+        },
+        {
+          "ka": "BPA-ს, ტყვიისა და ფტალატების გარეშე",
+          "en": "Free of BPA, lead and phthalates"
+        },
+        {
+          "ka": "ორი ზომა: 12oz და 20oz",
+          "en": "Two sizes: 12oz and 20oz"
+        },
+        {
+          "ka": "ორი ვარიანტი: უჟანგავი ფოლადი ან კერამიკა",
+          "en": "Two versions: stainless steel or ceramic"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "12oz",
+            "en": "12oz"
+          },
+          "height": 5.91,
+          "diameter": 3.4
+        },
+        {
+          "label": {
+            "ka": "20oz",
+            "en": "20oz"
+          },
+          "height": 8.13,
+          "diameter": 3.4
+        }
+      ],
+      "care": [
+        {
+          "ka": "ყოველდღე გარეცხე საპნითა და წყლით.",
+          "en": "Wash it with soap and water every day."
+        },
+        {
+          "ka": "თავსახური, გასაწევი საკეტი და შუასადებები ჭურჭლის სარეცხ მანქანაში ირეცხება.",
+          "en": "The lid, the sliding lock and the gaskets are dishwasher-safe."
+        },
+        {
+          "ka": "ჭიქა ხელით გარეცხე — ასე ფერი და ზედაპირი უფრო დიდხანს შეინარჩუნებს იერს.",
+          "en": "Wash the cup by hand to keep its colour and finish for longer."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "ნამდვილად არ ჟონავს?",
+            "en": "Is it really leak-proof?"
+          },
+          "answer": {
+            "ka": "არ ჟონავს: როცა გასაწევი საკეტი ბოლომდეა დაკეტილი, სასმელი ჭიქაში რჩება.",
+            "en": "Yes — once the slider is in its fully locked position, the drink stays in the mug."
+          }
+        },
+        {
+          "question": {
+            "ka": "რით განსხვავდება სახელურიანი ვერსიისგან?",
+            "en": "How does it differ from the version with a handle?"
+          },
+          "answer": {
+            "ka": "სახელურიანს იგივე იზოლაცია, თავსახური და გასაწევი საკეტი აქვს, ოღონდ ჩაშენებული ერგონომიული სახელურითაა და 12oz და 24oz ზომებში გამოდის. უსახელურო Slider ნებისმიერ ჭიქის სადგამში ეტევა და გზაში უფრო მოსახერხებელია.",
+            "en": "The handled one has the same insulation, lid and slider, with a built-in ergonomic handle, and comes in 12oz and 24oz. The Slider without a handle fits any cup holder and is the one for being on the go."
+          }
+        }
+      ]
+    },
+    "smoothsip": {
+      "tagline": {
+        "ka": "თერმოჭიქა ცხელი და ცივი სასმელისთვის, შხეფებისგან დაცული თავსახურით.",
+        "en": "An insulated mug for hot and cold drinks, with a splash-resistant lid."
+      },
+      "description": {
+        "ka": "SmoothSip® თერმოჭიქაა ცხელი და ცივი სასმელისთვის. საწრუპი არ აქვს: დასალევი პირი ღია რჩება, თავსახური კი შხეფების უმეტესობისგან გიცავს — მაგრამ გაჟონვისგან დაცული არ არის. ცივ სასმელს 24 საათამდე ცივად ინახავს, ცხელს — 6 საათამდე ცხლად, და ჭიქის სადგამში ეტევა.",
+        "en": "The SmoothSip® is an insulated mug for hot and cold drinks. It has no straw: the spout stays open, and the lid guards against most splashes — but it is not leak-proof. It keeps a cold drink cold for up to 24 hours and a hot one hot for up to 6, and it fits cup holders."
+      },
+      "features": [
+        {
+          "ka": "დაპატენტებული SmoothSip® დასალევი პირი, საწრუპის გარეშე",
+          "en": "Patented SmoothSip® spout, without a straw"
+        },
+        {
+          "ka": "შხეფებისგან დაცული თავსახური",
+          "en": "Splash-resistant lid"
+        },
+        {
+          "ka": "იზოლაციიანი უჟანგავი ფოლადი",
+          "en": "Insulated stainless steel"
+        },
+        {
+          "ka": "ეტევა ჭიქის სადგამში",
+          "en": "Fits cup holders"
+        },
+        {
+          "ka": "BPA-ს, ტყვიისა და ფტალატების გარეშე",
+          "en": "Free of BPA, lead and phthalates"
+        },
+        {
+          "ka": "ორი ზომა: 10oz და 20oz",
+          "en": "Two sizes: 10oz and 20oz"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "20oz",
+            "en": "20oz"
+          },
+          "height": 7.72,
+          "diameter": 3.73
+        },
+        {
+          "label": {
+            "ka": "20oz — ძირი",
+            "en": "20oz — base"
+          },
+          "diameter": 2.63
+        }
+      ],
+      "care": [
+        {
+          "ka": "თავსახური ჭურჭლის სარეცხ მანქანაში ირეცხება.",
+          "en": "The lid is dishwasher-safe."
+        },
+        {
+          "ka": "ჭიქა ხელით გარეცხე: მანქანაში რეცხვაც შეიძლება, მაგრამ ხელით რეცხვისას ზედაპირი იერს უკეთ ინარჩუნებს.",
+          "en": "Wash the cup by hand: it can go in the dishwasher, but hand washing keeps its finish."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "დასალევი პირი არ იკეტება და ჭიქა გაჟონვისგან დაცული არ არის.",
+          "en": "The spout does not close, and the mug is not leak-proof."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "იკეტება დასალევი პირი?",
+            "en": "Does the spout close?"
+          },
+          "answer": {
+            "ka": "არა. ეს საწრუპის გარეშე, ღია დასალევი პირია; თავსახური შხეფების უმეტესობისგან გიცავს.",
+            "en": "No. This strawless spout stays open; the lid protects you from most splashing."
+          }
+        }
+      ]
+    },
+    "holiday-collection": {
+      "tagline": {
+        "ka": "სადღესასწაულო დიზაინები FreeSip®-ზე, Sway-სა და SmoothSip® Slider-ზე.",
+        "en": "Holiday designs on the FreeSip®, the Sway and the SmoothSip® Slider."
+      },
+      "description": {
+        "ka": "Holiday Collection Owala-ს სადღესასწაულო კოლექციაა: ხუთი განსხვავებული დიზაინი, თითო თავისი სადღესასწაულო განწყობით: Golden Eclipse, Poinsettia, Wintergreen, Sew Merry და Snow Petal. დიზაინები სამ მოდელზეა: 24oz FreeSip®, 30oz FreeSip® Sway და 20oz SmoothSip® Slider. აირჩიე სტილი, და ქვემოთ იმ მოდელის დეტალებს ნახავ.",
+        "en": "The Holiday Collection is Owala's festive range: five different designs — Golden Eclipse, Poinsettia, Wintergreen, Sew Merry and Snow Petal — each with a holiday mood of its own. They come on three models: the 24oz FreeSip®, the 30oz FreeSip® Sway and the 20oz SmoothSip® Slider. Pick a style, and the details of that model are shown below."
+      },
+      "features": []
+    },
+    "disney-princess-collection": {
+      "tagline": {
+        "ka": "Disney-ს პრინცესების დიზაინები 24oz FreeSip®-ზე.",
+        "en": "Disney Princess designs on the 24oz FreeSip®."
+      },
+      "description": {
+        "ka": "კოლექციაში ექვსი დიზაინია Disney-ს პრინცესების მიხედვით: Rapunzel, Ariel, Cinderella, Belle, Moana და Tiana. ყველა 24oz FreeSip®-ია — უჟანგავი ფოლადის თერმობოთლი, რომლიდანაც საწრუპითაც დალევ და ფართო ღიობიდანაც. თავსახური ღილაკზე დაჭერით იხსნება, დაკეტილი კი არ ჟონავს.",
+        "en": "The collection has six designs after Disney's princesses: Rapunzel, Ariel, Cinderella, Belle, Moana and Tiana. Each is a 24oz FreeSip® — an insulated stainless-steel bottle to drink from through the straw or from the wide opening. The lid opens at the push of a button and does not leak when closed."
+      },
+      "features": []
+    },
+    "spring-revival": {
+      "tagline": {
+        "ka": "სეზონის ფერი: გაზაფხული.",
+        "en": "The colour of the season: spring."
+      },
+      "description": {
+        "ka": "Spring Revival Owala-ს „სეზონის ფერია“: ერთი ფერი, გაზაფხულის ყვავილებიდან შერჩეული. ამ ფერში გამოვიდა ოთხი მოდელი: 24oz FreeSip®, FreeSip® Sway (30oz და 40oz), 40oz FreeSip® Tumbler და 40oz Tumbler.",
+        "en": "Spring Revival is one of Owala's \"colours of the season\": a single monochrome shade picked from spring's blooms. Four models came in it: the 24oz FreeSip®, the FreeSip® Sway (30oz and 40oz), the 40oz FreeSip® Tumbler and the 40oz Tumbler."
+      },
+      "features": []
+    },
+    "summer-paradise": {
+      "tagline": {
+        "ka": "სეზონის ფერი: ზაფხული.",
+        "en": "The colour of the season: summer."
+      },
+      "description": {
+        "ka": "Summer Paradise Owala-ს ზაფხულის „სეზონის ფერია“ — უკაცრიელი კუნძულის უდარდელი განწყობით. ამ ფერში გამოვიდა სამი მოდელი: FreeSip® (24oz და 40oz), FreeSip® Sway (30oz და 40oz) და 40oz Tumbler.",
+        "en": "Summer Paradise is Owala's \"colour of the season\" for summer, with the carefree mood of a desert island. Three models came in it: the FreeSip® (24oz and 40oz), the FreeSip® Sway (30oz and 40oz) and the 40oz Tumbler."
+      },
+      "features": []
+    },
+    "great-american-road-trip": {
+      "tagline": {
+        "ka": "ეროვნული პარკების დიზაინები 24oz FreeSip®-ზე.",
+        "en": "National-park designs on the 24oz FreeSip®."
+      },
+      "description": {
+        "ka": "Great American Road Trip ამერიკის ეროვნული პარკებით შთაგონებული კოლექციაა. ორი დიზაინია: Great Smoky Mountains და Grand Canyon. ორივე 24oz FreeSip®-ზეა — უჟანგავი ფოლადის თერმობოთლზე, რომელიც არ ჟონავს და რომლიდანაც საწრუპითაც დალევ და ფართო ღიობიდანაც.",
+        "en": "Great American Road Trip is a collection inspired by America's national parks. It has two designs — Great Smoky Mountains and Grand Canyon — both on the 24oz FreeSip®: an insulated stainless-steel bottle that does not leak and can be drunk from through the straw or from the wide opening."
+      },
+      "features": []
+    },
+    "finders-keepers": {
+      "tagline": {
+        "ka": "Owala-ს წინა წლების დიზაინები — ბოლო ეგზემპლარები.",
+        "en": "Designs from Owala's past — the last ones left."
+      },
+      "description": {
+        "ka": "Finders Keepers Owala-ს არქივია: წინა წლების დიზაინები, რომელთა პოვნა სხვაგან უკვე ძნელია. ეს ბოლო ეგზემპლარებია — ბოთლები, რომლებსაც Owala რეზერვად ინახავდა. ცხრა დიზაინია ორ მოდელზე: FreeSip® (24oz და 32oz) და 40oz Tumbler.",
+        "en": "Finders Keepers is Owala's archive: designs from past years that are hard to find anywhere else by now. These are the very last ones — bottles Owala had kept in reserve. There are nine designs on two models: the FreeSip® (24oz and 32oz) and the 40oz Tumbler."
+      },
+      "features": [],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "40oz Tumbler",
+            "en": "40oz Tumbler"
+          },
+          "height": 10.37,
+          "diameter": 2.92
+        }
+      ],
+      "notes": [
+        {
+          "ka": "40oz Tumbler FreeSip® არ არის: ეს იზოლაციიანი უჟანგავი ფოლადის თამბლერია მოსახსნელი, მრავალჯერადი საწრუპით. მისი თავსახური შხეფებისგან გიცავს, მაგრამ გაჟონვისგან დაცული არ არის.",
+          "en": "The 40oz Tumbler is not a FreeSip®: it is an insulated stainless-steel tumbler with a removable, reusable straw. Its lid is splash-resistant, not leak-proof."
+        }
+      ]
+    },
+    "sun-day-collapsible-tote": {
+      "tagline": {
+        "ka": "34-ლიტრიანი ჩანთა, რომელიც ბრტყლად იკეცება და ჩემოდანში ეტევა.",
+        "en": "A 34-litre tote you can fold flat and pack in a suitcase."
+      },
+      "description": {
+        "ka": "The Sun-Day Collapsible Tote დიდი ჩანთაა, რომელიც რამდენიმე წამში ბრტყლად იკეცება. დაკეცილი ჩვეულებრივ ჩემოდანში ეტევა, შესაძლოა ხელბარგის ჩემოდანშიც, და მანქანაში ან სახლშიც ადვილად ინახება. გასაშლელად საკმარისია ძირის ჩასმა. ჩანთის კორპუსი წყალგაუმტარი EVA-სგან არის დამზადებული, სახელურები რბილია; თან მოჰყვება რეგულირებადი მხრის ღვედი და პატარა ჩანთა წვრილმანებისთვის.",
+        "en": "The Sun-Day Collapsible Tote is a big bag that can be folded flat in a few seconds. Folded, it fits in a standard suitcase, possibly even a carry-on, and is easy to keep in the car or at home. To set it up, you only need to snap the base in. The body is made of waterproof EVA and the handles are soft; an adjustable shoulder strap and a pouch for small things come with it."
+      },
+      "features": [
+        {
+          "ka": "რამდენიმე წამში ბრტყლად იკეცება",
+          "en": "Takes a few seconds to fold flat"
+        },
+        {
+          "ka": "დაკეცილი ჩანთა თასმით იკვრება",
+          "en": "A strap holds the folded bag together"
+        },
+        {
+          "ka": "მსუბუქია და სამოგზაუროდ ადვილად ჩაილაგება",
+          "en": "Light and easy to pack for a trip"
+        },
+        {
+          "ka": "სამნაირად ტარდება: ხელით, მხარზე ან ტანზე ირიბად გადაკიდებული",
+          "en": "Carried three ways: by hand, on the shoulder or across the body"
+        },
+        {
+          "ka": "შეხებით რბილი სახელურები და რეგულირებადი მხრის ღვედი",
+          "en": "Handles that are soft to the touch and an adjustable shoulder strap"
+        },
+        {
+          "ka": "სახელურებიც და მხრის ღვედიც მთლიანად იხსნება — საფუძვლიანად გასაწმენდად ან უფრო სადა იერისთვის",
+          "en": "Handles and shoulder strap both come off completely, for a deeper clean or a plainer look"
+        },
+        {
+          "ka": "კორპუსიც და რბილი სახელურებიც შეიძლება დასველდეს",
+          "en": "The body and the soft handles can both get wet"
+        },
+        {
+          "ka": "წყალგამძლე პატარა ჩანთა წვრილმანებისთვის",
+          "en": "Water-resistant pouch for small things"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "გაშლილი",
+            "en": "Unfolded"
+          },
+          "width": 19.96,
+          "height": 14,
+          "depth": 9.5
+        },
+        {
+          "label": {
+            "ka": "დაკეცილი",
+            "en": "Folded flat"
+          },
+          "width": 17.75,
+          "height": 14,
+          "depth": 3.5
+        }
+      ],
+      "specs": [
+        {
+          "name": {
+            "ka": "ტევადობა",
+            "en": "Capacity"
+          },
+          "value": {
+            "ka": "34 ლ",
+            "en": "34 L"
+          }
+        },
+        {
+          "name": {
+            "ka": "მასალა",
+            "en": "Material"
+          },
+          "value": {
+            "ka": "EVA",
+            "en": "EVA"
+          }
+        }
+      ],
+      "care": [
+        {
+          "ka": "სწრაფად გასაწმენდად საკმარისია, კორპუსს წყალი გადაავლო.",
+          "en": "Running water over the body of the bag is enough for a quick clean."
+        },
+        {
+          "ka": "სახელურები, ღვედი და ძნელად მოსაშორებელი ლაქები გაწმინდე თბილი წყლითა და ცოტაოდენი რბილი საპნით.",
+          "en": "Clean the handles, the strap and any hard-to-shift stain with warm water and a small amount of mild soap."
+        },
+        {
+          "ka": "აბრაზიული საწმენდი საშუალებები არ გამოიყენო.",
+          "en": "Do not use abrasive cleaners."
+        },
+        {
+          "ka": "შენახვამდე ბოლომდე გააშრე.",
+          "en": "Let it dry completely before you put it away."
+        },
+        {
+          "ka": "შეინახე გრილ, მშრალ ადგილას; ძალიან მაღალ ან ძალიან დაბალ ტემპერატურას მოარიდე.",
+          "en": "Keep it somewhere cool and dry, away from extreme temperatures."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "ჩანთაში 40 ფუნტზე (დაახლოებით 18 კგ) მეტ ტვირთს ნუ ჩადებ; წონა რაც შეიძლება თანაბრად გაანაწილე.",
+          "en": "Do not put more than 40 lbs (about 18 kg) in the bag, and spread the weight as evenly as you can."
+        },
+        {
+          "ka": "წინა მხარეს მიკერებული გრძელი ვერტიკალური თასმები მოსახსნელი არ არის.",
+          "en": "The long vertical strips of webbing sewn onto the front are not meant to be removed."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "რა ჩაეტევა ჩანთაში?",
+            "en": "What can I fit in the bag?"
+          },
+          "answer": {
+            "ka": "დაახლოებით ექვსი პლაჟის პირსახოცი, ან დაახლოებით სამი პარკი სურსათი, ან ორი საზამთრო, ან სამი ხელი გამოსაცვლელი ტანსაცმელი, ან იოგის ორი ხალიჩა ბლოკებითა და თასმებით.",
+            "en": "About six beach towels, or about three bags of groceries, or two watermelons, or three changes of clothes, or two yoga mats with their blocks and straps."
+          }
+        },
+        {
+          "question": {
+            "ka": "როგორ გავშალო და როგორ დავკეცო?",
+            "en": "How do I unfold the bag and fold it again?"
+          },
+          "answer": {
+            "ka": "ჯერ მოხსენი თასმა, რომელიც წებოვანი შესაკრავით იკვრება, და გარე თასმების ქვემოდან ძირი გამოაცურე. ძირი ჩანთაში ლოგოთი ქვემოთ ჩადე და ყველა მხარეს მაგრად დააჭირე, სანამ ტკაცუნით არ ჩაჯდება. დასაკეცად იგივე უკუღმა გააკეთე.",
+            "en": "First undo the hook-and-loop strap and pull the base out from under the outer straps. Set the base inside the bag, logo side down, and push hard on every side of it until it clicks in. To fold the bag, do the same in reverse."
+          }
+        },
+        {
+          "question": {
+            "ka": "რა მასალაა EVA?",
+            "en": "What kind of material is EVA?"
+          },
+          "answer": {
+            "ka": "EVA პლასტმასია, თუმცა შეხებით რეზინს უფრო ჰგავს; მსუბუქი და თან გამძლეა. წყალს არ ატარებს, ამიტომ ადვილად იწმინდება, შხეფები და დაღვრილი სითხე კი არაფერს აკლებს.",
+            "en": "EVA is a plastic, although to the touch it is closer to rubber; it is light and yet durable. Water does not pass through it, so it is easy to clean, and splashes and spills do it no harm."
+          }
+        }
+      ]
+    },
+    "sun-day-tote": {
+      "tagline": {
+        "ka": "34-ლიტრიანი ჩანთა წყალგაუმტარი EVA-სგან, რბილი სახელურებით.",
+        "en": "A 34-litre tote in waterproof EVA with soft handles."
+      },
+      "description": {
+        "ka": "The Sun-Day Tote დიდი ჩანთაა, რომელშიც მთელი დღის სამყოფი ნივთები ეტევა — პლაჟზე, აუზზე, ბაზარში თუ გზაში წასაღებად. ჩანთის კორპუსი წყალგაუმტარი EVA-სგან არის ჩამოსხმული, ამიტომ დასველების არ ეშინია და წყლით ადვილად ირეცხება. რბილი სახელურებით ხელში დაიჭერ, მოსახსნელი, რეგულირებადი ღვედით კი მხარზე გადაიკიდებ. წვრილმანებისთვის თან მოჰყვება მოსახსნელი პატარა ჩანთა.",
+        "en": "The Sun-Day Tote is a big bag with room for a whole day's things — for the beach, the pool, the market or the road. Its body is moulded from waterproof EVA, so it does not mind getting wet and is easy to wash with water. You can hold it by the soft handles or sling it over the shoulder on the detachable, adjustable strap. For small things it comes with a little removable pouch."
+      },
+      "features": [
+        {
+          "ka": "შეხებით რბილი, მოკლე სახელურები ხელით სატარებლად",
+          "en": "Short handles, soft to the touch, for carrying by hand"
+        },
+        {
+          "ka": "მოსახსნელი, რეგულირებადი მხრის ღვედი",
+          "en": "Detachable, adjustable shoulder strap"
+        },
+        {
+          "ka": "კორპუსიც და რბილი სახელურებიც შეიძლება დასველდეს",
+          "en": "The body and the soft handles can both get wet"
+        },
+        {
+          "ka": "მოსახსნელი, წყალგამძლე პატარა ჩანთა ტელეფონის, საფულის, გასაღებისა და სხვა წვრილმანისთვის",
+          "en": "Removable water-resistant pouch for a phone, wallet, keys and other small things"
+        },
+        {
+          "ka": "განზრახ დამატებულ PFAS-ს არ შეიცავს",
+          "en": "Contains no intentionally added PFAS"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "ჩანთა",
+            "en": "Tote"
+          },
+          "width": 19.96,
+          "height": 14,
+          "depth": 9.5
+        }
+      ],
+      "specs": [
+        {
+          "name": {
+            "ka": "ტევადობა",
+            "en": "Capacity"
+          },
+          "value": {
+            "ka": "34 ლ",
+            "en": "34 L"
+          }
+        },
+        {
+          "name": {
+            "ka": "მასალა",
+            "en": "Material"
+          },
+          "value": {
+            "ka": "EVA",
+            "en": "EVA"
+          }
+        }
+      ],
+      "care": [
+        {
+          "ka": "სწრაფად გასაწმენდად საკმარისია, კორპუსს წყალი გადაავლო.",
+          "en": "Running water over the body of the bag is enough for a quick clean."
+        },
+        {
+          "ka": "სახელურები, ღვედი და ძნელად მოსაშორებელი ლაქები გაწმინდე თბილი წყლითა და ცოტაოდენი რბილი საპნით.",
+          "en": "Clean the handles, the strap and any hard-to-shift stain with warm water and a small amount of mild soap."
+        },
+        {
+          "ka": "აბრაზიული საწმენდი საშუალებები არ გამოიყენო.",
+          "en": "Do not use abrasive cleaners."
+        },
+        {
+          "ka": "ყოველი გამოყენების შემდეგ გააშრე, მით უმეტეს, თუ მარილიანი წყალი მოხვდა — ასე ობი არ მოეკიდება.",
+          "en": "Dry it after every use, all the more if salt water has got on it — that keeps mould away."
+        },
+        {
+          "ka": "შენახვამდე ბოლომდე გააშრე.",
+          "en": "Let it dry completely before you put it away."
+        },
+        {
+          "ka": "შეინახე გრილ, მშრალ ადგილას; ძალიან მაღალ ან ძალიან დაბალ ტემპერატურას მოარიდე.",
+          "en": "Keep it somewhere cool and dry, away from extreme temperatures."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "ჩანთაში 40 ფუნტზე (დაახლოებით 18 კგ) მეტ ტვირთს ნუ ჩადებ; წონა რაც შეიძლება თანაბრად გაანაწილე.",
+          "en": "Do not put more than 40 lbs (about 18 kg) in the bag, and spread the weight as evenly as you can."
+        },
+        {
+          "ka": "ეს ვერსია არ იკეცება და მისი სახელურები არ იხსნება. მოსახსნელი სახელურები მხოლოდ The Sun-Day Collapsible Tote-ს აქვს.",
+          "en": "This version does not fold, and its handles do not come off. Only The Sun-Day Collapsible Tote has removable handles."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "რა ჩაეტევა ჩანთაში?",
+            "en": "What can I fit in the bag?"
+          },
+          "answer": {
+            "ka": "დაახლოებით ექვსი პლაჟის პირსახოცი, ან დაახლოებით სამი პარკი სურსათი, ან ორი საზამთრო, ან ორი-სამი ხელი გამოსაცვლელი ტანსაცმელი, ან იოგის ორი ხალიჩა ბლოკებითა და თასმებით.",
+            "en": "About six beach towels, or about three bags of groceries, or two watermelons, or two or three changes of clothes, or two yoga mats with their blocks and straps."
+          }
+        },
+        {
+          "question": {
+            "ka": "რა მასალაა EVA?",
+            "en": "What kind of material is EVA?"
+          },
+          "answer": {
+            "ka": "EVA პლასტმასია, თუმცა შეხებით რეზინს უფრო ჰგავს; მსუბუქი და თან გამძლეა. წყალს არ ატარებს, ამიტომ ადვილად იწმინდება, შხეფები და დაღვრილი სითხე კი არაფერს აკლებს.",
+            "en": "EVA is a plastic, although to the touch it is closer to rubber; it is light and yet durable. Water does not pass through it, so it is easy to clean, and splashes and spills do it no harm."
+          }
+        }
+      ]
+    },
+    "all-day": {
+      "tagline": {
+        "ka": "3,5-ლიტრიანი გადასაკიდი ჩანთა ბოთლის ფარული განყოფილებით.",
+        "en": "A 3.5-litre crossbody bag with a hidden bottle compartment."
+      },
+      "description": {
+        "ka": "The All-Day Crossbody გადასაკიდი ჩანთაა, რომელშიც ბოთლსაც თავისი ადგილი აქვს — ცალკე, ფარული განყოფილება. გამოგადგება მაშინ, როცა სახლიდან დიდი ხნით გადიხარ: ნახევარდღიან ლაშქრობაზე, მთელი დღის მუსიკალურ ფესტივალზე ან გასართობ პარკში. აუცილებელი ნივთები ჯიბეებშია დალაგებული, ხელები კი თავისუფალი გრჩება.",
+        "en": "The All-Day Crossbody is a bag that gives your bottle a place of its own — a separate, hidden compartment. It comes in useful when you are away from home for a long while: on a hike that takes half the day, at a music festival that lasts all day or at a theme park. The essentials stay sorted in its pockets, and your hands stay free."
+      },
+      "features": [
+        {
+          "ka": "ბოთლის ფარული განყოფილება — ბოთლი საიმედოდ დევს და ხელს არ გიშლის",
+          "en": "Hidden bottle compartment — the bottle sits securely and does not get in your way"
+        },
+        {
+          "ka": "მთავარი განყოფილება გაყოფილი ბადისებრი ჯიბით",
+          "en": "Main compartment with a divided mesh pocket"
+        },
+        {
+          "ka": "წინა ჯიბე გასაღების სამაგრით — ხშირად საჭირო ნივთებისთვის",
+          "en": "Front pocket with a clip for your keys, for the things you reach for most"
+        },
+        {
+          "ka": "უკანა მხარეს ფარული ჯიბე ელვა-შესაკრავით",
+          "en": "Concealed zip pocket at the back"
+        },
+        {
+          "ka": "შეხებით რბილი, რეგულირებადი ღვედი",
+          "en": "Adjustable strap that is soft to the touch"
+        },
+        {
+          "ka": "პარაკორდის მოქნილი მარყუჟები, რომ ჩანთა ტანზე ბუნებრივად მოგერგოს",
+          "en": "Paracord loops with some give, so the bag sits naturally on the body"
+        },
+        {
+          "ka": "მასალა წყალს განიზიდავს და ადვილად იწმინდება — შხეფებისა და დაღვრილი სითხის უმეტესობა ზედ არ რჩება",
+          "en": "Material that repels water and wipes clean — most of what is splashed or spilt on it does not cling"
+        },
+        {
+          "ka": "მინიმალისტური ფურნიტურა და დეტალები — სადა იერისთვის",
+          "en": "Understated hardware and trims for a clean look"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "ჩანთა",
+            "en": "Bag"
+          },
+          "width": 12.4,
+          "height": 6.4,
+          "depth": 3.7
+        },
+        {
+          "label": {
+            "ka": "ღვედი ტარებისას — უმოკლესი",
+            "en": "Strap when worn — shortest"
+          },
+          "length": 38.5
+        },
+        {
+          "label": {
+            "ka": "ღვედი ტარებისას — უგრძესი",
+            "en": "Strap when worn — longest"
+          },
+          "length": 60
+        }
+      ],
+      "specs": [
+        {
+          "name": {
+            "ka": "ტევადობა",
+            "en": "Capacity"
+          },
+          "value": {
+            "ka": "3,5 ლ",
+            "en": "3.5 L"
+          }
+        },
+        {
+          "name": {
+            "ka": "გარე მასალა",
+            "en": "Outer shell"
+          },
+          "value": {
+            "ka": "პოლიესტერი",
+            "en": "Polyester"
+          }
+        },
+        {
+          "name": {
+            "ka": "მასალის ვარიანტები",
+            "en": "Material options"
+          },
+          "value": {
+            "ka": "Smooth Weave, Ripstop",
+            "en": "Smooth Weave, Ripstop"
+          }
+        }
+      ],
+      "care": [
+        {
+          "ka": "დასვრილი ადგილი გაწმინდე თბილი წყლითა და რბილი საპნით.",
+          "en": "Clean dirty spots with warm water and a mild soap."
+        },
+        {
+          "ka": "თუ ლაქა ძნელად ამოდის, შეგიძლია სცადო მათეთრებლის არშემცველი ლაქის ამომყვანი ფანქარი, სარეცხისთვის განკუთვნილი ნაზი ლაქის ამომყვანი ან მაკიაჟის მოსაშორებელი ნაზი საშუალება.",
+          "en": "If a stain will not come out, you can try a stain-remover stick that contains no bleach, a gentle laundry stain remover or a gentle make-up remover."
+        },
+        {
+          "ka": "არ გამოიყენო მათეთრებელი ან აბრაზიული საწმენდი საშუალება.",
+          "en": "Do not use bleach or abrasive cleaners."
+        },
+        {
+          "ka": "ბრტყლად დადე და ჰაერზე გააშრე.",
+          "en": "Lay it flat and let it dry in the air."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "ბოთლის განყოფილებაში ეტევა ბოთლი, რომელიც 32oz FreeSip®-ზე ან 30oz FreeSip® Sway-ზე დიდი არ არის.",
+          "en": "The bottle compartment takes a bottle no larger than a 32oz FreeSip® or a 30oz FreeSip® Sway."
+        },
+        {
+          "ka": "ჩანთა წყალგაუმტარი არ არის: გარე მასალა სუსტ წვიმასა და შემთხვევით შხეფებს უძლებს.",
+          "en": "The bag is not waterproof: the outer shell copes with light rain and the odd splash."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "რა ეტევა ბოთლის გარდა?",
+            "en": "What fits besides the bottle?"
+          },
+          "answer": {
+            "ka": "აუცილებელი ნივთები — ტელეფონი, საფულე, გასაღები — და ცოტა მეტიც: მაგალითად, წასახემსებელი, მზისგან დამცავი კრემი ან პატარა ქოლგა.",
+            "en": "The essentials — phone, wallet, keys — and a little more: snacks, sunscreen or a small umbrella, for example."
+          }
+        },
+        {
+          "question": {
+            "ka": "როგორ ვატარო?",
+            "en": "How do I wear it?"
+          },
+          "answer": {
+            "ka": "ერთ მხარზე ირიბად გადაკიდებული ან წელზე შემორტყმული, წინ ან ზურგზე — როგორც შენთვის მოსახერხებელია.",
+            "en": "Across the body from one shoulder or fastened around the waist, at the front or at the back — whichever suits you."
+          }
+        }
+      ]
+    },
+    "daily": {
+      "tagline": {
+        "ka": "1-ლიტრიანი გადასაკიდი ჩანთა კარაბინით, რომელზეც ბოთლი ეკიდება.",
+        "en": "A 1-litre crossbody bag with a carabiner to hang your bottle from."
+      },
+      "description": {
+        "ka": "The Daily Crossbody გადასაკიდი ჩანთაა მხოლოდ აუცილებელი ნივთებისთვის. ბოთლი ჩანთის კარაბინზე ეკიდება — ხელები თავისუფალი გრჩება, წყალი კი ხელის გაწვდენაზეა. გამოგადგება ქალაქში სეირნობისას, ვარჯიშზე ან შაბათ-კვირის მოკლე ლაშქრობაზე.",
+        "en": "The Daily Crossbody is a bag for just the essentials. The bottle hangs from the bag's own carabiner, so your hands stay free and your water stays close at hand. It suits a walk around town, a workout class or a short weekend hike."
+      },
+      "features": [
+        {
+          "ka": "ჩანთაზე დამაგრებული კარაბინი ბოთლის ჩამოსაკიდებლად",
+          "en": "Carabiner built into the bag for hanging your bottle"
+        },
+        {
+          "ka": "გაყოფილი ბადისებრი ჯიბე, ელვა-შესაკრავიანი ჯიბეები და გასაღების სამაგრი — წვრილმანებისთვის",
+          "en": "A divided mesh pocket, zip pockets and a key clip for small items"
+        },
+        {
+          "ka": "უკანა მხარეს ფარული ჯიბე ელვა-შესაკრავით — იმისთვის, რაც სწრაფად უნდა ამოიღო",
+          "en": "Concealed zip pocket at the back for things you need to get at quickly"
+        },
+        {
+          "ka": "შეხებით რბილი, რეგულირებადი ღვედი",
+          "en": "Adjustable strap that is soft to the touch"
+        },
+        {
+          "ka": "პარაკორდის მოქნილი მარყუჟები, რომ ჩანთა ტანზე ბუნებრივად მოგერგოს",
+          "en": "Paracord loops with some give, so the bag sits naturally on the body"
+        },
+        {
+          "ka": "მასალა წყალს განიზიდავს და ადვილად იწმინდება — შხეფებისა და დაღვრილი სითხის უმეტესობა ზედ არ რჩება",
+          "en": "Material that repels water and wipes clean — most of what is splashed or spilt on it does not cling"
+        },
+        {
+          "ka": "მინიმალისტური ფურნიტურა და დეტალები — სადა იერისთვის",
+          "en": "Understated hardware and trims for a clean look"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "ჩანთა",
+            "en": "Bag"
+          },
+          "width": 8.25,
+          "height": 5,
+          "depth": 1
+        },
+        {
+          "label": {
+            "ka": "ღვედი ტარებისას — უმოკლესი",
+            "en": "Strap when worn — shortest"
+          },
+          "length": 34
+        },
+        {
+          "label": {
+            "ka": "ღვედი ტარებისას — უგრძესი",
+            "en": "Strap when worn — longest"
+          },
+          "length": 55
+        }
+      ],
+      "specs": [
+        {
+          "name": {
+            "ka": "ტევადობა",
+            "en": "Capacity"
+          },
+          "value": {
+            "ka": "1 ლ",
+            "en": "1 L"
+          }
+        },
+        {
+          "name": {
+            "ka": "გარე მასალა",
+            "en": "Outer shell"
+          },
+          "value": {
+            "ka": "პოლიესტერი",
+            "en": "Polyester"
+          }
+        },
+        {
+          "name": {
+            "ka": "მასალის ვარიანტები",
+            "en": "Material options"
+          },
+          "value": {
+            "ka": "Ripstop, Smooth Weave",
+            "en": "Ripstop, Smooth Weave"
+          }
+        }
+      ],
+      "care": [
+        {
+          "ka": "დასვრილი ადგილი გაწმინდე თბილი წყლითა და რბილი საპნით.",
+          "en": "Clean dirty spots with warm water and a mild soap."
+        },
+        {
+          "ka": "თუ ლაქა ძნელად ამოდის, შეგიძლია სცადო მათეთრებლის არშემცველი ლაქის ამომყვანი ფანქარი, სარეცხისთვის განკუთვნილი ნაზი ლაქის ამომყვანი ან მაკიაჟის მოსაშორებელი ნაზი საშუალება.",
+          "en": "If a stain will not come out, you can try a stain-remover stick that contains no bleach, a gentle laundry stain remover or a gentle make-up remover."
+        },
+        {
+          "ka": "არ გამოიყენო მათეთრებელი ან აბრაზიული საწმენდი საშუალება.",
+          "en": "Do not use bleach or abrasive cleaners."
+        },
+        {
+          "ka": "ბრტყლად დადე და ჰაერზე გააშრე.",
+          "en": "Lay it flat and let it dry in the air."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "ჩანთა წყალგაუმტარი არ არის: გარე მასალა სუსტ წვიმასა და შემთხვევით შხეფებს უძლებს.",
+          "en": "The bag is not waterproof: the outer shell copes with light rain and the odd splash."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "რა ეტევა ჩანთაში?",
+            "en": "What fits inside?"
+          },
+          "answer": {
+            "ka": "აუცილებელი ნივთები: ტელეფონი, საფულე, გასაღები, ყურსასმენები და კიდევ რამდენიმე წვრილმანი.",
+            "en": "The essentials: phone, wallet, keys, earbuds and a few other small things."
+          }
+        },
+        {
+          "question": {
+            "ka": "როგორ ვატარო?",
+            "en": "How do I wear it?"
+          },
+          "answer": {
+            "ka": "ერთ მხარზე ირიბად გადაკიდებული ან წელზე შემორტყმული, წინ ან ზურგზე — როგორც შენთვის მოსახერხებელია.",
+            "en": "Across the body from one shoulder or fastened around the waist, at the front or at the back — whichever suits you."
+          }
+        }
+      ]
+    },
+    "cloud": {
+      "tagline": {
+        "ka": "16-ლიტრიანი გასაბერი თერმოჩანთა, რომელიც ბრტყლად იკეცება.",
+        "en": "A 16-litre inflatable insulated tote that folds flat."
+      },
+      "description": {
+        "ka": "The Cloud Insulated Tote გასაბერი თერმოჩანთაა: გაბერვისას იზოლაცია ძლიერდება და საჭმელ-სასმელი მთელი დღე ცივი რჩება, თავად ჩანთა კი მსუბუქია. გამოგადგება პლაჟზე და პარკში, ბაზარში თუ საყიდლებზე. როცა აღარ გჭირდება, ჰაერი გამოუშვი და ბრტყლად დაკეცე.",
+        "en": "The Cloud Insulated Tote is an insulated bag that you inflate: with air in it the insulation improves and food and drinks stay cold all day, while the bag itself stays light. It is handy at the beach and in the park, at the market or out shopping. When you no longer need it, let the air out and fold it flat."
+      },
+      "features": [
+        {
+          "ka": "გაბერვა იზოლაციას აძლიერებს, წონას კი არ ამატებს",
+          "en": "Inflating it adds insulation without adding weight"
+        },
+        {
+          "ka": "შიგთავსს მთელი დღე ცივად ინახავს",
+          "en": "Keeps the contents cold all day"
+        },
+        {
+          "ka": "ჰაერის გამოშვების შემდეგ ბრტყლად იკეცება — შესანახად ან ჩემოდანში ჩასადებად",
+          "en": "With the air let out it folds flat, for storing or for packing in a suitcase"
+        },
+        {
+          "ka": "წყალგაუმტარი გარე ზედაპირი, რომლიდანაც შხეფები და დაღვრილი სითხე ადვილად იწმინდება",
+          "en": "Waterproof outer shell, from which splashes and spilt liquid are easily wiped"
+        },
+        {
+          "ka": "შეხებით რბილი სახელურები ხელით ან მხარზე სატარებლად",
+          "en": "Handles that are soft to the touch, for carrying by hand or over the shoulder"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "გაბერილი, სახელურების გარეშე",
+            "en": "Inflated, without handles"
+          },
+          "width": 25.5,
+          "height": 17,
+          "depth": 7
+        },
+        {
+          "label": {
+            "ka": "სახელურები (სიმაღლეს ემატება)",
+            "en": "Handles (added to the height)"
+          },
+          "height": 4.5
+        }
+      ],
+      "specs": [
+        {
+          "name": {
+            "ka": "ტევადობა",
+            "en": "Capacity"
+          },
+          "value": {
+            "ka": "16 ლ",
+            "en": "16 L"
+          }
+        },
+        {
+          "name": {
+            "ka": "მასალა",
+            "en": "Material"
+          },
+          "value": {
+            "ka": "პოლიესტერი",
+            "en": "Polyester"
+          }
+        }
+      ],
+      "care": [
+        {
+          "ka": "მხოლოდ დასვრილი ადგილი გაწმინდე — თბილი წყლითა და რბილი საპნით.",
+          "en": "Clean just the dirty spot, with warm water and mild soap."
+        },
+        {
+          "ka": "თუ ლაქა ძნელად ამოდის, სცადე სარეცხის ლაქების ამომყვანი ნაზი საშუალება, მაკიაჟის მოსაშორებელი ნაზი საშუალება ან ლაქების ამომყვანი ფანქარი, რომელიც მათეთრებელს არ შეიცავს.",
+          "en": "If a stain will not come out, try a gentle laundry stain remover, a gentle make-up remover or a stain-remover stick that contains no bleach."
+        },
+        {
+          "ka": "მათეთრებელი და აბრაზიული საწმენდი საშუალებები არ გამოიყენო.",
+          "en": "Do not use bleach or abrasive cleaners."
+        },
+        {
+          "ka": "როცა არ იყენებ, ელვა-შესაკრავი ბოლომდე გახსნილი დატოვე, რომ ჩანთა მთლიანად გაშრეს.",
+          "en": "When it is not in use, leave the zip fully open so that the bag dries out completely."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "ელვა-შესაკრავი წყალგაუმტარი არ არის. ამიტომ ჩანთაში ყინულს პირდაპირ ნუ ჩაყრი, წყალს ან სხვა სასმელს ნუ ჩაასხამ და მდინარეზე გასაბერი რგოლით დაშვებისას თან ნუ წაიღებ.",
+          "en": "The zip is not waterproof. So do not put loose ice in the bag, do not pour water or any other drink into it, and do not take it tubing down a river."
+        },
+        {
+          "ka": "თუ გინდა, შიგთავსი კიდევ უფრო ცივი იყოს, ჩადე სიცივის აკუმულატორები.",
+          "en": "If you want the contents colder still, put in ice packs."
+        },
+        {
+          "ka": "ფრთხილად მოეპყარი: ატარე, ნუ ათრევ.",
+          "en": "Handle it gently: carry it, do not drag it."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "მხოლოდ ცივი საჭმელ-სასმელისთვისაა?",
+            "en": "Is it only for cold food and drinks?"
+          },
+          "answer": {
+            "ka": "არა. ცივი საჭმელ-სასმელის გარდა, იმის სატარებლადაც გამოდგება, რასაც სიცივეში შენახვა არ სჭირდება.",
+            "en": "No. As well as cold food and drinks, it is good for carrying things that do not need to be kept cold."
+          }
+        },
+        {
+          "question": {
+            "ka": "რა ჩაეტევა თერმოჩანთაში?",
+            "en": "What can I fit in it?"
+          },
+          "answer": {
+            "ka": "სასმელები და წასახემსებელი, ან პიკნიკის სრული სუფრა სასმელებთან ერთად.",
+            "en": "Drinks and snacks, or everything for a full picnic, drinks included."
+          }
+        }
+      ]
+    },
+    "puffer-mini": {
+      "tagline": {
+        "ka": "7-ლიტრიანი გასაბერი თერმოჩანთა — ლანჩისთვის.",
+        "en": "A 7-litre inflatable insulated tote — lunch-sized."
+      },
+      "description": {
+        "ka": "The Puffer Mini იგივე გასაბერი თერმოჩანთაა, ოღონდ პატარა: 7 ლიტრში ეტევა სრული ლანჩი ან დაახლოებით 8 ქილა სასმელი. გაბერილი კედლები საჭმელსა და სასმელს მთელი დღე ცივად ინახავს; როცა არ გჭირდება, ჰაერი გამოუშვი და ბრტყლად დაკეცე. გამოდგება სამსახურში, პლაჟზე ან პარკში წასაღებად.",
+        "en": "The Puffer Mini is the same inflatable insulated tote in a smaller size: its 7 litres hold a full lunch or about 8 cans. The inflated walls keep food and drinks cold all day; when you do not need it, let the air out and fold it flat. It suits lunch at the desk, a snack on the beach or an afternoon in the park."
+      },
+      "features": [
+        {
+          "ka": "გასაბერი იზოლაცია — მეტი სიცივე ზედმეტი წონის გარეშე",
+          "en": "Inflatable insulation: extra cooling without extra weight"
+        },
+        {
+          "ka": "შიგთავსს მთელი დღე ცივად ინახავს",
+          "en": "Keeps things cold all day"
+        },
+        {
+          "ka": "ბრტყლად იკეცება — შესანახად და ჩემოდანში ჩასადებად",
+          "en": "Packs flat for storing and for a suitcase"
+        },
+        {
+          "ka": "ძირი, რომელზეც ჩანთა თვითონ დგას",
+          "en": "A base that keeps the tote standing upright"
+        },
+        {
+          "ka": "წყალგაუმტარი გარსი, რომელიც ადვილად იწმინდება",
+          "en": "Waterproof shell that wipes clean"
+        },
+        {
+          "ka": "შეხებით რბილი სახელურები — ხელში ან მხარზე სატარებლად",
+          "en": "Soft-touch handles, for the hand or over the shoulder"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "გაბერილი, სახელურების გარეშე",
+            "en": "Inflated, without the handles"
+          },
+          "width": 15.8,
+          "height": 9,
+          "depth": 6.5
+        }
+      ],
+      "specs": [
+        {
+          "name": {
+            "ka": "ტევადობა",
+            "en": "Capacity"
+          },
+          "value": {
+            "ka": "7 ლ",
+            "en": "7 L"
+          }
+        },
+        {
+          "name": {
+            "ka": "მასალა",
+            "en": "Material"
+          },
+          "value": {
+            "ka": "პოლიესტერი",
+            "en": "Polyester"
+          }
+        }
+      ],
+      "care": [
+        {
+          "ka": "დასვრილი ადგილი გაწმინდე თბილი წყლითა და რბილი საპნით.",
+          "en": "Spot clean with warm water and a mild soap."
+        },
+        {
+          "ka": "ძნელად ამოსაყვან ლაქაზე შეგიძლია სცადო მათეთრებლის არშემცველი ლაქის ამომყვანი ფანქარი, სარეცხის ნაზი ლაქის ამომყვანი ან მაკიაჟის მოსაშორებელი ნაზი საშუალება.",
+          "en": "On a stubborn stain you can try a bleach-free stain stick, a gentle laundry stain remover or a gentle make-up remover."
+        },
+        {
+          "ka": "არ გამოიყენო მათეთრებელი ან აბრაზიული საწმენდი საშუალება.",
+          "en": "Do not use bleach or abrasive cleaners."
+        },
+        {
+          "ka": "გამოყენებებს შორის ელვა-შესაკრავი ბოლომდე გახსნილი დატოვე, რომ ჩანთა კარგად გაშრეს.",
+          "en": "Between uses, leave the zip fully open so that the bag dries out completely."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "გარსი წყალგაუმტარია, ელვა-შესაკრავი კი — არა: ჩანთაში ყინული პირდაპირ არ ჩაყარო და წყალი არ ჩაასხა. მეტი სიცივისთვის ყინულის პაკეტები გამოიყენე.",
+          "en": "The shell is waterproof but the zip is not: do not put loose ice in the tote or fill it with water. For extra cold, use ice packs."
+        }
+      ]
+    },
+    "puffer": {
+      "tagline": {
+        "ka": "13-ლიტრიანი გასაბერი თერმოჩანთა, რომელიც ბრტყლად იკეცება.",
+        "en": "A 13-litre inflatable insulated tote that folds flat."
+      },
+      "description": {
+        "ka": "The Puffer მსუბუქი თერმოჩანთაა, რომლის კედლებიც იბერება: ჰაერი დამატებით იზოლაციას ქმნის და შიგთავსს მთელი დღე ცივად ინახავს. როცა არ გჭირდება, ჰაერი გამოუშვი და ბრტყლად დაკეცე. 13 ლიტრში ეტევა პიკნიკი ორისთვის, სავარჯიშო ნივთები ან დაახლოებით 15 ქილა სასმელი, შიდა ჯიბეში კი — წვრილმანები.",
+        "en": "The Puffer is a light insulated tote whose walls inflate: the air adds insulation and keeps what is inside cold all day. When you do not need it, let the air out and fold it flat. Its 13 litres hold a picnic for two, your gym things or about 15 cans, and an inside pocket keeps the small things in order."
+      },
+      "features": [
+        {
+          "ka": "გასაბერი იზოლაცია — მეტი სიცივე ზედმეტი წონის გარეშე",
+          "en": "Inflatable insulation: extra cooling without extra weight"
+        },
+        {
+          "ka": "შიგთავსს მთელი დღე ცივად ინახავს",
+          "en": "Keeps things cold all day"
+        },
+        {
+          "ka": "ბრტყლად იკეცება — შესანახად და ჩემოდანში ჩასადებად",
+          "en": "Packs flat for storing and for a suitcase"
+        },
+        {
+          "ka": "ძირი, რომელზეც ჩანთა თვითონ დგას",
+          "en": "A base that keeps the tote standing upright"
+        },
+        {
+          "ka": "წყალგაუმტარი გარსი, რომელიც ადვილად იწმინდება",
+          "en": "Waterproof shell that wipes clean"
+        },
+        {
+          "ka": "შეხებით რბილი სახელურები — ხელში ან მხარზე სატარებლად",
+          "en": "Soft-touch handles, for the hand or over the shoulder"
+        },
+        {
+          "ka": "შიდა ჯიბე წვრილმანებისთვის",
+          "en": "Inside pocket for small essentials"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "გაბერილი, სახელურების გარეშე",
+            "en": "Inflated, without the handles"
+          },
+          "width": 18.5,
+          "height": 13.5,
+          "depth": 8
+        }
+      ],
+      "specs": [
+        {
+          "name": {
+            "ka": "ტევადობა",
+            "en": "Capacity"
+          },
+          "value": {
+            "ka": "13 ლ",
+            "en": "13 L"
+          }
+        },
+        {
+          "name": {
+            "ka": "მასალა",
+            "en": "Material"
+          },
+          "value": {
+            "ka": "პოლიესტერი",
+            "en": "Polyester"
+          }
+        }
+      ],
+      "care": [
+        {
+          "ka": "დასვრილი ადგილი გაწმინდე თბილი წყლითა და რბილი საპნით.",
+          "en": "Spot clean with warm water and a mild soap."
+        },
+        {
+          "ka": "ძნელად ამოსაყვან ლაქაზე შეგიძლია სცადო მათეთრებლის არშემცველი ლაქის ამომყვანი ფანქარი, სარეცხის ნაზი ლაქის ამომყვანი ან მაკიაჟის მოსაშორებელი ნაზი საშუალება.",
+          "en": "On a stubborn stain you can try a bleach-free stain stick, a gentle laundry stain remover or a gentle make-up remover."
+        },
+        {
+          "ka": "არ გამოიყენო მათეთრებელი ან აბრაზიული საწმენდი საშუალება.",
+          "en": "Do not use bleach or abrasive cleaners."
+        },
+        {
+          "ka": "გამოყენებებს შორის ელვა-შესაკრავი ბოლომდე გახსნილი დატოვე, რომ ჩანთა კარგად გაშრეს.",
+          "en": "Between uses, leave the zip fully open so that the bag dries out completely."
+        }
+      ],
+      "notes": [
+        {
+          "ka": "ელვა-შესაკრავი წყალგაუმტარი არ არის: ჩანთაში ყინული პირდაპირ არ ჩაყარო და წყალი ან სხვა სითხე არ ჩაასხა. მეტი სიცივისთვის ყინულის პაკეტები გამოიყენე.",
+          "en": "The zip is not waterproof: do not put loose ice in the tote or fill it with water or other liquids. For extra cold, use ice packs."
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "რისთვის გამოდგება The Puffer?",
+            "en": "What is The Puffer good for?"
+          },
+          "answer": {
+            "ka": "ცივი პროდუქტისთვისაც და ჩვეულებრივისთვისაც: ბაზარში ნაყიდი პროდუქტის ცივად შესანახად, სტუმრად წასაღები საუზმეულისთვის ან მთელი დღის გასეირნებაზე წასაღები საჭმლისთვის. თუ ადგილს ზოგავ, ჰაერი გამოუშვი და დაკეცე.",
+            "en": "For cold things and not-so-cold things alike: keeping market finds cool, taking appetisers to a dinner party or carrying snacks for a whole day out. If space matters, let the air out and fold it down."
+          }
+        }
+      ]
+    },
+    "bottle-boot": {
+      "tagline": {
+        "ka": "სილიკონის დამცავი ბოთლის ძირისთვის.",
+        "en": "A silicone guard for the base of your bottle."
+      },
+      "description": {
+        "ka": "Bottle Boot სილიკონის შალითაა, რომელიც ბოთლის ძირს ეცმება — როგორც ტელეფონს ქეისი. იცავს ჩაზნექისა და ნაკაწრებისგან, როცა ბოთლი ხელიდან გივარდება ან მაგრად დადგამ, და ბოთლს ახალივით ინარჩუნებს. ფერების არჩევანი კი ბოთლს შენებურ იერს აძლევს.",
+        "en": "The Bottle Boot is a silicone sleeve that slips over the base of a bottle, much as a case does over a phone. It guards against dents and scratches when the bottle is dropped or put down too hard, and keeps it looking new. The choice of colours also lets you make the bottle your own."
+      },
+      "features": [
+        {
+          "ka": "სილიკონი",
+          "en": "Silicone"
+        },
+        {
+          "ka": "იცავს ჩაზნექისა და ნაკაწრებისგან",
+          "en": "Protects against dents and scratches"
+        },
+        {
+          "ka": "არ სრიალებს",
+          "en": "Non-slip grip"
+        },
+        {
+          "ka": "ირეცხება ჭურჭლის სარეცხ მანქანაში",
+          "en": "Dishwasher-safe"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "FreeSip® 16oz",
+            "en": "FreeSip® 16oz"
+          },
+          "height": 2.5,
+          "diameter": 2.9
+        },
+        {
+          "label": {
+            "ka": "FreeSip® 24oz",
+            "en": "FreeSip® 24oz"
+          },
+          "height": 2.7,
+          "diameter": 3.1
+        },
+        {
+          "label": {
+            "ka": "FreeSip® 32oz",
+            "en": "FreeSip® 32oz"
+          },
+          "height": 2.7,
+          "diameter": 3.4
+        },
+        {
+          "label": {
+            "ka": "FreeSip® 40oz",
+            "en": "FreeSip® 40oz"
+          },
+          "height": 2.7,
+          "diameter": 3.6
+        }
+      ],
+      "notes": [
+        {
+          "ka": "სტილი „FreeSip®“ ერგება უჟანგავი ფოლადის FreeSip® ბოთლებს — 16oz, 24oz, 32oz და 40oz; აირჩიე შენი ბოთლის ზომა.",
+          "en": "The \"FreeSip®\" style fits stainless-steel FreeSip® bottles — 16oz, 24oz, 32oz and 40oz; choose the size of your bottle."
+        },
+        {
+          "ka": "სტილი „FreeSip® Tumbler / FreeSip® Sway“ ერგება 30oz და 40oz FreeSip® Sway-სა და FreeSip® Tumbler-ს.",
+          "en": "The \"FreeSip® Tumbler / FreeSip® Sway\" style fits the 30oz and 40oz FreeSip® Sway and FreeSip® Tumbler."
+        },
+        {
+          "ka": "არ არის განკუთვნილი FreeSip® Twist-ისთვის, 25oz Tritan FreeSip®-ისთვის და საწრუპიანი თამბლერისთვის (40oz Tumbler).",
+          "en": "Not intended for the FreeSip® Twist, the 25oz Tritan FreeSip® or the straw tumbler (40oz Tumbler)."
+        }
+      ]
+    },
+    "2-in-1-bottle-brush": {
+      "tagline": {
+        "ka": "ბოთლის ჯაგრისი, რომლის სახელურშიც საწრუპის ჯაგრისი იმალება.",
+        "en": "A bottle brush with a straw brush hidden in its handle."
+      },
+      "description": {
+        "ka": "2-in-1 Bottle Brush ორი ჯაგრისია ერთში. დიდი ჯაგრისი, ასობით ანტიმიკრობული ჯაგრით, Owala-ს ბოთლებში ზუსტად ჩადის და ყველა კუთხეს წვდება. სახელურში კი მოქნილი ჯაგრისი იმალება საწრუპებისთვის: მოატრიალე სახელურის მარყუჟი და გამოვა, გამოყენების შემდეგ კი ისევ ჩაატრიალე. ჯაგრისის თავი მოსახსნელია.",
+        "en": "The 2-in-1 Bottle Brush is two brushes in one. The large brush, with hundreds of antimicrobial bristles, fits right inside Owala bottles and reaches every corner. In the handle hides a flexible brush for straws: spin the handle's loop and it comes out, then twist it back in when you are done. The brush head comes off."
+      },
+      "features": [
+        {
+          "ka": "მოსახსნელი ჯაგრისის თავი",
+          "en": "Removable brush head"
+        },
+        {
+          "ka": "მოქნილი საწრუპის ჯაგრისი, რომელიც სახელურში იმალება",
+          "en": "Flexible straw brush that hides in the handle"
+        },
+        {
+          "ka": "ანტიმიკრობული ჯაგარი",
+          "en": "Antimicrobial bristles"
+        },
+        {
+          "ka": "ირეცხება ჭურჭლის სარეცხ მანქანაში",
+          "en": "Dishwasher-safe"
+        },
+        {
+          "ka": "მარყუჟი დასაკიდებლად",
+          "en": "Loop for hanging"
+        },
+        {
+          "ka": "რეზინის სახელური — სველ ხელშიც არ სრიალებს",
+          "en": "Rubberised grip that stays in the hand even when wet"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "ჯაგრისი",
+            "en": "Bottle brush"
+          },
+          "width": 2.36,
+          "height": 15.74
+        }
+      ],
+      "notes": [
+        {
+          "ka": "სტილში ორი ვარიანტია: თვითონ ჯაგრისი და ცალკე სათადარიგო თავები.",
+          "en": "The style offers two things: the brush itself, and replacement heads on their own."
+        }
+      ]
+    },
+    "bottle-cleaning-tablets": {
+      "tagline": {
+        "ka": "ტაბლეტები ბოთლის გასაწმენდად — ლაქისა და სუნის წინააღმდეგ.",
+        "en": "Tablets that clean a bottle of stains and smells."
+      },
+      "description": {
+        "ka": "EcoBrite ბუნებრივი საწმენდი ტაბლეტებია ბოთლებისთვის — ნაზი, მაგრამ ეფექტური. ტაბლეტი წყალში იხსნება და ბოთლს ლაქების, ნალექისა და უსიამოვნო სუნისგან ათავისუფლებს. შეფუთვაში 10 ან 20 ტაბლეტია.",
+        "en": "EcoBrite tablets are a natural cleaner for bottles — gentle yet effective. A tablet dissolves in water and rids the bottle of stains, residue and unpleasant smells. A pack holds 10 or 20 tablets."
+      },
+      "features": [
+        {
+          "ka": "ბუნებრივი შემადგენლობა",
+          "en": "Natural"
+        },
+        {
+          "ka": "ბიოდეგრადირებადი",
+          "en": "Biodegradable"
+        },
+        {
+          "ka": "ქლორის გარეშე",
+          "en": "Chlorine-free"
+        },
+        {
+          "ka": "ფოსფატების გარეშე",
+          "en": "Phosphate-free"
+        }
+      ],
+      "faq": [
+        {
+          "question": {
+            "ka": "როგორ გამოვიყენო?",
+            "en": "How do I use them?"
+          },
+          "answer": {
+            "ka": "ბოთლი ცხელი წყლით აავსე და ერთი ტაბლეტი ჩააგდე. დაელოდე 5–10 წუთი; უფრო საფუძვლიანი წმენდისთვის მთელი ღამე დატოვე. შემდეგ დაცალე და კარგად გამოავლე.",
+            "en": "Fill the bottle with hot water and add one tablet. Wait 5–10 minutes; for a deeper clean, leave it to soak overnight. Then empty the bottle and rinse it well."
+          }
+        }
+      ]
+    },
+    "replacement-lids": {
+      "tagline": {
+        "ka": "სათადარიგო თავსახურები Owala-ს მოდელებისთვის.",
+        "en": "Replacement lids for Owala's models."
+      },
+      "description": {
+        "ka": "სათადარიგო თავსახური შენი ბოთლის ან ჭიქისთვის. არის ვარიანტები FreeSip®-ისთვის, Flip-ისთვის, SmoothSip® Slider-ისთვის, FreeSip® Sway-სა და 40oz FreeSip® Tumbler-ისთვის. სტილში აირჩიე ის მოდელი, რომელიც გაქვს, შემდეგ კი ფერი.",
+        "en": "A replacement lid for your bottle or mug. There are versions for the FreeSip®, the Flip, the SmoothSip® Slider, the FreeSip® Sway and the 40oz FreeSip® Tumbler. Under style, pick the model you have, then a colour."
+      },
+      "features": [
+        {
+          "ka": "თავსახურები FreeSip®-ის, Flip-ის, SmoothSip® Slider-ის, FreeSip® Sway-სა და 40oz FreeSip® Tumbler-ისთვის",
+          "en": "Lids for the FreeSip®, the Flip, the SmoothSip® Slider, the FreeSip® Sway and the 40oz FreeSip® Tumbler"
+        },
+        {
+          "ka": "ბევრი ფერი — თავსახური ბოთლს შეგიძლია შეუხამო ან სხვა ფერისა აირჩიო",
+          "en": "Many colours, to match your bottle or to set it off"
+        }
+      ],
+      "notes": [
+        {
+          "ka": "თავსახური მხოლოდ თავის მოდელს ერგება. FreeSip® Sway-ს ორი სხვადასხვა თავსახური აქვს: ერთი 18oz, 30oz და 64oz ზომებისთვის, მეორე — 40oz-ისთვის.",
+          "en": "A lid fits its own model only. The FreeSip® Sway has two different lids: one for the 18oz, 30oz and 64oz sizes, another for the 40oz."
+        }
+      ]
+    },
+    "replacement-straws": {
+      "tagline": {
+        "ka": "სათადარიგო საწრუპები — მოდელისა და ზომის მიხედვით.",
+        "en": "Replacement straws, by model and size."
+      },
+      "description": {
+        "ka": "სათადარიგო საწრუპი, თუ ძველი გამოსაცვლელია. არის ვარიანტები FreeSip®-ისთვის, FreeSip® Twist-ისთვის, Flip-ისთვის, საწრუპიანი თამბლერისთვის (Straw Tumbler) და Kids Tumbler-ისთვის. სტილში აირჩიე შენი მოდელი, ზომაში — შენი ბოთლის მოცულობა.",
+        "en": "A replacement straw for when the old one needs changing. There are versions for the FreeSip®, the FreeSip® Twist, the Flip, the Straw Tumbler and the Kids Tumbler. Under style, pick your model; under size, the volume of your bottle."
+      },
+      "features": [
+        {
+          "ka": "საწრუპები FreeSip®-ის, FreeSip® Twist-ის, Flip-ის, Straw Tumbler-ისა და Kids Tumbler-ისთვის",
+          "en": "Straws for the FreeSip®, the FreeSip® Twist, the Flip, the Straw Tumbler and the Kids Tumbler"
+        },
+        {
+          "ka": "ზომები 12oz-დან 40oz-მდე",
+          "en": "Sizes from 12oz to 40oz"
+        }
+      ],
+      "notes": [
+        {
+          "ka": "ზომა აქ იმ ბოთლის მოცულობაა, რომლისთვისაც საწრუპია — აირჩიე ზუსტად შენი ბოთლის ზომა.",
+          "en": "The size here is the volume of the bottle the straw is for — choose exactly the size of your bottle."
+        }
+      ]
+    },
+    "replacement-freesip-spout-gasket": {
+      "tagline": {
+        "ka": "სათადარიგო შუასადები FreeSip® თავსახურისთვის.",
+        "en": "A replacement gasket for the FreeSip® lid."
+      },
+      "description": {
+        "ka": "პატარა შუასადებია, რომელიც FreeSip® თავსახურში ჯდება და წყალს ბოთლში აკავებს. ჩასვი თავსახურში ძველის ნაცვლად.",
+        "en": "A small gasket that sits in the FreeSip® lid and keeps the water in the bottle. Slip it into the lid in place of the old one."
+      },
+      "features": [
+        {
+          "ka": "FreeSip® თავსახურისთვის",
+          "en": "For the FreeSip® lid"
+        },
+        {
+          "ka": "იცავს გაჟონვისგან",
+          "en": "Keeps the lid from leaking"
+        }
+      ]
+    },
+    "stickers": {
+      "tagline": {
+        "ka": "სტიკერები ბოთლისთვის — და არა მხოლოდ.",
+        "en": "Stickers for your bottle — and not only."
+      },
+      "description": {
+        "ka": "სტიკერების ნაკრები: დააკარი Owala-ს ბოთლს, ლეპტოპს ან ნებისმიერ სხვა ზედაპირს. ორი ნაკრებია — სადღესასწაულო და სიურპრიზ-ნაკრები.",
+        "en": "A pack of stickers: put them on your Owala bottle, your laptop or any other surface. There are two packs — a holiday one and a mystery one."
+      },
+      "features": [
+        {
+          "ka": "ორი ნაკრები: Holiday Sticker Pack და Mystery Sticker Pack",
+          "en": "Two packs: the Holiday Sticker Pack and the Mystery Sticker Pack"
+        }
+      ]
+    },
+    "pet-bowl": {
+      "tagline": {
+        "ka": "უჟანგავი ფოლადის ჯამი შინაური ცხოველისთვის.",
+        "en": "A stainless-steel bowl for your pet."
+      },
+      "description": {
+        "ka": "Pet Bowl გამძლე უჟანგავი ფოლადის ჯამია შინაური ცხოველისთვის. ძირი არ სრიალებს, ამიტომ ჯამი წყლის დალევისას ადგილზე რჩება, მრგვალი ფორმის წყალობით კი ცხოველი ნებისმიერი მხრიდან მიუდგება. ორი ზომაა: 3 და 6 ჭიქა (cup).",
+        "en": "The Pet Bowl is a bowl of durable stainless steel for your pet. Its base does not slip, so the bowl stays put while the water is lapped up, and its round shape makes it easy to approach from any side. It comes in two sizes: 3 cups and 6 cups."
+      },
+      "features": [
+        {
+          "ka": "უჟანგავი ფოლადი",
+          "en": "Stainless steel"
+        },
+        {
+          "ka": "ძირი არ სრიალებს",
+          "en": "Non-slip base"
+        },
+        {
+          "ka": "მრგვალი ფორმა — ნებისმიერი მხრიდან მისადგომი",
+          "en": "Round shape, easy to approach from any angle"
+        },
+        {
+          "ka": "BPA-ს, ტყვიისა და ფტალატების გარეშე",
+          "en": "Free of BPA, lead and phthalates"
+        }
+      ],
+      "dimensions": [
+        {
+          "label": {
+            "ka": "3 cups (24oz)",
+            "en": "3 cups (24oz)"
+          },
+          "height": 2.7,
+          "diameter": 6
+        },
+        {
+          "label": {
+            "ka": "6 cups (48oz)",
+            "en": "6 cups (48oz)"
+          },
+          "height": 3.45,
+          "diameter": 7.15
+        }
+      ]
+    },
+    "towels": {
+      "tagline": {
+        "ka": "მსუბუქი, სწრაფად შრობადი პლაჟის პირსახოცი.",
+        "en": "A light, quick-drying beach towel."
+      },
+      "description": {
+        "ka": "Owala-ს პლაჟის პირსახოცი მსუბუქია, სწრაფად შრება და ქვიშა ზედ არ ეკვრის. აქვს სატარებელი მარყუჟი. გამოდის ოთხი პრინტით.",
+        "en": "Owala's beach towel is light, dries quickly and does not hold on to sand. It has a carry loop and comes in four prints."
+      },
+      "features": [
+        {
+          "ka": "მსუბუქი",
+          "en": "Lightweight"
+        },
+        {
+          "ka": "ქვიშა არ ეკვრის",
+          "en": "Sand-resistant"
+        },
+        {
+          "ka": "სწრაფად შრება",
+          "en": "Quick-drying"
+        },
+        {
+          "ka": "სატარებელი მარყუჟი",
+          "en": "Carry loop"
+        }
+      ],
+      "specs": [
+        {
+          "name": {
+            "ka": "ზომა",
+            "en": "Size"
+          },
+          "value": {
+            "ka": "183 × 80 სმ",
+            "en": "183 × 80 cm"
+          }
+        },
+        {
+          "name": {
+            "ka": "სისქე",
+            "en": "Thickness"
+          },
+          "value": {
+            "ka": "დაახლოებით 1 მმ",
+            "en": "About 1 mm"
+          }
+        },
+        {
+          "name": {
+            "ka": "მასალა",
+            "en": "Material"
+          },
+          "value": {
+            "ka": "100% პოლიესტერი",
+            "en": "100% polyester"
+          }
+        }
+      ],
+      "care": [
+        {
+          "ka": "ირეცხება სარეცხ მანქანაში.",
+          "en": "Machine-washable."
+        }
+      ]
+    }
+  },
+  "help": [
+    {
+      "question": {
+        "ka": "რისგან მზადდება Owala-ს ბოთლები?",
+        "en": "What are Owala bottles made of?"
+      },
+      "answer": {
+        "ka": "Owala ბოთლებს უჟანგავი ფოლადისგანაც ამზადებს და Tritan პლასტმასისგანაც. უჟანგავი ფოლადის ბოთლებს სამშრიანი იზოლაცია აქვს, რომელიც სასმელს გარე ტემპერატურისგან იცავს.",
+        "en": "Owala makes bottles in stainless steel and in Tritan plastic. The stainless-steel bottles have triple-layer insulation, which shields the drink from the outside temperature."
+      }
+    },
+    {
+      "question": {
+        "ka": "შეიცავს თუ არა Owala-ს ბოთლები ტყვიას ან BPA-ს?",
+        "en": "Do Owala bottles contain lead or BPA?"
+      },
+      "answer": {
+        "ka": "არა. Owala-ს არც ერთ ბოთლსა და თამბლერში ტყვია არ არის და არც არასდროს ყოფილა: Owala თავიდანვე უტყვიო სარჩილს იყენებს. Owala-ს პროდუქტებში გამოყენებული პლასტმასი BPA-სა და ფტალატებს არ შეიცავს.",
+        "en": "No. There is no lead in any Owala bottle or tumbler, and there never has been: Owala has used lead-free solder from the start. The plastic in Owala products contains no BPA and no phthalates."
+      }
+    },
+    {
+      "question": {
+        "ka": "რა არის FreeSip®?",
+        "en": "What is FreeSip®?"
+      },
+      "answer": {
+        "ka": "FreeSip® Owala-ს დაპატენტებული კონსტრუქციაა: ბოთლის დასალევ ნაწილში ჩაშენებული საწრუპიც არის და ფართო ღიობიც. შეგიძლია საწრუპით დალიო ან პირდაპირ ფართო ღიობიდან.",
+        "en": "FreeSip® is Owala's patented spout design: one spout holds both a built-in straw and a wide opening. You can drink through the straw or straight from the wide opening."
+      }
+    },
+    {
+      "question": {
+        "ka": "წყლის გარდა რისი ჩასხმა შეიძლება ბოთლში?",
+        "en": "What can go in the bottle besides water?"
+      },
+      "answer": {
+        "ka": "ეს მოდელზეა დამოკიდებული. უჟანგავი ფოლადის FreeSip®-ში, Tritan პლასტმასის ბოთლებში, Kids' FreeSip®-ში, Kids' Flip-სა და Flip-ში ცხელი, გაზიანი ან მალფუჭებადი სითხის ჩასხმა არ შეიძლება. ცივი, გაზიანი და ცხელი სასმელი შეიძლება ჩაისხას 24oz Tumbler-ში, 40oz Tumbler-სა და SmoothSip®-ში. ცხელ სასმელთან ყოველთვის ფრთხილად იყავი და იმდენად ცხელი სითხე, რომ დაგწვას, არასდროს ჩაასხა: ცხელმა სითხემ შეიძლება დამწვრობა გამოიწვიოს.",
+        "en": "It varies from model to model. Hot, carbonated or perishable liquids must not go into the stainless-steel FreeSip®, the Tritan plastic bottles, Kids' FreeSip®, Kids' Flip or Flip. Cold, carbonated and hot drinks can go into the 24oz Tumbler, the 40oz Tumbler and SmoothSip®. Always be careful with hot drinks and never pour in a scalding-hot liquid: a hot liquid can burn you."
+      }
+    },
+    {
+      "question": {
+        "ka": "რა საფრთხე ახლავს ცხელი ან გაზიანი სასმელის ჩასხმას?",
+        "en": "What are the risks of filling a bottle with a hot or carbonated drink?"
+      },
+      "answer": {
+        "ka": "Owala ორ საფრთხეს ასახელებს. პირველი: ცხელი სითხის დალევისას შეიძლება დაშავდე — საწრუპით სითხე ბოთლის ძირიდან ამოდის, სადაც ცხელი სასმელი, როგორც წესი, უფრო ცხელია, ვიდრე ზედაპირზე, და პირში შეიძლება უცებ ბევრი მოგხვდეს. მეორე: ცხელმა, გაზიანმა ან მალფუჭებადმა სითხემ და სხვა შიგთავსმაც შეიძლება ბოთლში წნევა გაზარდოს. მაშინ შიგთავსმა შეიძლება მოულოდნელად გაჟონოს ან ამოასხას, დასალევი ნაწილის ხუფი კი ისე სწრაფად გაიხსნას, რომ თითები დაგიზიანოს, თუ ისინი ხუფის უკან, ჩაღრმავებაში ან მასთან ახლოსაა. ბოთლი ყოველთვის ფრთხილად გახსენი.",
+        "en": "Owala names two dangers. First, drinking a hot liquid can injure you: the straw brings the liquid up from the bottom of the bottle, where a hot drink is usually hotter than at the surface, and a lot of it can suddenly reach your mouth. Second, hot, carbonated or perishable liquids, and other contents too, can raise the pressure inside the bottle. The contents may then leak or spray out without warning, and the spout cover may open fast enough to hurt your fingers if they are behind it, in the recess or close to it. Always open the bottle carefully."
+      }
+    },
+    {
+      "question": {
+        "ka": "რა უნდა გავითვალისწინო, თუ ბოთლი ღილაკით იხსნება?",
+        "en": "What should I keep in mind if the bottle opens with a button?"
+      },
+      "answer": {
+        "ka": "ბოთლი შემთხვევით რომ არ გაიხსნას, ღილაკთან სხვა ნივთი არ უნდა იყოს. ამაში მარყუჟიც გეხმარება: ღილაკს გადააფარე და მასზე შემთხვევით დაჭერა უფრო ძნელი იქნება. გახსნისას კი თითები მოარიდე ჩაღრმავებას, რომელიც დასალევი ნაწილის ხუფის უკანაა.",
+        "en": "So that the bottle does not open by accident, keep other things away from the button. The loop helps as well: put it over the button and it becomes harder to press by accident. And as you open the bottle, make sure no finger is in or near the recess behind the spout cover."
+      }
+    },
+    {
+      "question": {
+        "ka": "შეიძლება Owala-ს ბოთლის ჭურჭლის სარეცხ მანქანაში გარეცხვა?",
+        "en": "Can Owala bottles go in the dishwasher?"
+      },
+      "answer": {
+        "ka": "უჟანგავი ფოლადის ბოთლის თავსახური ჭურჭლის სარეცხი მანქანის ზედა თაროზე ირეცხება, საწრუპი კი — დანა-ჩანგლის კალათაში. კორპუსიც უძლებს ჭურჭლის სარეცხ მანქანას, მაგრამ Owala დაბეჯითებით გირჩევს, ხელით გარეცხო, რომ საფარი შენარჩუნდეს. Tritan პლასტმასის ბოთლის ყველა ნაწილი ზედა თაროზე ირეცხება.",
+        "en": "On a stainless-steel bottle, the lid can go on the dishwasher's top rack and the straw in the cutlery basket. The body can stand the dishwasher too, but Owala strongly advises washing it by hand so that the finish lasts. Every part of a Tritan plastic bottle can go on the top rack."
+      }
+    },
+    {
+      "question": {
+        "ka": "როგორ გავრეცხო თავსახური, საწრუპი და კორპუსი?",
+        "en": "How do I wash the lid, the straw and the body?"
+      },
+      "answer": {
+        "ka": "ყველა თავსახური ჭურჭლის სარეცხი მანქანის ზედა თაროზე ირეცხება. დასალევი ნაწილის შუასადები მოსაქაჩი ენით ამოიღე და ცალკე გარეცხე. კუთხე-კუნჭულსა და ვიწრო ადგილებს ღრუბლით ან საწრუპის ჯაგრისით მისწვდები; თუ ნაწილებს წინასწარ დისტილირებულ თეთრ ძმარში დაალბობ, მიუდგომელ ადგილებში დაგროვილი ნადები უფრო ადვილად დაიშლება. საწრუპი ადვილად ამოიღება და ჭურჭლის სარეცხი მანქანის დანა-ჩანგლის კალათაში იდება. Tritan პლასტმასის კორპუსი ზედა თაროზე ირეცხება, უჟანგავი ფოლადისა — ხელით, თბილი საპნიანი წყლით. მათეთრებელი, აბრაზიული და სხვა აგრესიული ქიმიური საშუალებები არ გამოიყენო.",
+        "en": "Every lid can go on the dishwasher's top rack. Take the spout gasket out by its pull tab and wash it separately. A sponge or a straw brush will reach the corners and tight spots; if you soak the parts in distilled white vinegar first, build-up in places you cannot get at breaks down more easily. The straw comes out easily and goes in the dishwasher's cutlery basket. A Tritan plastic body can go on the top rack; a stainless-steel one is washed by hand, in warm water with soap. Do not use bleach, abrasives or other harsh chemicals."
+      }
+    },
+    {
+      "question": {
+        "ka": "რამდენად ხშირად უნდა გავრეცხო ბოთლი?",
+        "en": "How often should I wash the bottle?"
+      },
+      "answer": {
+        "ka": "გამოყენებამდე გარეცხე. შემდეგ, Owala-ს აზრით, ჯობს ყოველდღე რეცხო, თუმცა ეს შენი გადასაწყვეტია.",
+        "en": "Wash it before you use it. After that, Owala thinks it best to wash it every day, though the decision is yours."
+      }
+    },
+    {
+      "question": {
+        "ka": "შეიძლება ბოთლის მიკროტალღურ ღუმელში ჩადება?",
+        "en": "Can I put the bottle in the microwave?"
+      },
+      "answer": {
+        "ka": "არა. უჟანგავი ფოლადის ბოთლი მიკროტალღურ ღუმელში არასდროს ჩადო. Tritan პლასტმასის ბოთლის ჩადებასაც Owala დაბეჯითებით არ გირჩევს: ბოთლი გაჟონვისგან დაცულია, ამიტომ გაცხელებისას შიგნით წნევა შეიძლება გაიზარდოს, თავსახური ან ასაწევი ხუფი მოულოდნელად გაიხსნას და შიგთავსმა ამოასხას. ბოთლის გამოხარშვაც არ შეიძლება.",
+        "en": "No. Never put a stainless-steel bottle in a microwave. Owala strongly advises against it for a Tritan plastic bottle too: the bottle is leak-proof, so heating can raise the pressure inside, and the lid or flip cap may then open without warning and spray the contents out. Do not boil the bottle either."
+      }
+    },
+    {
+      "question": {
+        "ka": "შეიძლება ბოთლის საყინულეში ჩადება?",
+        "en": "Can I put the bottle in the freezer?"
+      },
+      "answer": {
+        "ka": "Owala-ს გამოყენების წესებით, ბოთლის გაყინვა არ შეიძლება. უჟანგავი ფოლადის ბოთლი საყინულეს უძლებს, მაგრამ იზოლაცია სასმელს გარე ტემპერატურისგან იცავს, ამიტომ Owala გირჩევს, სანაცვლოდ ბოთლში ყინულის რამდენიმე კუბიკი ჩააგდო. Tritan პლასტმასის ბოთლის გაყინვას Owala არ გირჩევს: პლასტმასის ბოთლების უმეტესობის მსგავსად, გაყინვისას ის შეიძლება მყიფე გახდეს და უფრო ადვილად გაიბზაროს ან გატყდეს. თუ პლასტმასის ბოთლში შიგთავსს მაინც გაყინავ, ზემოთ თავისუფალი ადგილი დატოვე და თავსახური ღია გქონდეს, რადგან შიგთავსი გაფართოვდება.",
+        "en": "Under Owala's instructions for use, the bottle must not be frozen. A stainless-steel bottle can stand the freezer, but its insulation shields the drink from the outside temperature, so Owala advises dropping a few ice cubes into the bottle instead. Owala advises against freezing a Tritan plastic bottle: as most plastic bottles do, it can turn brittle when frozen and crack or break more easily. If you freeze the contents of a plastic bottle all the same, leave some empty space at the top and keep the lid open, because the contents will expand."
+      }
+    }
+  ]
+}

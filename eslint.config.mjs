@@ -13,7 +13,7 @@ const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {
-      // Product photos come straight from Amazon's CDN, which resizes them itself.
+      // Product photos come straight from the image CDN behind Owala's shop, which resizes them itself.
       "@next/next/no-img-element": "off",
     },
   },
