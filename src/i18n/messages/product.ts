@@ -19,8 +19,11 @@ export const productKa = {
     copyCode: "კოდის კოპირება: {code}",
     copy: "კოპირება",
     codeCopied: "დაკოპირდა",
-    // Under the code on a product page while the shop takes no orders on the site.
-    howToOrder: "შესაკვეთად გვაჩვენე ამ პროდუქტის ფოტო ან გამოგვიგზავნე კოდი.",
+    // Under the code on a product page while the shop takes no orders on the site: how to order by it. The
+    // buttons it speaks of stand beside the code — Instagram and Facebook, each opened with the code copied.
+    howToOrder: "შესაკვეთად მოგვწერე ეს კოდი Instagram-ზე ან Facebook-ზე. ღილაკზე დაჭერისას კოდი კოპირდება — ჩასვი მესიჯში და გამოგვიგზავნე.",
+    // What each of those buttons is called: "{network}" is "Instagram" or "Facebook".
+    writeOn: "მოგვწერე {network}-ზე",
     // The part of the page under the photos: what the product is, in the shop's own words.
     details: {
       about: "აღწერა",
@@ -67,7 +70,8 @@ export const productEn: ProductMessages = {
     copyCode: "Copy the code {code}",
     copy: "Copy",
     codeCopied: "Copied",
-    howToOrder: "To order, show us a photo of this product or send us its code.",
+    howToOrder: "To order, send us this code on Instagram or Facebook. Either button copies the code — paste it into your message.",
+    writeOn: "Write to us on {network}",
     details: {
       about: "Description",
       features: "Features",

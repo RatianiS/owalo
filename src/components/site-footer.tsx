@@ -6,9 +6,11 @@ import { getMessages } from "@/i18n/messages";
 import { categoryName } from "@/i18n/options";
 import { collectionPath, productPath } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
+import { SOCIALS } from "@/lib/shop";
 import { focusRing } from "./header/styles";
 import { Wordmark } from "./header/wordmark";
 import { LanguageSwitch } from "./language-switch";
+import { SocialIcon } from "./social-icon";
 
 // A link of a column. On phones the links stand 40px apart for a fingertip, from `md` up as close as Owala's;
 // the ::after fills the gaps between them, so that all of it can be pressed.
@@ -20,7 +22,8 @@ const columnLink = cn(
 
 /**
  * The footer of owalalife.com with the shop's own contents: columns of links — the collections, the
- * models and the questions page —, the shop's name over the small print, and the band with the languages.
+ * models, the questions page and the shop's pages on Instagram and Facebook —, the shop's name over the
+ * small print, and the band with the languages.
  */
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
@@ -64,13 +67,26 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                 </li>
               ))}
           </Column>
-          <Column title={footer.help}>
-            <li>
-              <Link href={localePath(locale, "/faq")} className={columnLink}>
-                {messages.help.title}
-              </Link>
-            </li>
-          </Column>
+          {/* The last column holds two short lists, one under the other: a fifth column would start a row of its own. */}
+          <div className="space-y-8">
+            <Column title={footer.help}>
+              <li>
+                <Link href={localePath(locale, "/faq")} className={columnLink}>
+                  {messages.help.title}
+                </Link>
+              </li>
+            </Column>
+            <Column title={footer.contact}>
+              {SOCIALS.map((social) => (
+                <li key={social.id}>
+                  <a href={social.page} target="_blank" rel="noopener noreferrer" className={columnLink}>
+                    <SocialIcon id={social.id} className="mr-2 inline-block size-4 align-[-3px]" />
+                    {social.name}
+                  </a>
+                </li>
+              ))}
+            </Column>
+          </div>
         </div>
 
         <div className="mt-[35px] mb-6 flex flex-col items-center gap-4 md:mb-2.5 md:flex-row md:gap-8">

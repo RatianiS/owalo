@@ -77,15 +77,21 @@ export const commonKa = {
     "holiday sticker pack": "სადღესასწაულო სტიკერები",
     "mystery sticker pack": "სტიკერების სიურპრიზ-ნაკრები",
   },
-  // The line above the header while the shop takes no orders on the site: how to order instead.
+  // The line above the header while the shop takes no orders on the site: how to order instead. "{instagram}"
+  // and "{facebook}" are links to where the shop is written to; `on` is what each of them reads — the whole
+  // word, ending and all, so that no line breaks inside it.
   notice: {
-    byCode: "შესაკვეთად აირჩიე პროდუქტი და გვაჩვენე მისი ფოტო ან გამოგვიგზავნე კოდი.",
+    byCode: "შესაკვეთად აირჩიე პროდუქტი და მოგვწერე მისი კოდი {instagram} ან {facebook}.",
+    on: { instagram: "Instagram-ზე", facebook: "Facebook-ზე" },
   },
   footer: {
     categories: "კატეგორიები",
     models: "ბოთლები და ჭიქები",
     extras: "ჩანთები და აქსესუარები",
     help: "ინფორმაცია",
+    // Heads the links to the shop's pages on Instagram and Facebook. One short word: on a phone the heading is
+    // large and its column narrow, and a long word would not fit.
+    contact: "კონტაქტი",
     note: "ფასები მითითებულია ლარში. Owala, FreeSip და SmoothSip მათი მფლობელების სავაჭრო ნიშნებია.",
   },
   // The page of questions about Owala's drinkware in general.
@@ -175,13 +181,15 @@ export const commonEn: CommonMessages = {
     "mystery sticker pack": "Mystery Sticker Pack",
   },
   notice: {
-    byCode: "To order, pick a product and show us its photo or send us its code.",
+    byCode: "To order, pick a product and send us its code on {instagram} or {facebook}.",
+    on: { instagram: "Instagram", facebook: "Facebook" },
   },
   footer: {
     categories: "Categories",
     models: "Bottles & Mugs",
     extras: "Bags & Accessories",
     help: "Information",
+    contact: "Contact",
     note: "Prices are in Georgian lari (GEL). Owala, FreeSip and SmoothSip are trademarks of their respective owners.",
   },
   help: {

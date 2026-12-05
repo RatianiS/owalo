@@ -6,6 +6,7 @@ import { CartPanel } from "@/components/cart/cart-panel";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { focusRing, primaryButton } from "@/components/header/styles";
 import { I18nProvider } from "@/components/i18n-provider";
+import { OrderNotice } from "@/components/order-notice";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { isLocale, localePath, locales } from "@/i18n/config";
@@ -64,11 +65,7 @@ export default async function LocaleLayout({ children, params }: Props & { child
               {messages.nav.skip}
             </a>
             {/* While the shop takes no orders on the site, every page opens with how to order instead. */}
-            {!ORDERS_OPEN && (
-              <p className="bg-navy px-4 py-2 text-center text-[13px] leading-snug font-bold text-balance text-white sm:text-sm">
-                {messages.notice.byCode}
-              </p>
-            )}
+            {!ORDERS_OPEN && <OrderNotice messages={messages} />}
             <SiteHeader locale={lang} />
             {/* The header stays at the top of the screen; a jump to the content has to stop below its 109px. */}
             <main id="main" className="flex-1 scroll-mt-[109px]">
