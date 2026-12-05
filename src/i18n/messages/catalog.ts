@@ -36,12 +36,13 @@ export const catalogKa = {
     wideTitle: "{count} ფერი. იპოვე შენი.",
     wideCta: "ნახე ყველა ფერი",
     // The blue band above the footer: what the site offers, in four short lines. The last one says how to
-    // order: on the site, or — while the shop takes no orders there — by a product's photo or code.
+    // order: on the site, or — while the shop takes no orders there — by a product's code, written to the shop
+    // on Instagram or Facebook.
     values: {
       colors: "{count} ფერი",
       sizes: "ზომები მილილიტრებში",
       prices: "ფასები ლარში",
-      byCode: "შეკვეთა ფოტოთი ან კოდით",
+      byCode: "შეკვეთა Instagram-ზე ან Facebook-ზე",
       site: "შეკვეთა პირდაპირ საიტიდან",
     },
     byCategory: "აირჩიე კატეგორიით",
@@ -127,7 +128,7 @@ export const catalogEn: CatalogMessages = {
       colors: "{count} colours",
       sizes: "Sizes in millilitres",
       prices: "Prices in lari",
-      byCode: "Order by photo or code",
+      byCode: "Order on Instagram or Facebook",
       site: "Order right on the site",
     },
     byCategory: "Shop by category",

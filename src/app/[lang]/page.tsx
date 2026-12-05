@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Camera, Coins, Palette, Ruler, ShoppingBag, type LucideIcon } from "lucide-react";
+import { ArrowRight, Coins, MessageCircle, Palette, Ruler, ShoppingBag, type LucideIcon } from "lucide-react";
 import { CardGrid } from "@/components/catalog/card-grid";
 import { gridModels } from "@/components/catalog/grid-data";
 import { HeroBanner, type HeroSlide } from "@/components/catalog/hero-banner";
@@ -158,7 +158,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     { icon: Palette, text: format(home.values.colors, { count: colourTotal }) },
     { icon: Ruler, text: home.values.sizes },
     { icon: Coins, text: home.values.prices },
-    ORDERS_OPEN ? { icon: ShoppingBag, text: home.values.site } : { icon: Camera, text: home.values.byCode },
+    ORDERS_OPEN ? { icon: ShoppingBag, text: home.values.site } : { icon: MessageCircle, text: home.values.byCode },
   ];
 
   return (
