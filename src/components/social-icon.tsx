@@ -1,11 +1,13 @@
 import type { SVGProps } from "react";
-import type { Social } from "@/lib/shop";
 
 /**
  * The mark of Instagram or of Facebook, drawn as the site's other icons are: a line of the text's own colour
  * on a 24px grid. (The icon set the site uses no longer carries the marks of brands.)
+ *
+ * Both are named here rather than taken from `SOCIALS`, which lists only the networks on show: while one is
+ * left out there, its mark stays ready for its return.
  */
-export function SocialIcon({ id, ...props }: { id: Social["id"] } & SVGProps<SVGSVGElement>) {
+export function SocialIcon({ id, ...props }: { id: "instagram" | "facebook" } & SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 24 24"

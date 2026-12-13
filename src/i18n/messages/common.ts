@@ -81,7 +81,9 @@ export const commonKa = {
   // and "{facebook}" are links to where the shop is written to; `on` is what each of them reads — the whole
   // word, ending and all, so that no line breaks inside it.
   notice: {
-    byCode: "შესაკვეთად აირჩიე პროდუქტი და მოგვწერე მისი კოდი {instagram} ან {facebook}.",
+    // Instagram is off the site for now (see `SOCIALS` in src/lib/shop.ts). With it, the line read:
+    // "შესაკვეთად აირჩიე პროდუქტი და მოგვწერე მისი კოდი {instagram} ან {facebook}."
+    byCode: "შესაკვეთად აირჩიე პროდუქტი და მოგვწერე მისი კოდი {facebook}.",
     on: { instagram: "Instagram-ზე", facebook: "Facebook-ზე" },
   },
   footer: {
@@ -181,7 +183,8 @@ export const commonEn: CommonMessages = {
     "mystery sticker pack": "Mystery Sticker Pack",
   },
   notice: {
-    byCode: "To order, pick a product and send us its code on {instagram} or {facebook}.",
+    // While Instagram is off the site: "To order, pick a product and send us its code on {instagram} or {facebook}."
+    byCode: "To order, pick a product and send us its code on {facebook}.",
     on: { instagram: "Instagram", facebook: "Facebook" },
   },
   footer: {
