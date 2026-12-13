@@ -42,7 +42,8 @@ export const catalogKa = {
       colors: "{count} ფერი",
       sizes: "ზომები მილილიტრებში",
       prices: "ფასები ლარში",
-      byCode: "შეკვეთა Instagram-ზე ან Facebook-ზე",
+      // Instagram is off the site for now (see `SOCIALS` in src/lib/shop.ts); with it: "შეკვეთა Instagram-ზე ან Facebook-ზე".
+      byCode: "შეკვეთა Facebook-ზე",
       site: "შეკვეთა პირდაპირ საიტიდან",
     },
     byCategory: "აირჩიე კატეგორიით",
@@ -128,7 +129,8 @@ export const catalogEn: CatalogMessages = {
       colors: "{count} colours",
       sizes: "Sizes in millilitres",
       prices: "Prices in lari",
-      byCode: "Order on Instagram or Facebook",
+      // While Instagram is off the site: "Order on Instagram or Facebook".
+      byCode: "Order on Facebook",
       site: "Order right on the site",
     },
     byCategory: "Shop by category",

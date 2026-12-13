@@ -24,12 +24,16 @@ export const ORDERS_OPEN: boolean = false;
  * signed in. To be put here once somebody has tried it on the shop's account, signed in as a buyer would be.
  */
 export const SOCIALS = [
-  {
-    id: "instagram",
-    name: "Instagram",
-    page: "https://www.instagram.com/sipspacegeorgia/",
-    chat: "https://www.instagram.com/sipspacegeorgia/",
-  },
+  // Instagram is off the site for now (2026-12-13): the shop takes messages on Facebook only, so the line
+  // above the header, the product page and the footer show Facebook alone. To bring it back, take the comment
+  // marks off these lines and put back the texts that name it — each keeps its old wording in a comment beside
+  // it: `notice.byCode` (common.ts), `home.values.byCode` (catalog.ts) and `product.howToOrder` (product.ts).
+  // {
+  //   id: "instagram",
+  //   name: "Instagram",
+  //   page: "https://www.instagram.com/sipspacegeorgia/",
+  //   chat: "https://www.instagram.com/sipspacegeorgia/",
+  // },
   {
     id: "facebook",
     name: "Facebook",
