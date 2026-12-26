@@ -1,14 +1,12 @@
 /**
- * Whether the shop takes orders on the site.
+ * Whether the shop takes orders on the site: the cart, the order form, and POST /api/orders behind them.
  *
- * While it does not, the site is a catalogue: there is no cart and no order form, and POST /api/orders turns
- * every order away. A visitor picks a product and writes its code to the shop on Instagram or Facebook
- * (`SOCIALS`) — every product page and card offers the code to copy, the product page opens the two with the
- * code copied already, and a line above the header says how it works.
- *
- * Nothing of the cart is gone from the code: `true` brings all of it back.
+ * `false` pauses all three and leaves a catalogue: there is no cart and no order form, and every order sent
+ * all the same is turned away. A visitor then picks a product and writes its code to the shop on Instagram or
+ * Facebook (`SOCIALS`) — every product page and card offers the code to copy, the product page opens the two
+ * with the code copied already, and a line above the header says how it works.
  */
-export const ORDERS_OPEN: boolean = false;
+export const ORDERS_OPEN: boolean = true;
 
 /**
  * Where a visitor writes to the shop: its pages on Instagram and on Facebook.
